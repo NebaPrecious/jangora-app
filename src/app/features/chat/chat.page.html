@@ -51,8 +51,63 @@
               <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
             </span>
 
-            <div class="bubble">
+            <div class="bubble" [class.has-receipt]="!!message.receipt">
               <p>{{ message.content }}</p>
+
+              <article class="receipt-card" *ngIf="message.receipt as receipt" aria-label="Receipt details">
+                <header class="receipt-summary">
+                  <span
+                    class="category-badge"
+                    aria-hidden="true"
+                    [style.color]="receiptColor(receipt)"
+                    [style.background]="receiptBackground(receipt)">
+                    <ion-icon [name]="receiptIcon(receipt)"></ion-icon>
+                  </span>
+                  <div>
+                    <strong class="receipt-amount">{{ formatMoney(receipt.amount, receipt.currency) }}</strong>
+                    <span class="receipt-category" [style.color]="receiptColor(receipt)">{{ receipt.category }}</span>
+                  </div>
+                </header>
+
+                <dl class="receipt-details">
+                  <div>
+                    <dt>Date</dt>
+                    <dd>{{ formatReceiptDate(receipt.date) }}</dd>
+                  </div>
+                  <div *ngIf="receipt.note">
+                    <dt>Note</dt>
+                    <dd>{{ receipt.note }}</dd>
+                  </div>
+                </dl>
+
+                <footer class="receipt-saved" *ngIf="message.receiptExpenseId; else receiptActions" aria-live="polite">
+                  <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+                  <span>Saved as an expense</span>
+                  <a [routerLink]="['/expenses', message.receiptExpenseId]">View</a>
+                </footer>
+
+                <ng-template #receiptActions>
+                  <footer class="receipt-actions">
+                    <button
+                      type="button"
+                      class="receipt-button secondary"
+                      [disabled]="isSavingReceipt(message.id)"
+                      (click)="editReceipt(message)">
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="receipt-button primary"
+                      [disabled]="isSavingReceipt(message.id)"
+                      [attr.aria-busy]="isSavingReceipt(message.id)"
+                      (click)="saveReceipt(message)">
+                      <ion-spinner *ngIf="isSavingReceipt(message.id)" name="crescent" aria-hidden="true"></ion-spinner>
+                      <span>{{ isSavingReceipt(message.id) ? 'Saving...' : 'Save expense' }}</span>
+                    </button>
+                  </footer>
+                </ng-template>
+              </article>
+
               <span class="timestamp">{{ formatTime(message.createdAt) }}</span>
             </div>
 
@@ -66,9 +121,10 @@
               <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
             </span>
             <div class="bubble typing">
-              <span class="dot"></span>
-              <span class="dot"></span>
-              <span class="dot"></span>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="typing-label" *ngIf="isReadingReceipt">Reading your receipt…</span>
             </div>
           </li>
         </ul>
@@ -78,7 +134,12 @@
 </ion-content>
 
 <form class="composer" (ngSubmit)="send()">
-  <button type="button" class="attach-button" aria-label="Add a file or photo" (click)="openAttachmentOptions()">
+  <button
+    type="button"
+    class="attach-button"
+    aria-label="Scan a receipt"
+    [disabled]="isTyping"
+    (click)="openAttachmentOptions()">
     <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
   </button>
   <input
@@ -94,8 +155,8 @@
   </button>
 </form>
 
-<input #fileInput type="file" hidden (change)="onFileChosen($event)" />
-<input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="onFileChosen($event)" />
+<input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="onReceiptChosen($event)" />
+<input #photoInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="onReceiptChosen($event)" />
 
 <div class="menu-backdrop" *ngIf="isMenuOpen" (click)="closeMenu()"></div>
 

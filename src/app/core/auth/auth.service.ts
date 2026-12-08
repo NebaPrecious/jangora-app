@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
+  EmailAuthProvider,
   User,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
@@ -9,6 +10,8 @@ import {
   signInWithPopup,
   signOut,
   GoogleAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
   updateProfile,
 } from 'firebase/auth';
 import { BehaviorSubject } from 'rxjs';
@@ -92,6 +95,31 @@ export class AuthService {
     await updateProfile(user, { displayName });
     await user.getIdToken(true);
     this.authStateSubject.next(auth.currentUser);
+  }
+
+  /**
+   * True when the signed-in user can sign in with an email and password
+   * (Google-only accounts have no password to change).
+   */
+  hasPasswordSignIn(): boolean {
+    const user = auth.currentUser;
+    return !!user?.providerData.some((provider) => provider?.providerId === EmailAuthProvider.PROVIDER_ID);
+  }
+
+  /**
+   * Re-authenticates with the current password, then sets the new one.
+   * Firebase errors (e.g. auth/wrong-password) are rethrown unchanged so the
+   * caller can map them to a friendly message.
+   */
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    const user = auth.currentUser;
+    if (!user?.email) {
+      throw new Error('No authenticated user found.');
+    }
+
+    const credential = EmailAuthProvider.credential(user.email, currentPassword);
+    await reauthenticateWithCredential(user, credential);
+    await updatePassword(user, newPassword);
   }
 
   getCurrentUser(): User | null {

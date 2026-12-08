@@ -15,7 +15,7 @@
 .glow-one {
   width: 220px;
   height: 220px;
-  background: #52B788;
+  background: var(--ion-color-primary);
   top: -90px;
   right: -80px;
 }
@@ -23,7 +23,7 @@
 .glow-two {
   width: 200px;
   height: 200px;
-  background: #40916C;
+  background: var(--ion-color-secondary);
   bottom: 120px;
   left: -90px;
 }
@@ -58,12 +58,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(82,183,136,.28), rgba(255,255,255,.08));
-  border: 1px solid rgba(255,255,255,.14);
+  background: linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), 0.28), rgba(var(--ion-color-primary-rgb), 0.06));
+  border: 1px solid var(--app-glass-border);
 }
 
 .avatar-badge ion-icon {
-  color: #52B788;
+  color: var(--ion-color-primary);
   font-size: 34px;
 }
 
@@ -113,18 +113,18 @@
 }
 
 .profile-message.success {
-  color: #52B788;
+  color: var(--ion-color-primary);
 }
 
 .profile-message.error {
-  color: #ff8a80;
+  color: var(--ion-color-danger);
 }
 
 .edit-profile-btn {
   margin-top: 18px;
   --border-radius: 18px;
-  --background: linear-gradient(90deg, #40916C, #52B788);
-  --color: #ffffff;
+  --background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
+  --color: var(--ion-color-primary-contrast);
 }
 
 .edit-field {
@@ -162,7 +162,17 @@
   margin-bottom: 18px;
 }
 
+.shortcut-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .shortcut-item {
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -178,14 +188,14 @@
   width: 44px;
   height: 44px;
   border-radius: 16px;
-  background: rgba(82,183,136,.14);
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .shortcut-icon ion-icon {
-  color: #52B788;
+  color: var(--ion-color-primary);
   font-size: 22px;
 }
 
@@ -242,4 +252,45 @@
 
 .delete-account-btn:disabled {
   opacity: .65;
+}
+
+.change-password-modal ion-toolbar {
+  --background: var(--app-glass-bg-strong);
+  --color: var(--app-text-heading);
+}
+
+.change-password-modal ion-toolbar ion-button {
+  --color: var(--app-text-heading);
+}
+
+.change-password-content {
+  --background: var(--app-background);
+}
+
+.change-password-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-sm);
+  padding: var(--app-space-md) 20px var(--app-space-xl);
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.password-input {
+  --background: var(--app-glass-bg);
+  --color: var(--app-text-heading);
+  --placeholder-color: var(--app-text-muted);
+  --padding-start: 14px;
+  --padding-end: 6px;
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-sm);
+  color: var(--app-text-body);
+}
+
+.password-input ion-input-password-toggle {
+  color: var(--app-text-caption);
+}
+
+.change-password-form .profile-message {
+  margin: 0;
 }

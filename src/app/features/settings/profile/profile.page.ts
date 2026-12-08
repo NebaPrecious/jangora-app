@@ -2,7 +2,22 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AlertController, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import {
+  AlertController,
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonInput,
+  IonInputPasswordToggle,
+  IonModal,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+  ToastController,
+} from '@ionic/angular/standalone';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { ApiAuthService, BackendUser } from '../../../core/services/api-auth.service';
@@ -11,11 +26,10 @@ import { addIcons } from 'ionicons';
 import {
   cashOutline,
   chevronForwardOutline,
+  closeOutline,
   lockClosedOutline,
   mailOutline,
-  notificationsOutline,
   personOutline,
-  settingsOutline,
   logOutOutline,
   trashOutline,
 } from 'ionicons/icons';
@@ -25,7 +39,22 @@ import {
   templateUrl: './profile.page.html',
   styleUrls: ['./profile.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton, IonIcon, CommonModule, FormsModule, IonButton, IonInput, IonSpinner]
+  imports: [
+    IonContent,
+    IonHeader,
+    IonTitle,
+    IonToolbar,
+    IonButtons,
+    IonBackButton,
+    IonIcon,
+    CommonModule,
+    FormsModule,
+    IonButton,
+    IonInput,
+    IonInputPasswordToggle,
+    IonModal,
+    IonSpinner,
+  ]
 })
 export class ProfilePage implements OnInit {
   private readonly router = inject(Router);
@@ -34,6 +63,7 @@ export class ProfilePage implements OnInit {
   private readonly userStateService = inject(UserStateService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly alertController = inject(AlertController);
+  private readonly toastController = inject(ToastController);
 
   userName = 'there';
   userEmail = '';
@@ -54,15 +84,23 @@ export class ProfilePage implements OnInit {
   editLastName = '';
   editProfileImageUrl = '';
 
+  /** Only email/password accounts have a password to change; Google-only users do not. */
+  canChangePassword = false;
+  isChangePasswordOpen = false;
+  isChangingPassword = false;
+  currentPassword = '';
+  newPassword = '';
+  confirmNewPassword = '';
+  changePasswordError = '';
+
   constructor() {
     addIcons({
       cashOutline,
       chevronForwardOutline,
+      closeOutline,
       lockClosedOutline,
       mailOutline,
-      notificationsOutline,
       personOutline,
-      settingsOutline,
       logOutOutline,
       trashOutline,
     });
@@ -108,6 +146,7 @@ export class ProfilePage implements OnInit {
     }
 
     this.verificationStatus = this.authService.getCurrentUser()?.emailVerified ? 'Verified' : 'Not verified';
+    this.canChangePassword = this.authService.hasPasswordSignIn();
   }
 
   private applyPreferences(preferences: BackendUserPreferences | null): void {
@@ -158,6 +197,97 @@ export class ProfilePage implements OnInit {
       this.errorMessage = 'We could not update your profile. Please try again.';
     } finally {
       this.isSaving = false;
+    }
+  }
+
+  openChangePassword(): void {
+    this.resetChangePasswordForm();
+    this.isChangePasswordOpen = true;
+  }
+
+  closeChangePassword(): void {
+    this.isChangePasswordOpen = false;
+    this.resetChangePasswordForm();
+  }
+
+  /**
+   * Same client-side rules as the register page (all fields filled, entries
+   * match); password strength itself is enforced by Firebase (auth/weak-password).
+   */
+  validateChangePassword(): string {
+    if (!this.currentPassword || !this.newPassword || !this.confirmNewPassword) {
+      return 'Please complete all fields.';
+    }
+
+    if (this.newPassword !== this.confirmNewPassword) {
+      return 'New passwords do not match.';
+    }
+
+    if (this.newPassword === this.currentPassword) {
+      return 'Your new password must be different from your current password.';
+    }
+
+    return '';
+  }
+
+  async submitChangePassword(): Promise<void> {
+    if (this.isChangingPassword) {
+      return;
+    }
+
+    this.changePasswordError = this.validateChangePassword();
+    if (this.changePasswordError) {
+      return;
+    }
+
+    this.isChangingPassword = true;
+
+    try {
+      await this.authService.changePassword(this.currentPassword, this.newPassword);
+      this.closeChangePassword();
+      const toast = await this.toastController.create({
+        message: 'Password changed.',
+        duration: 1800,
+        position: 'bottom',
+        color: 'success',
+      });
+      await toast.present();
+    } catch (error: unknown) {
+      this.changePasswordError = this.getFriendlyPasswordError(error);
+    } finally {
+      this.isChangingPassword = false;
+    }
+  }
+
+  private resetChangePasswordForm(): void {
+    this.currentPassword = '';
+    this.newPassword = '';
+    this.confirmNewPassword = '';
+    this.changePasswordError = '';
+  }
+
+  private getFriendlyPasswordError(error: unknown): string {
+    const code = typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+
+    switch (code) {
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+      case 'auth/invalid-login-credentials':
+        return 'Your current password is incorrect.';
+      case 'auth/weak-password':
+      case 'auth/password-does-not-meet-requirements':
+        return 'That new password is too weak. Please choose a longer, stronger password.';
+      case 'auth/too-many-requests':
+        return 'Too many attempts. Please wait a few minutes and try again.';
+      case 'auth/network-request-failed':
+        return 'Please check your internet connection.';
+      case 'auth/requires-recent-login':
+      case 'auth/user-token-expired':
+        return 'For your security, please sign out, sign in again, and then retry.';
+      default:
+        return 'We could not change your password. Please try again.';
     }
   }
 

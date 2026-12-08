@@ -1,10 +1,10 @@
 <ion-content [fullscreen]="true" class="welcome-page">
 
-  <div class="welcome-container">
+  <main class="welcome-container">
 
-    <div class="content">
+    <section class="content" aria-labelledby="welcome-title">
 
-      <h1 class="title">
+      <h1 id="welcome-title" class="title">
         Welcome to JANGORA
       </h1>
 
@@ -12,25 +12,14 @@
         Your personal financial growth companion.
       </p>
 
-      <div class="benefits">
-
-        <div class="benefit">
-          📊 Track your expenses effortlessly
-        </div>
-
-        <div class="benefit">
-          💰 Build smarter savings habits
-        </div>
-
-        <div class="benefit">
-          🎯 Reach your financial goals faster
-        </div>
-
-        <div class="benefit">
-          🤖 Get personalized AI guidance
-        </div>
-
-      </div>
+      <ul class="benefits">
+        <li class="benefit" *ngFor="let benefit of benefits">
+          <span class="benefit-icon">
+            <ion-icon [name]="benefit.icon" aria-hidden="true"></ion-icon>
+          </span>
+          <span>{{ benefit.label }}</span>
+        </li>
+      </ul>
 
       <ion-button
         expand="block"
@@ -40,8 +29,16 @@
         Get Started
       </ion-button>
 
-    </div>
+      <a
+        href="/login"
+        class="sign-in-link"
+        (click)="goToLogin($event)"
+      >
+        I already have an account
+      </a>
 
-  </div>
+    </section>
+
+  </main>
 
 </ion-content>

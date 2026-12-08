@@ -32,6 +32,9 @@
 }
 
 .benefits {
+  list-style: none;
+  padding: 0;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -39,21 +42,59 @@
 }
 
 .benefit {
-  background: white;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--app-glass-bg-strong);
+  border: 1px solid var(--app-glass-border);
   padding: 18px;
-  border-radius: 16px;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+  border-radius: var(--app-radius-sm);
+  box-shadow: var(--app-shadow-card);
+  color: var(--app-text-heading);
 
   animation: slideIn 0.8s ease;
 }
 
+.benefit-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+}
+
+.benefit-icon ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 22px;
+}
+
 .get-started-btn {
   --background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
-  --color: #ffffff;
+  --color: var(--ion-color-primary-contrast);
   --border-radius: 14px;
   height: 54px;
   font-size: 1rem;
   font-weight: 600;
+}
+
+.sign-in-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: var(--app-space-xs);
+  color: var(--ion-color-secondary);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sign-in-link:hover,
+.sign-in-link:focus-visible {
+  text-decoration: underline;
 }
 
 @keyframes fadeUp {

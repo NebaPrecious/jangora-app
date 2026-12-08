@@ -13,8 +13,8 @@
 
   <main class="form-container">
     <div class="form-heading">
-      <p>{{ isEditMode ? 'Update spending' : 'New spending' }}</p>
-      <h1>{{ isEditMode ? 'Refine this expense' : 'Track an expense' }}</h1>
+      <p>{{ isEditMode ? 'Update spending' : (isReceiptMode ? 'From your receipt' : 'New spending') }}</p>
+      <h1>{{ isEditMode ? 'Refine this expense' : (isReceiptMode ? 'Check the details' : 'Track an expense') }}</h1>
     </div>
 
     <div class="state-card" *ngIf="isLoading" aria-live="polite" aria-busy="true">
@@ -111,7 +111,7 @@
           placeholder="Optional note"></textarea>
       </label>
 
-      <label class="toggle-row">
+      <label class="toggle-row" *ngIf="!isReceiptMode">
         <div>
           <span>Recurring expense</span>
           <p>Repeat this expense in your records.</p>
@@ -119,7 +119,7 @@
         <input type="checkbox" name="isRecurring" [(ngModel)]="form.isRecurring" (change)="handleRecurringChange()" />
       </label>
 
-      <div class="field option-field" *ngIf="form.isRecurring">
+      <div class="field option-field" *ngIf="form.isRecurring && !isReceiptMode">
         <span id="recurrence-label">Repeats</span>
         <button
           type="button"

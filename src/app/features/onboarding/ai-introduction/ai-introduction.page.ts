@@ -15,8 +15,11 @@ import {
   IonBackButton,
   IonButton,
   IonProgressBar,
-  IonFooter
+  IonFooter,
+  IonIcon
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { flagOutline, sparklesOutline, walletOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-ai-introduction',
@@ -32,7 +35,8 @@ import {
     IonBackButton,
     IonButton,
     IonProgressBar,
-    IonFooter
+    IonFooter,
+    IonIcon
   ]
 })
 export class AiIntroductionPage {
@@ -47,7 +51,9 @@ export class AiIntroductionPage {
     private readonly userStateService: UserStateService,
     private readonly userPreferencesService: UserPreferencesService,
     private readonly navigationFocusService: NavigationFocusService,
-  ) {}
+  ) {
+    addIcons({ flagOutline, sparklesOutline, walletOutline });
+  }
 
   async continue() {
     if (this.loading) {

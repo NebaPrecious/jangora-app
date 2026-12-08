@@ -3,19 +3,19 @@ ion-header {
 }
 
 ion-toolbar {
-  --background: rgba(255, 255, 255, 0.8);
+  --background: var(--app-glass-bg);
   backdrop-filter: blur(14px);
   --border-width: 0;
 }
 
 ion-back-button {
-  --color: #52B788;
+  --color: var(--ion-color-primary);
 }
 
 .ai-page {
   --background:
-    radial-gradient(circle at top right, rgba(82, 183, 136, 0.18), transparent 35%),
-    radial-gradient(circle at bottom left, rgba(149, 213, 178, 0.15), transparent 40%),
+    radial-gradient(circle at top right, rgba(var(--ion-color-primary-rgb), 0.18), transparent 35%),
+    radial-gradient(circle at bottom left, rgba(var(--ion-color-success-rgb), 0.15), transparent 40%),
     var(--app-background);
 
   color: var(--app-text-heading);
@@ -61,7 +61,7 @@ ion-progress-bar {
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: rgba(82,183,136,.08);
+  background: rgba(var(--ion-color-primary-rgb), .08);
   animation: ripple 4s infinite;
 }
 
@@ -72,18 +72,18 @@ ion-progress-bar {
   left: 65px;
   top: 65px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #95D5B2, #52B788);
+  background: linear-gradient(145deg, var(--ion-color-success), var(--ion-color-primary));
   box-shadow:
-    0 0 20px rgba(82,183,136,.6),
-    0 0 40px rgba(82,183,136,.5),
-    0 0 80px rgba(82,183,136,.4);
+    0 0 20px rgba(var(--ion-color-primary-rgb), .6),
+    0 0 40px rgba(var(--ion-color-primary-rgb), .5),
+    0 0 80px rgba(var(--ion-color-primary-rgb), .4);
   animation: breathe 3s ease-in-out infinite;
 }
 
 .ring {
   position: absolute;
   border-radius: 50%;
-  border: 1.5px solid rgba(82,183,136,.35);
+  border: 1.5px solid rgba(var(--ion-color-primary-rgb), .35);
 }
 
 .ring1 {
@@ -139,9 +139,15 @@ ion-progress-bar {
   background: linear-gradient(
     to right,
     transparent,
-    #52B788,
+    var(--ion-color-primary),
     transparent
   );
+}
+
+.features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .feature {
@@ -161,11 +167,13 @@ ion-progress-bar {
 
 .feature:hover {
   transform: translateY(-4px);
-  border-color: rgba(82,183,136,.45);
-  box-shadow: 0 12px 30px rgba(82,183,136,.15);
+  border-color: rgba(var(--ion-color-primary-rgb), .45);
+  box-shadow: 0 12px 30px rgba(var(--ion-color-primary-rgb), .15);
 }
 
-.feature span {
+.feature ion-icon {
+  flex-shrink: 0;
+  color: var(--ion-color-primary);
   font-size: 26px;
 }
 
@@ -201,7 +209,7 @@ ion-progress-bar {
 }
 
 ion-footer {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--app-glass-bg);
   backdrop-filter: blur(16px);
 }
 
@@ -214,11 +222,11 @@ ion-footer ion-toolbar {
 .continue-btn {
   height: 56px;
   --border-radius: 18px;
-  --background: linear-gradient(90deg, #40916C, #52B788);
-  --color: white;
+  --background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
+  --color: var(--ion-color-primary-contrast);
   font-weight: 700;
   font-size: 17px;
-  --box-shadow: 0 15px 35px rgba(82,183,136,.3);
+  --box-shadow: 0 15px 35px rgba(var(--ion-color-primary-rgb), .3);
 }
 
 .bg-circle {
@@ -233,7 +241,7 @@ ion-footer ion-toolbar {
   height: 260px;
   top: -90px;
   right: -70px;
-  background: #52B788;
+  background: var(--ion-color-primary);
   animation: floatSlow 10s infinite;
 }
 
@@ -242,7 +250,7 @@ ion-footer ion-toolbar {
   height: 190px;
   bottom: 90px;
   left: -70px;
-  background: #95D5B2;
+  background: var(--ion-color-success);
   animation: floatSlow 13s infinite;
 }
 
@@ -251,7 +259,7 @@ ion-footer ion-toolbar {
   height: 140px;
   bottom: -20px;
   right: 40px;
-  background: #40916C;
+  background: var(--ion-color-secondary);
   animation: floatSlow 16s infinite;
 }
 

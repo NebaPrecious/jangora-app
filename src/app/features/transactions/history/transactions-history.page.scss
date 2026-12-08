@@ -98,7 +98,7 @@
 
 .segmented {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: 10px;
   border-radius: var(--app-radius-lg);
@@ -111,7 +111,9 @@
   border: 1px solid transparent;
   background: transparent;
   color: var(--app-text-heading);
+  font-size: 14px;
   font-weight: 800;
+  padding: 0 4px;
 }
 
 .segmented button.active {
@@ -225,6 +227,15 @@
 }
 
 .transaction-row.savings strong {
+  color: var(--ion-color-success);
+}
+
+.transaction-row.income .transaction-icon {
+  background: rgba(var(--ion-color-secondary-rgb), 0.14);
+  color: var(--ion-color-secondary);
+}
+
+.transaction-row.income strong {
   color: var(--ion-color-success);
 }
 

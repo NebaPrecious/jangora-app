@@ -14,28 +14,36 @@ import { addIcons } from 'ionicons';
 import {
   arrowDownCircleOutline,
   arrowUpCircleOutline,
+  briefcaseOutline,
   chevronForwardOutline,
+  ellipsisHorizontalOutline,
+  giftOutline,
+  laptopOutline,
   receiptOutline,
+  storefrontOutline,
   walletOutline,
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
 import { Expense, ExpensesService } from '../../../core/services/expenses.service';
+import { INCOME_SOURCE_ICONS, Income, IncomeService } from '../../../core/services/income.service';
 import { DailySavings, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
 
-type TransactionFilter = 'all' | 'expenses' | 'savings';
+type TransactionFilter = 'all' | 'expenses' | 'income' | 'savings';
 
 interface TransactionItem {
   id: string;
-  type: 'expense' | 'savings';
+  type: 'expense' | 'income' | 'savings';
   amount: string;
   currency: string;
   date: string;
   categoryOrGoal: string;
   note: string | null;
   expenseId?: string;
+  incomeId?: string;
   goalId?: string | null;
+  icon?: string;
 }
 
 @Component({
@@ -57,12 +65,14 @@ interface TransactionItem {
 })
 export class TransactionsHistoryPage implements OnInit, OnDestroy {
   private readonly expensesService = inject(ExpensesService);
+  private readonly incomeService = inject(IncomeService);
   private readonly savingsService = inject(SavingsService);
   private readonly router = inject(Router);
   private expenseRefreshSubscription?: Subscription;
+  private incomeRefreshSubscription?: Subscription;
   private savingsRefreshSubscription?: Subscription;
 
-  readonly filters: TransactionFilter[] = ['all', 'expenses', 'savings'];
+  readonly filters: TransactionFilter[] = ['all', 'expenses', 'income', 'savings'];
 
   activeFilter: TransactionFilter = 'all';
   transactions: TransactionItem[] = [];
@@ -74,14 +84,24 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
     addIcons({
       arrowDownCircleOutline,
       arrowUpCircleOutline,
+      briefcaseOutline,
       chevronForwardOutline,
+      ellipsisHorizontalOutline,
+      giftOutline,
+      laptopOutline,
       receiptOutline,
+      storefrontOutline,
       walletOutline,
     });
   }
 
   async ngOnInit(): Promise<void> {
     this.expenseRefreshSubscription = this.expensesService.refresh$.subscribe(() => {
+      if (!this.isLoading) {
+        void this.loadTransactions(false);
+      }
+    });
+    this.incomeRefreshSubscription = this.incomeService.refresh$.subscribe(() => {
       if (!this.isLoading) {
         void this.loadTransactions(false);
       }
@@ -100,12 +120,17 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.expenseRefreshSubscription?.unsubscribe();
+    this.incomeRefreshSubscription?.unsubscribe();
     this.savingsRefreshSubscription?.unsubscribe();
   }
 
   get visibleTransactions(): TransactionItem[] {
     if (this.activeFilter === 'expenses') {
       return this.transactions.filter((transaction) => transaction.type === 'expense');
+    }
+
+    if (this.activeFilter === 'income') {
+      return this.transactions.filter((transaction) => transaction.type === 'income');
     }
 
     if (this.activeFilter === 'savings') {
@@ -121,13 +146,15 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
     this.errorMessage = '';
 
     try {
-      const [expenses, dailySavings, goals] = await Promise.all([
+      const [expenses, income, dailySavings, goals] = await Promise.all([
         this.expensesService.getExpenses({ page: 1, limit: 50 }),
+        this.incomeService.getIncome({ page: 1, limit: 50 }),
         this.savingsService.getDailySavings(),
         this.savingsService.getGoals(),
       ]);
       this.transactions = [
         ...expenses.data.map((expense) => this.mapExpense(expense)),
+        ...income.data.map((entry) => this.mapIncome(entry)),
         ...dailySavings.entries.map((entry) => this.mapSavings(entry, goals)),
       ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     } catch (error) {
@@ -148,12 +175,31 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
       return;
     }
 
+    if (transaction.type === 'income' && transaction.incomeId) {
+      void this.router.navigate(['/income', transaction.incomeId, 'edit'], {
+        queryParams: { returnTo: '/transactions' },
+      });
+      return;
+    }
+
     if (transaction.type === 'savings' && transaction.goalId) {
       void this.router.navigateByUrl(`/savings/goals/${transaction.goalId}`);
       return;
     }
 
     void this.router.navigateByUrl('/savings');
+  }
+
+  addIncome(): void {
+    void this.router.navigate(['/income/add'], { queryParams: { returnTo: '/transactions' } });
+  }
+
+  transactionIcon(transaction: TransactionItem): string {
+    if (transaction.icon) {
+      return transaction.icon;
+    }
+
+    return transaction.type === 'expense' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline';
   }
 
   filterLabel(filter: TransactionFilter): string {
@@ -189,6 +235,20 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
       categoryOrGoal: expense.category,
       note: expense.note,
       expenseId: expense.id,
+    };
+  }
+
+  private mapIncome(income: Income): TransactionItem {
+    return {
+      id: income.id,
+      type: 'income',
+      amount: income.amount,
+      currency: income.currency,
+      date: income.date,
+      categoryOrGoal: income.source,
+      note: income.note,
+      incomeId: income.id,
+      icon: INCOME_SOURCE_ICONS[income.source] || INCOME_SOURCE_ICONS.Other,
     };
   }
 

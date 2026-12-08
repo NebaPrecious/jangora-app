@@ -87,40 +87,26 @@
       </button>
     </div>
 
-    <div class="shortcut-card">
-      <button type="button" class="shortcut-item">
-        <div class="shortcut-icon">
-          <ion-icon name="notifications-outline"></ion-icon>
-        </div>
-        <div class="shortcut-label">
-          <strong>Notification preferences</strong>
-          <span>Manage reminders and alerts</span>
-        </div>
-        <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
-      </button>
-
-      <button type="button" class="shortcut-item">
-        <div class="shortcut-icon">
-          <ion-icon name="lock-closed-outline"></ion-icon>
-        </div>
-        <div class="shortcut-label">
-          <strong>Change password</strong>
-          <span>Update your account security</span>
-        </div>
-        <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
-      </button>
-
-      <button type="button" class="shortcut-item">
-        <div class="shortcut-icon">
-          <ion-icon name="settings-outline"></ion-icon>
-        </div>
-        <div class="shortcut-label">
-          <strong>App settings</strong>
-          <span>Currency, alerts, and preferences</span>
-        </div>
-        <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
-      </button>
-    </div>
+    <!-- "Notification preferences" and "App settings" rows return in Phase 4. -->
+    <section class="shortcut-card" *ngIf="canChangePassword" aria-label="Account security">
+      <ul class="shortcut-list">
+        <li>
+          <button
+            type="button"
+            class="shortcut-item change-password-row"
+            (click)="openChangePassword()">
+            <span class="shortcut-icon">
+              <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+            </span>
+            <span class="shortcut-label">
+              <strong>Change password</strong>
+              <span>Update your account security</span>
+            </span>
+            <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+          </button>
+        </li>
+      </ul>
+    </section>
 
     <button type="button" class="logout-btn" (click)="handleLogout()">
       <ion-icon name="log-out-outline"></ion-icon>
@@ -137,4 +123,72 @@
       <span *ngIf="isDeletingAccount">Deleting account...</span>
     </button>
   </div>
+
+  <ion-modal
+    [isOpen]="isChangePasswordOpen"
+    (didDismiss)="closeChangePassword()"
+    class="change-password-modal">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Change password</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeChangePassword()" aria-label="Close">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="change-password-content">
+        <form class="change-password-form" (ngSubmit)="submitChangePassword()" novalidate>
+          <ion-input
+            class="password-input"
+            name="currentPassword"
+            type="password"
+            label="Current password"
+            labelPlacement="stacked"
+            autocomplete="current-password"
+            [(ngModel)]="currentPassword">
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+
+          <ion-input
+            class="password-input"
+            name="newPassword"
+            type="password"
+            label="New password"
+            labelPlacement="stacked"
+            autocomplete="new-password"
+            [(ngModel)]="newPassword">
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+
+          <ion-input
+            class="password-input"
+            name="confirmNewPassword"
+            type="password"
+            label="Confirm new password"
+            labelPlacement="stacked"
+            autocomplete="new-password"
+            [(ngModel)]="confirmNewPassword">
+            <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+          </ion-input>
+
+          <p *ngIf="changePasswordError" class="profile-message error" role="alert">
+            {{ changePasswordError }}
+          </p>
+
+          <ion-button
+            type="submit"
+            expand="block"
+            class="edit-profile-btn"
+            [disabled]="isChangingPassword">
+            <ion-spinner *ngIf="isChangingPassword" name="crescent"></ion-spinner>
+            <span *ngIf="!isChangingPassword">Change password</span>
+          </ion-button>
+        </form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

@@ -27,17 +27,23 @@
       Select all goals that apply to you.
     </p>
 
-    <div class="goal-list">
+    <ul class="goal-list">
 
-      <div
-        class="goal-card"
-        *ngFor="let goal of goals"
-        [class.selected]="isSelected(goal)"
-        (click)="toggleGoal(goal)">
-        {{ goal }}
-      </div>
+      <li *ngFor="let goal of goals">
+        <button
+          type="button"
+          class="goal-card"
+          [class.selected]="isSelected(goal)"
+          [attr.aria-pressed]="isSelected(goal)"
+          (click)="toggleGoal(goal)">
+          <span class="goal-icon">
+            <ion-icon [name]="goalIcons[goal]" aria-hidden="true"></ion-icon>
+          </span>
+          <span>{{ goal }}</span>
+        </button>
+      </li>
 
-    </div>
+    </ul>
 
   </div>
 

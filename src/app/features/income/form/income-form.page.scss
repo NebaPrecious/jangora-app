@@ -1,0 +1,425 @@
+@use '../../../../theme/app-surfaces' as surfaces;
+
+.jangora-header {
+  --background: transparent;
+}
+
+.jangora-header ion-toolbar {
+  --background: var(--app-glass-bg);
+  --color: var(--app-text-heading);
+  --border-width: 0;
+  backdrop-filter: blur(var(--app-glass-blur));
+}
+
+.jangora-header ion-back-button {
+  --color: var(--ion-color-primary);
+}
+
+.income-form-page {
+  --background: var(--app-background);
+  color: var(--app-text-heading);
+  position: relative;
+  overflow: hidden;
+}
+
+.glow {
+  @include surfaces.app-glow-blob;
+}
+
+.glow-one {
+  width: 240px;
+  height: 240px;
+  background: var(--ion-color-primary);
+  top: -100px;
+  right: -90px;
+}
+
+.glow-two {
+  width: 210px;
+  height: 210px;
+  background: var(--app-color-gold);
+  bottom: 80px;
+  left: -100px;
+}
+
+.form-container {
+  position: relative;
+  z-index: 2;
+  padding: var(--app-space-lg) var(--app-space-sm) 56px;
+  max-width: 720px;
+  margin: auto;
+  animation: app-fade-up 340ms ease both;
+}
+
+.form-heading p {
+  margin: 0 0 var(--app-space-xs);
+  color: var(--app-text-body);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.form-heading h1 {
+  margin: 0 0 var(--app-space-md);
+  color: var(--app-text-heading);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field,
+.toggle-row,
+.state-card {
+  background: var(--app-glass-bg);
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-lg);
+  backdrop-filter: blur(var(--app-glass-blur));
+  box-shadow: var(--app-shadow-card);
+  animation: app-card-enter 220ms ease-out both;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-xs);
+  margin: 0;
+  padding: 14px;
+  min-width: 0;
+}
+
+.field-label {
+  color: var(--app-text-body);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.amount-field {
+  background:
+    radial-gradient(circle at top right, rgba(var(--app-color-gold-rgb), 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), 0.18), var(--app-glass-bg));
+}
+
+.amount-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.amount-input input {
+  font-size: 34px;
+  font-weight: 900;
+}
+
+.amount-input ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 26px;
+}
+
+input,
+textarea {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--app-text-heading);
+  font: inherit;
+}
+
+input[type='date'] {
+  min-height: 38px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--app-text-muted);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.field:focus-within {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.42);
+  box-shadow: var(--app-shadow-card), var(--app-focus-ring);
+}
+
+/* Inline expandable selectors (currency, recurrence) */
+
+.option-trigger {
+  min-height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--app-text-heading);
+  text-align: left;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  transition: transform 160ms ease;
+}
+
+.option-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--app-space-xs);
+  margin-top: var(--app-space-xs);
+  padding: var(--app-space-xs);
+  border-radius: var(--app-radius-md);
+  background: var(--app-glass-bg-strong);
+  border: 1px solid var(--app-glass-border);
+  box-shadow: var(--app-shadow-elevated);
+  animation: app-selector-open 180ms ease-out both;
+}
+
+.option-list button {
+  min-height: 44px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--app-glass-border);
+  background: rgba(var(--ion-color-primary-rgb), 0.06);
+  color: var(--app-text-heading);
+  font-weight: 800;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.option-list button.selected {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.2);
+  color: var(--ion-color-primary);
+}
+
+/* Source picker: native radio group, always visible */
+
+.source-field legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--app-space-xs);
+  padding: 0;
+}
+
+.source-list {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--app-space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.source-option {
+  position: relative;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--app-glass-border);
+  background: var(--app-glass-bg);
+  color: var(--app-text-heading);
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.source-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.source-option:has(input:focus-visible) {
+  box-shadow: var(--app-focus-ring);
+}
+
+.source-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+  color: var(--ion-color-primary);
+  font-size: 18px;
+}
+
+.source-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.source-option.selected {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.16);
+  color: var(--ion-color-primary);
+}
+
+.source-option.selected .source-icon {
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+}
+
+/* Recurring toggle */
+
+.toggle-row {
+  min-height: 76px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-sm);
+}
+
+.toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.toggle-hint {
+  color: var(--app-text-caption);
+  font-size: 13px;
+}
+
+.toggle-row input {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  accent-color: var(--ion-color-primary);
+}
+
+.error-message {
+  margin: 0;
+  color: var(--ion-color-danger);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Buttons */
+
+.button-row,
+.state-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: var(--app-space-xs);
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  min-height: 56px;
+  border-radius: var(--app-radius-md);
+  font: inherit;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--app-space-xs);
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.primary-button {
+  border: none;
+  background: linear-gradient(135deg, var(--ion-color-secondary), var(--ion-color-primary));
+  color: var(--app-text-heading);
+  box-shadow: 0 10px 30px rgba(var(--ion-color-primary-rgb), 0.28);
+}
+
+.secondary-button {
+  background: var(--app-glass-bg);
+  color: var(--app-text-heading);
+  border: 1px solid var(--app-glass-border);
+  backdrop-filter: blur(var(--app-glass-blur));
+  box-shadow: var(--app-shadow-card);
+}
+
+.danger-button {
+  width: 100%;
+  background: rgba(var(--ion-color-danger-rgb), 0.16);
+  color: var(--app-text-heading);
+  border: 1px solid rgba(var(--ion-color-danger-rgb), 0.32);
+}
+
+.danger-button ion-icon {
+  color: var(--ion-color-danger);
+  font-size: 18px;
+}
+
+.primary-button[disabled],
+.secondary-button[disabled],
+.danger-button[disabled] {
+  opacity: 0.68;
+}
+
+/* Loading / error states */
+
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--app-space-xs);
+  padding: var(--app-space-md);
+  text-align: center;
+  color: var(--app-text-body);
+}
+
+.state-card ion-spinner,
+.state-card > ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 34px;
+}
+
+.state-card h2 {
+  margin: 0;
+  color: var(--app-text-heading);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.state-card p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.state-card.error {
+  border-color: rgba(var(--ion-color-danger-rgb), 0.3);
+  background: rgba(var(--ion-color-danger-rgb), 0.12);
+}
+
+.state-card.error > ion-icon {
+  color: var(--ion-color-danger);
+}
+
+.state-actions {
+  width: 100%;
+}
+
+.primary-button:active,
+.secondary-button:active,
+.danger-button:active,
+.option-trigger:active,
+.option-list button:active,
+.source-option:active {
+  transform: scale(0.98);
+}
+
+@media (min-width: 620px) {
+  .source-list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

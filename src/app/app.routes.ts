@@ -111,6 +111,18 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'income/add',
+    loadComponent: () =>
+      import('./features/income/form/income-form.page').then((m) => m.IncomeFormPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'income/:id/edit',
+    loadComponent: () =>
+      import('./features/income/form/income-form.page').then((m) => m.IncomeFormPage),
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'transactions',
     loadComponent: () =>
       import('./features/transactions/history/transactions-history.page').then((m) => m.TransactionsHistoryPage),

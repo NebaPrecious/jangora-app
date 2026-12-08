@@ -3,13 +3,13 @@ ion-header {
 }
 
 ion-toolbar {
-  --background: rgba(255, 255, 255, 0.8);
+  --background: var(--app-glass-bg);
   backdrop-filter: blur(14px);
   --border-width: 0;
 }
 
 ion-back-button {
-  --color: #52B788;
+  --color: var(--ion-color-primary);
 }
 
 .goal-page {
@@ -24,7 +24,7 @@ ion-back-button {
 }
 
 .progress-text {
-  color: #95D5B2;
+  color: var(--ion-color-success);
   font-weight: 600;
   margin-bottom: 12px;
 }
@@ -49,10 +49,19 @@ ion-progress-bar {
 }
 
 .goal-list {
-  padding-bottom: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 20px;
 }
 
 .goal-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 1rem;
   background: var(--app-glass-bg);
   padding: 20px;
   border-radius: 18px;
@@ -71,15 +80,36 @@ ion-progress-bar {
 }
 
 .goal-card.selected {
-  background: rgba(82,183,136,.22);
+  background: rgba(var(--ion-color-primary-rgb), 0.22);
   color: var(--app-text-heading);
-  border-color: #52B788;
+  border-color: var(--ion-color-primary);
   transform: scale(1.02);
-  box-shadow: 0 15px 35px rgba(82,183,136,.25);
+  box-shadow: 0 15px 35px rgba(var(--ion-color-primary-rgb), 0.25);
+}
+
+.goal-card:focus-visible {
+  outline: none;
+  box-shadow: var(--app-focus-ring);
+}
+
+.goal-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+}
+
+.goal-icon ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 22px;
 }
 
 ion-footer {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--app-glass-bg);
   backdrop-filter: blur(16px);
 }
 
@@ -91,11 +121,11 @@ ion-footer ion-toolbar {
 
 ion-footer ion-button {
   height: 56px;
-  --background: linear-gradient(90deg, #40916C, #52B788);
+  --background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
   --border-radius: 18px;
-  --color: #FFFFFF;
+  --color: var(--ion-color-primary-contrast);
   font-weight: 700;
-  --box-shadow: 0 15px 35px rgba(82,183,136,.3);
+  --box-shadow: 0 15px 35px rgba(var(--ion-color-primary-rgb), 0.3);
 }
 
 @keyframes slideUp {

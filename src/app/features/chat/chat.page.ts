@@ -1,6 +1,7 @@
 import { CommonModule, Location } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import {
   ActionSheetController,
   AlertController,
@@ -11,24 +12,41 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
+  ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline,
   addOutline,
+  bagHandleOutline,
   cameraOutline,
+  carOutline,
+  checkmarkCircleOutline,
   chevronBackOutline,
   closeOutline,
-  documentOutline,
+  ellipsisHorizontalOutline,
+  fastFoodOutline,
+  filmOutline,
+  heartOutline,
+  imageOutline,
   menuOutline,
   personOutline,
+  receiptOutline,
   sendOutline,
   sparklesOutline,
   trashOutline,
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
-import { ChatMessage, ChatService, ChatSession, SuggestedPrompt } from '../../core/services/chat.service';
+import {
+  ChatMessage,
+  ChatReceipt,
+  ChatService,
+  ChatSession,
+  SuggestedPrompt,
+  validateReceiptFile,
+} from '../../core/services/chat.service';
+import { categoryBackground, categoryColor, categoryIcon } from '../../shared/category-meta';
 
 const INITIAL_HISTORY_LIMIT = 6;
 
@@ -45,6 +63,7 @@ const INITIAL_HISTORY_LIMIT = 6;
     IonSpinner,
     IonTitle,
     IonToolbar,
+    RouterLink,
   ],
   templateUrl: './chat.page.html',
   styleUrls: ['./chat.page.scss'],
@@ -54,10 +73,12 @@ export class ChatPage implements OnInit, OnDestroy {
   private readonly location = inject(Location);
   private readonly actionSheetController = inject(ActionSheetController);
   private readonly alertController = inject(AlertController);
+  private readonly toastController = inject(ToastController);
+  private readonly router = inject(Router);
 
   @ViewChild(IonContent) private ionContent?: IonContent;
   @ViewChild('composerInput') private composerInput?: ElementRef<HTMLInputElement>;
-  @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('photoInput') private photoInput?: ElementRef<HTMLInputElement>;
   @ViewChild('cameraInput') private cameraInput?: ElementRef<HTMLInputElement>;
 
   readonly suggestedPrompts: SuggestedPrompt[] = this.chatService.suggestedPrompts;
@@ -66,6 +87,9 @@ export class ChatPage implements OnInit, OnDestroy {
   sessions: ChatSession[] = [];
   activeSessionId = '';
   isTyping = false;
+  isReadingReceipt = false;
+  /** Ids of receipt messages whose "Save expense" request is in flight. */
+  savingReceiptIds = new Set<string>();
   isMenuOpen = false;
   isLoading = true;
   errorMessage = '';
@@ -74,6 +98,7 @@ export class ChatPage implements OnInit, OnDestroy {
 
   private messagesSubscription?: Subscription;
   private typingSubscription?: Subscription;
+  private readingReceiptSubscription?: Subscription;
   private sessionsSubscription?: Subscription;
   private activeSessionSubscription?: Subscription;
 
@@ -81,12 +106,20 @@ export class ChatPage implements OnInit, OnDestroy {
     addIcons({
       addCircleOutline,
       addOutline,
+      bagHandleOutline,
       cameraOutline,
+      carOutline,
+      checkmarkCircleOutline,
       chevronBackOutline,
       closeOutline,
-      documentOutline,
+      ellipsisHorizontalOutline,
+      fastFoodOutline,
+      filmOutline,
+      heartOutline,
+      imageOutline,
       menuOutline,
       personOutline,
+      receiptOutline,
       sendOutline,
       sparklesOutline,
       trashOutline,
@@ -102,6 +135,10 @@ export class ChatPage implements OnInit, OnDestroy {
     this.typingSubscription = this.chatService.isTyping$.subscribe((isTyping) => {
       this.isTyping = isTyping;
       this.scrollToLatest();
+    });
+
+    this.readingReceiptSubscription = this.chatService.isReadingReceipt$.subscribe((isReading) => {
+      this.isReadingReceipt = isReading;
     });
 
     this.sessionsSubscription = this.chatService.sessions$.subscribe((sessions) => {
@@ -131,6 +168,7 @@ export class ChatPage implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.messagesSubscription?.unsubscribe();
     this.typingSubscription?.unsubscribe();
+    this.readingReceiptSubscription?.unsubscribe();
     this.sessionsSubscription?.unsubscribe();
     this.activeSessionSubscription?.unsubscribe();
   }
@@ -218,25 +256,100 @@ export class ChatPage implements OnInit, OnDestroy {
   }
 
   async openAttachmentOptions(): Promise<void> {
+    if (this.isTyping) return;
+
     const sheet = await this.actionSheetController.create({
-      header: 'Add to your message',
+      header: 'Scan a receipt',
       buttons: [
-        { text: 'Add a file', icon: 'document-outline', handler: () => this.fileInput?.nativeElement.click() },
         { text: 'Take a photo', icon: 'camera-outline', handler: () => this.cameraInput?.nativeElement.click() },
+        { text: 'Choose a photo', icon: 'image-outline', handler: () => this.photoInput?.nativeElement.click() },
         { text: 'Cancel', role: 'cancel' },
       ],
     });
     await sheet.present();
   }
 
-  onFileChosen(event: Event): void {
+  async onReceiptChosen(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
 
-    if (file) {
-      void this.chatService.attachFile(file);
+    if (!file) return;
+
+    const invalidReason = validateReceiptFile(file);
+    if (invalidReason) {
+      await this.showToast(invalidReason);
+      return;
     }
+
+    try {
+      await this.chatService.scanReceipt(file);
+    } catch (error) {
+      await this.showToast(error instanceof Error ? error.message : 'We could not read your receipt right now. Please try again.');
+    }
+  }
+
+  isSavingReceipt(messageId: string): boolean {
+    return this.savingReceiptIds.has(messageId);
+  }
+
+  async saveReceipt(message: ChatMessage): Promise<void> {
+    if (!message.receipt || message.receiptExpenseId || this.isSavingReceipt(message.id)) return;
+
+    this.savingReceiptIds.add(message.id);
+
+    try {
+      await this.chatService.saveReceipt(message.sessionId, message.id);
+    } catch (error) {
+      await this.showToast(error instanceof Error ? error.message : 'We could not save this expense. Please try again.');
+    } finally {
+      this.savingReceiptIds.delete(message.id);
+    }
+  }
+
+  editReceipt(message: ChatMessage): void {
+    const receipt = message.receipt;
+    if (!receipt || message.receiptExpenseId || this.isSavingReceipt(message.id)) return;
+
+    const queryParams: Record<string, string> = {
+      amount: receipt.amount,
+      currency: receipt.currency,
+      category: receipt.category,
+      date: receipt.date,
+      receiptSessionId: message.sessionId,
+      receiptMessageId: message.id,
+    };
+
+    if (receipt.note) {
+      queryParams['note'] = receipt.note;
+    }
+
+    void this.router.navigate(['/expenses/add'], { queryParams });
+  }
+
+  formatMoney(amount: string | number, currency: string): string {
+    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+  }
+
+  /** Formats a receipt's YYYY-MM-DD date as that calendar day in the user's own time zone. */
+  formatReceiptDate(date: string): string {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
+    if (!match) return date || 'Not available';
+
+    const localDate = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(localDate);
+  }
+
+  receiptIcon(receipt: ChatReceipt): string {
+    return categoryIcon(receipt.category);
+  }
+
+  receiptColor(receipt: ChatReceipt): string {
+    return categoryColor(receipt.category);
+  }
+
+  receiptBackground(receipt: ChatReceipt): string {
+    return categoryBackground(receipt.category);
   }
 
   formatTime(timestamp: string): string {
@@ -250,6 +363,16 @@ export class ChatPage implements OnInit, OnDestroy {
       hour: 'numeric',
       minute: '2-digit',
     }).format(new Date(timestamp));
+  }
+
+  private async showToast(message: string): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2600,
+      position: 'top',
+      color: 'danger',
+    });
+    await toast.present();
   }
 
   private scrollToLatest(): void {

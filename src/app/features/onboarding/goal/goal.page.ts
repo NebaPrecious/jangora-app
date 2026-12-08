@@ -12,8 +12,40 @@ import {
   IonBackButton,
   IonButton,
   IonProgressBar,
-  IonFooter
+  IonFooter,
+  IonIcon
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  cashOutline,
+  flagOutline,
+  pieChartOutline,
+  shieldCheckmarkOutline,
+  trendingUpOutline,
+  walletOutline,
+} from 'ionicons/icons';
+
+/** Plain labels: these exact strings are what get saved as primaryGoals. */
+export const ONBOARDING_GOALS = [
+  'Save More',
+  'Budget Better',
+  'Build Emergency Fund',
+  'Grow Wealth',
+  'Become Debt Free',
+  'Increase My Income',
+] as const;
+
+export type OnboardingGoal = (typeof ONBOARDING_GOALS)[number];
+
+/** Display-only icon for each goal; never stored. */
+export const ONBOARDING_GOAL_ICONS: Record<OnboardingGoal, string> = {
+  'Save More': 'wallet-outline',
+  'Budget Better': 'pie-chart-outline',
+  'Build Emergency Fund': 'shield-checkmark-outline',
+  'Grow Wealth': 'trending-up-outline',
+  'Become Debt Free': 'flag-outline',
+  'Increase My Income': 'cash-outline',
+};
 
 @Component({
   selector: 'app-goal',
@@ -30,29 +62,33 @@ import {
     IonBackButton,
     IonButton,
     IonProgressBar,
-    IonFooter
+    IonFooter,
+    IonIcon
   ]
 })
 export class GoalPage {
 
-  selectedGoals: string[] = [];
+  selectedGoals: OnboardingGoal[] = [];
   isNavigating = false;
 
-  goals = [
-    '💰 Save More',
-    '📊 Budget Better',
-    '🛡 Build Emergency Fund',
-    '📈 Grow Wealth',
-    '🎯 Become Debt Free',
-    '🚀 Increase My Income'
-  ];
+  readonly goals = ONBOARDING_GOALS;
+  readonly goalIcons = ONBOARDING_GOAL_ICONS;
 
   constructor(
     private router: Router,
     private readonly navigationFocusService: NavigationFocusService,
-  ) {}
+  ) {
+    addIcons({
+      cashOutline,
+      flagOutline,
+      pieChartOutline,
+      shieldCheckmarkOutline,
+      trendingUpOutline,
+      walletOutline,
+    });
+  }
 
-  toggleGoal(goal: string) {
+  toggleGoal(goal: OnboardingGoal) {
     const index = this.selectedGoals.indexOf(goal);
 
     if (index > -1) {
@@ -62,7 +98,7 @@ export class GoalPage {
     }
   }
 
-  isSelected(goal: string): boolean {
+  isSelected(goal: OnboardingGoal): boolean {
     return this.selectedGoals.includes(goal);
   }
 

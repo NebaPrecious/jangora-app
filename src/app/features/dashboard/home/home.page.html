@@ -17,26 +17,59 @@
           <button type="button" class="profile-btn" aria-label="Open profile" (click)="goToProfile()">
             <span aria-hidden="true">{{ initials }}</span>
           </button>
-
-          <button
-            type="button"
-            class="notification-btn"
-            [attr.aria-label]="notificationCount > 0 ? notificationCount + ' unread notifications' : 'Notifications'"
-            (click)="goToNotifications()">
-            <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
-            <span class="notification-badge" *ngIf="notificationCount > 0" aria-hidden="true">
-              {{ notificationCount > 9 ? '9+' : notificationCount }}
-            </span>
-          </button>
         </div>
 
       </header>
 
-      <div class="balance-hero">
-        <span class="balance-label">Total Balance <em>Net Worth</em></span>
-        <strong class="balance-figure">{{ formatMoney(totalBalance) }}</strong>
-        <p class="balance-note">Balance starts at zero until income, savings, or an opening balance is added.</p>
-      </div>
+      <section class="balance-hero" aria-labelledby="balance-heading" [attr.aria-busy]="!balance && !balanceError">
+        <h2 id="balance-heading" class="balance-label">Available money</h2>
+
+        <ng-container *ngIf="primaryBalance as primary; else balanceFallback">
+          <strong class="balance-figure" [class.negative]="primary.available < 0">
+            {{ formatMoney(primary.available, primary.currency) }}
+          </strong>
+
+          <dl class="balance-stats">
+            <div class="balance-stat">
+              <dt>Income this month</dt>
+              <dd>{{ formatMoney(primary.incomeThisMonth, primary.currency) }}</dd>
+            </div>
+            <div class="balance-stat">
+              <dt>Spent this month</dt>
+              <dd>{{ formatMoney(primary.expensesThisMonth, primary.currency) }}</dd>
+            </div>
+            <div class="balance-stat">
+              <dt>In savings</dt>
+              <dd>{{ formatMoney(primary.savings, primary.currency) }}</dd>
+            </div>
+          </dl>
+
+          <ul class="balance-others" *ngIf="otherBalances.length">
+            <li *ngFor="let other of otherBalances" [class.negative]="other.available < 0">
+              Also: {{ formatMoney(other.available, other.currency) }} available
+            </li>
+          </ul>
+        </ng-container>
+
+        <ng-template #balanceFallback>
+          <div class="balance-error" *ngIf="balanceError; else balanceSkeleton" role="alert">
+            <p>{{ balanceError }}</p>
+            <button type="button" class="balance-retry" (click)="retryBalance()">Try again</button>
+          </div>
+
+          <ng-template #balanceSkeleton>
+            <p class="visually-hidden">Loading your balance</p>
+            <div class="balance-skeleton" aria-hidden="true">
+              <span class="skeleton-bar skeleton-figure"></span>
+              <span class="skeleton-row">
+                <span class="skeleton-bar skeleton-stat"></span>
+                <span class="skeleton-bar skeleton-stat"></span>
+                <span class="skeleton-bar skeleton-stat"></span>
+              </span>
+            </div>
+          </ng-template>
+        </ng-template>
+      </section>
 
       <div class="action-row circles">
 
@@ -134,14 +167,16 @@
       </div>
     </section>
 
-    <section class="ai-banner" (click)="openAiAssistant()">
-      <span class="ai-glow" aria-hidden="true"></span>
-      <span class="ai-icon"><ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon></span>
-      <div class="ai-copy">
-        <h3>Daily AI Nudge</h3>
-        <p>Add your first transaction and Jangora will start giving smarter financial tips.</p>
-      </div>
-      <ion-icon class="ai-chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+    <section class="daily-tip" *ngIf="dailyTip" aria-labelledby="daily-tip-heading">
+      <a class="ai-banner" routerLink="/chat">
+        <span class="ai-glow" aria-hidden="true"></span>
+        <span class="ai-icon"><ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon></span>
+        <div class="ai-copy">
+          <h3 id="daily-tip-heading">Daily AI Nudge</h3>
+          <p>{{ dailyTip }}</p>
+        </div>
+        <ion-icon class="ai-chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </a>
     </section>
 
     <section class="transactions-section">
