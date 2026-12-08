@@ -1,0 +1,117 @@
+<ion-header class="budget-home-header">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home" text=""></ion-back-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="budget-page">
+  <div class="glow glow-one" aria-hidden="true"></div>
+  <div class="glow glow-two" aria-hidden="true"></div>
+
+  <main class="budget-container">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Budget</h1>
+        <p>This month's plan and spending status.</p>
+      </div>
+    </header>
+
+    <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading your budget...</p>
+    </div>
+
+    <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadEvaluation(false)">Try again</button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage && evaluation">
+      <section class="empty-hero" *ngIf="!hasBudget">
+        <div class="empty-ring">
+          <ion-icon name="pie-chart-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h2>No budget set yet</h2>
+        <p>Set a monthly limit to track your spending in real time.</p>
+        <button type="button" class="primary-cta" (click)="editBudget()">Set a Budget</button>
+      </section>
+
+      <ng-container *ngIf="hasBudget">
+        <section class="overview">
+          <div class="ring-wrap">
+            <div class="ring" [style.background]="ringGradient"></div>
+            <div class="ring-hole">
+              <span>Spent</span>
+              <strong>{{ formatMoney(evaluation.totalSpent) }}</strong>
+              <span class="of">of {{ formatMoney(evaluation.totalBudget) }}</span>
+            </div>
+          </div>
+
+          <div class="overview-meta">
+            <span
+              class="status-badge"
+              [class.warning]="evaluation.status === 'warning'"
+              [class.over]="evaluation.status === 'over'">
+              {{ statusLabel(evaluation.status) }}
+            </span>
+            <p class="remaining" *ngIf="evaluation.totalRemaining >= 0">{{ formatMoney(evaluation.totalRemaining) }} left this month</p>
+            <p class="remaining over" *ngIf="evaluation.totalRemaining < 0">{{ formatMoney(-evaluation.totalRemaining) }} over budget</p>
+          </div>
+        </section>
+
+        <section class="tips" *ngIf="evaluation.suggestions.length">
+          <div class="tip" *ngFor="let tip of evaluation.suggestions">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+            <p>{{ tip }}</p>
+          </div>
+        </section>
+
+        <section class="list-section" *ngIf="evaluation.categories.length">
+          <div class="section-title">
+            <h3>By Category</h3>
+          </div>
+
+          <ul class="plain-list">
+            <li
+              class="list-row"
+              *ngFor="let category of evaluation.categories">
+              <span class="row-icon" [style.color]="categoryColor(category.category)" [style.background]="categoryBackground(category.category)">
+                <ion-icon [name]="categoryIcon(category.category)" aria-hidden="true"></ion-icon>
+              </span>
+              <span class="row-body">
+                <span class="row-top">
+                  <h4>{{ category.category }}</h4>
+                  <span
+                    class="status-pill"
+                    [class.warning]="category.status === 'warning'"
+                    [class.over]="category.status === 'over'">
+                    {{ category.percentUsed }}%
+                  </span>
+                </span>
+                <span class="bar-track">
+                  <span
+                    class="bar-fill"
+                    [class.warning]="category.status === 'warning'"
+                    [class.over]="category.status === 'over'"
+                    [style.width.%]="category.percentUsed > 100 ? 100 : category.percentUsed"></span>
+                </span>
+                <p>{{ formatMoney(category.spent) }} of {{ formatMoney(category.budget) }}</p>
+              </span>
+            </li>
+          </ul>
+        </section>
+      </ng-container>
+    </ng-container>
+  </main>
+
+</ion-content>
+
+<div class="floating-actions">
+  <button type="button" class="fab-edit-budget" (click)="editBudget()">
+    <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+    <span>{{ hasBudget ? 'Edit Budget' : 'Add Budget' }}</span>
+  </button>
+</div>
+
+<app-dashboard-tabs></app-dashboard-tabs>

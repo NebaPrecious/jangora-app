@@ -1,0 +1,164 @@
+import { CommonModule, Location } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+  ToastController,
+} from '@ionic/angular/standalone';
+
+import { Budget, BudgetService, BudgetSettingsPayload, CategoryBudgets } from '../../../core/services/budget.service';
+import { ExpenseCategory } from '../../../core/services/expenses.service';
+
+@Component({
+  selector: 'app-budget-setup',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+  ],
+  templateUrl: './budget-setup.page.html',
+  styleUrls: ['./budget-setup.page.scss'],
+})
+export class BudgetSetupPage implements OnInit {
+  private readonly location = inject(Location);
+  private readonly budgetService = inject(BudgetService);
+  private readonly toastController = inject(ToastController);
+
+  readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
+  readonly categories: ExpenseCategory[] = ['Food', 'Transport', 'Bills', 'Health', 'Entertainment', 'Shopping', 'Other'];
+
+  isLoading = false;
+  isSaving = false;
+  isCurrencyOpen = false;
+  errorMessage = '';
+
+  totalBudget: string | number = '';
+  currency = localStorage.getItem('currency') || 'XAF';
+  categoryAmounts: Record<string, string | number> = {};
+
+  async ngOnInit(): Promise<void> {
+    await this.loadBudget();
+  }
+
+  toggleCurrency(): void {
+    this.isCurrencyOpen = !this.isCurrencyOpen;
+  }
+
+  selectCurrency(currency: string): void {
+    this.currency = currency;
+    this.isCurrencyOpen = false;
+  }
+
+  async save(): Promise<void> {
+    if (this.isSaving) return;
+
+    const payload = this.buildPayload();
+    if (!payload) return;
+
+    this.isSaving = true;
+    this.errorMessage = '';
+
+    try {
+      await this.budgetService.saveBudget(payload);
+      await this.showToast('Budget saved.');
+      this.location.back();
+    } catch (error) {
+      this.errorMessage = error instanceof Error ? error.message : 'We could not save your budget. Please try again.';
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  cancel(): void {
+    this.location.back();
+  }
+
+  private async loadBudget(): Promise<void> {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    try {
+      const budget = await this.budgetService.getBudget();
+      this.applyBudget(budget);
+    } catch (error) {
+      this.errorMessage = error instanceof Error ? error.message : 'We could not load your budget.';
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  private applyBudget(budget: Budget): void {
+    this.totalBudget = Number(budget.totalBudget) ? String(Number(budget.totalBudget)) : '';
+    this.currency = budget.currency;
+
+    this.categoryAmounts = {};
+    this.categories.forEach((category) => {
+      const amount = budget.categoryBudgets[category];
+      this.categoryAmounts[category] = amount && Number(amount) ? String(Number(amount)) : '';
+    });
+  }
+
+  private buildPayload(): BudgetSettingsPayload | null {
+    const totalBudget = this.normalizeAmount(this.totalBudget);
+    const currency = this.currency.trim().toUpperCase();
+
+    if (totalBudget === null) {
+      this.errorMessage = 'Please enter a valid monthly budget (0 or more).';
+      return null;
+    }
+
+    if (!/^[A-Z]{3}$/.test(currency)) {
+      this.errorMessage = 'Please choose a valid currency.';
+      return null;
+    }
+
+    const categoryBudgets: CategoryBudgets = {};
+
+    for (const category of this.categories) {
+      const rawAmount = this.categoryAmounts[category];
+      if (rawAmount === undefined || rawAmount === '') {
+        categoryBudgets[category] = '0.00';
+        continue;
+      }
+
+      const normalized = this.normalizeAmount(rawAmount);
+      if (normalized === null) {
+        this.errorMessage = `Please enter a valid budget for ${category} (0 or more).`;
+        return null;
+      }
+
+      categoryBudgets[category] = normalized;
+    }
+
+    return { totalBudget, currency, categoryBudgets };
+  }
+
+  private normalizeAmount(value: string | number): string | null {
+    const text = typeof value === 'number' ? String(value) : typeof value === 'string' ? value.trim() : '';
+    if (text === '') return '0.00';
+    return /^\d+(\.\d{1,2})?$/.test(text) && Number(text) >= 0 ? Number(text).toFixed(2) : null;
+  }
+
+  private async showToast(message: string): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 1800,
+      position: 'bottom',
+      color: 'success',
+    });
+    await toast.present();
+  }
+}

@@ -155,13 +155,25 @@ export const routes: Routes = [
   {
     path: 'budget',
     loadComponent: () =>
+      import('./features/budget/home/budget-home.page').then((m) => m.BudgetHomePage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'budget/setup',
+    loadComponent: () =>
+      import('./features/budget/setup/budget-setup.page').then((m) => m.BudgetSetupPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'notifications-inbox',
+    loadComponent: () =>
       import('./features/dashboard/section/section.page').then((m) => m.SectionPage),
     canActivate: [AuthGuard],
     data: {
       section: {
-        title: 'Budget',
-        description: 'See the monthly plan and keep your spending on track.',
-        icon: 'pie-chart-outline',
+        title: 'Notifications',
+        description: 'Alerts about your budget, savings streaks, and account activity.',
+        icon: 'notifications-outline',
         showQuickActions: false,
       },
     },

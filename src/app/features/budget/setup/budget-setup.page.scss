@@ -1,0 +1,250 @@
+@use '../../../../theme/app-surfaces' as surfaces;
+
+.budget-header {
+  --background: transparent;
+}
+
+.budget-header ion-toolbar {
+  --background: var(--app-glass-bg);
+  --color: var(--app-text-heading);
+  --border-width: 0;
+  backdrop-filter: blur(var(--app-glass-blur));
+}
+
+.budget-header ion-back-button {
+  --color: var(--ion-color-primary);
+}
+
+.budget-form-page {
+  --background: var(--app-background);
+  color: var(--app-text-heading);
+  position: relative;
+  overflow: hidden;
+}
+
+.glow {
+  @include surfaces.app-glow-blob;
+  opacity: 0.2;
+}
+
+.glow-one {
+  width: 240px;
+  height: 240px;
+  background: var(--ion-color-primary);
+  top: -100px;
+  right: -90px;
+}
+
+.glow-two {
+  width: 220px;
+  height: 220px;
+  background: var(--ion-color-secondary);
+  bottom: 120px;
+  left: -100px;
+}
+
+.form-container {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+  margin: auto;
+  padding: var(--app-space-lg) var(--app-space-sm) 48px;
+  animation: app-fade-up 360ms ease both;
+}
+
+.form-intro {
+  margin-bottom: var(--app-space-md);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--app-text-body);
+  font-size: 14px;
+}
+
+.form-intro h1 {
+  margin: 0 0 8px;
+  color: var(--app-text-heading);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.form-intro p {
+  margin: 0;
+  color: var(--app-text-body);
+  line-height: 1.5;
+}
+
+.form-card,
+.state-card {
+  padding: var(--app-space-sm);
+  border-radius: var(--app-radius-lg);
+  background: var(--app-glass-bg-strong);
+  border: 1px solid var(--app-glass-border);
+  backdrop-filter: blur(var(--app-glass-blur));
+  box-shadow: var(--app-shadow-card);
+  animation: card-enter 280ms ease-out both;
+  margin-bottom: var(--app-space-sm);
+}
+
+.form-card.categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.section-label {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+  color: var(--app-text-body);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.section-label span {
+  color: var(--app-text-muted);
+  font-weight: 600;
+}
+
+.field {
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--app-radius-md);
+  background: rgba(var(--ion-color-primary-rgb), 0.05);
+  border: 1px solid var(--app-glass-border);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.field:focus-within {
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  border-color: var(--ion-color-primary);
+  box-shadow: var(--app-focus-ring);
+}
+
+.field span {
+  color: var(--app-text-body);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.field + .field,
+.option-field {
+  margin-top: 12px;
+}
+
+.form-card.categories .field + .field {
+  margin-top: 0;
+}
+
+input,
+.option-trigger {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--app-text-heading);
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+}
+
+input::placeholder {
+  color: var(--app-text-muted);
+}
+
+.option-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-glass-bg-strong);
+  border: 1px solid var(--app-glass-border);
+  box-shadow: var(--app-shadow-elevated);
+  animation: app-selector-open 180ms ease-out both;
+}
+
+.option-list button {
+  min-height: 44px;
+  border-radius: var(--app-radius-sm);
+  border: 1px solid var(--app-glass-border);
+  background: rgba(var(--ion-color-primary-rgb), 0.06);
+  color: var(--app-text-heading);
+  font-weight: 800;
+  text-align: left;
+  padding: 0 12px;
+}
+
+.option-list button.selected {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.2);
+  color: var(--app-text-heading);
+}
+
+.error-message {
+  margin: 14px 0 0;
+  color: var(--ion-color-danger);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+  margin-top: var(--app-space-sm);
+}
+
+.actions button {
+  min-height: 52px;
+  border-radius: var(--app-radius-md);
+  font-weight: 900;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.actions button:active {
+  transform: scale(0.98);
+}
+
+.actions button:disabled {
+  opacity: 0.62;
+}
+
+.secondary {
+  color: var(--app-text-heading);
+  background: var(--app-glass-bg);
+  border: 1px solid var(--app-glass-border);
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--app-text-heading);
+  background: linear-gradient(135deg, var(--ion-color-secondary), var(--ion-color-primary));
+  box-shadow: 0 10px 24px rgba(6, 20, 15, 0.32);
+  border: 0;
+}
+
+.state-card {
+  text-align: center;
+}
+
+.state-card ion-spinner {
+  color: var(--ion-color-primary);
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
