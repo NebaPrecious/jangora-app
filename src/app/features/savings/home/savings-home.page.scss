@@ -7,23 +7,14 @@
 }
 
 .savings-header ion-toolbar {
-  --background: rgba(6, 20, 15, 0.72);
-  --color: #ffffff;
+  --background: var(--app-glass-bg);
+  --color: var(--app-text-heading);
   --border-width: 0;
-  backdrop-filter: blur(14px);
-  --min-height: 64px;
+  backdrop-filter: blur(var(--app-glass-blur));
 }
 
 .savings-header ion-back-button {
   --color: var(--ion-color-primary);
-}
-
-.savings-header ion-buttons {
-  padding-top: 8px;
-}
-
-.savings-page :is(p, span, h1, h2, h3, strong, button) {
-  color: var(--app-text-heading);
 }
 
 .glow {
@@ -51,27 +42,8 @@
   z-index: 2;
   max-width: 720px;
   margin: auto;
-  padding: 58px var(--app-space-sm) 150px;
+  padding: 32px var(--app-space-sm) 150px;
   animation: app-fade-up 360ms ease both;
-}
-
-.page-header,
-.goal-top,
-.amount-row,
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.page-header {
-  margin-bottom: var(--app-space-md);
-}
-
-.eyebrow {
-  margin: 0 0 6px;
-  font-size: 14px;
 }
 
 h1,
@@ -81,163 +53,209 @@ p {
   margin-top: 0;
 }
 
-.page-header h1 {
-  margin: 0;
-  font-size: 32px;
-  font-weight: 900;
-}
-
-.page-header p {
-  margin-bottom: 0;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.icon-button,
-.quick-actions button,
-.state-card button {
-  min-height: 48px;
-  border: 0;
+.icon-button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-glass-bg);
   color: var(--app-text-heading);
   cursor: pointer;
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  transition: transform 160ms ease;
 }
 
-.icon-button:active,
-.quick-actions button:active,
-.goal-card:active,
-.daily-card:active,
-.state-card button:active {
-  transform: scale(0.98);
+.icon-button:active {
+  transform: scale(0.94);
 }
 
-.icon-button {
-  width: 52px;
-  min-width: 52px;
-  border-radius: var(--app-radius-md);
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-}
-
-.hero-card,
-.daily-card,
-.goal-card,
-.activity-card,
-.state-card,
-.success-state {
-  background: var(--app-glass-bg-strong);
-  border: 1px solid var(--app-glass-border);
-  backdrop-filter: blur(var(--app-glass-blur));
-  box-shadow: var(--app-shadow-card);
-}
-
-.hero-card {
-  padding: var(--app-space-md);
-  border-radius: var(--app-radius-xl);
-  margin-bottom: var(--app-space-sm);
-  background:
-    radial-gradient(circle at top right, rgba(var(--app-color-gold-rgb), 0.18), transparent 36%),
-    linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), 0.24), rgba(255, 255, 255, 0.07));
+.balance-hero {
+  text-align: center;
+  padding: var(--app-space-md) 0 var(--app-space-lg);
   animation: card-enter 280ms ease-out both;
 }
 
-.hero-card strong {
+.eyebrow {
   display: block;
-  margin: 10px 0 4px;
-  font-size: 36px;
+  color: var(--app-text-body);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+.balance-amount {
+  display: block;
+  margin: 10px 0 8px;
+  font-size: 42px;
   font-weight: 900;
+  color: var(--app-text-heading);
 }
 
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-bottom: var(--app-space-sm);
-}
-
-.quick-actions button,
-.state-card button {
-  border-radius: var(--app-radius-md);
-  background: linear-gradient(135deg, var(--ion-color-secondary), var(--ion-color-primary));
-  font-weight: 850;
-  box-shadow: 0 10px 24px rgba(6, 20, 15, 0.32);
-}
-
-.quick-actions ion-icon {
-  margin-right: 8px;
-  vertical-align: middle;
-}
-
-.daily-card,
-.goal-card,
-.activity-card,
-.state-card,
-.success-state {
-  border-radius: var(--app-radius-lg);
-  margin-bottom: var(--app-space-sm);
-}
-
-.daily-card {
-  width: 100%;
-  padding: 18px;
+.balance-stats {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  text-align: left;
-  appearance: none;
-  font: inherit;
-  animation: card-enter 320ms ease-out both;
+  justify-content: center;
+  gap: 8px;
+  color: var(--app-text-body);
+  font-size: 14px;
 }
 
-.daily-card h2 {
-  margin-bottom: 6px;
-  font-size: 20px;
-  font-weight: 900;
+.balance-stats strong {
+  color: var(--app-text-heading);
+}
+
+.balance-stats .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--app-text-muted);
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: var(--app-space-md);
+}
+
+.pill-button {
+  flex: 1;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--app-radius-pill);
+  background: linear-gradient(135deg, var(--ion-color-secondary), var(--ion-color-primary));
+  color: var(--app-text-heading);
+  font: inherit;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(var(--ion-color-primary-rgb), 0.28);
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.pill-button:active {
+  transform: scale(0.97);
+}
+
+.list-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--app-glass-border);
+  background: transparent;
+  color: var(--app-text-heading);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  animation: app-list-enter 260ms ease-out both;
+  transition: opacity 160ms ease;
+}
+
+.list-row:active {
+  opacity: 0.7;
+}
+
+li:last-child > .list-row,
+.list-row:last-child {
+  border-bottom: 0;
+}
+
+.row-icon {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--app-radius-sm);
+  display: grid;
+  place-items: center;
+  color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+}
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-body h3 {
+  margin-bottom: 3px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.row-body p {
+  margin: 0;
+  color: var(--app-text-body);
+  font-size: 13px;
 }
 
 .streak {
   color: var(--app-color-gold);
+  font-weight: 700;
 }
 
-.goal-list,
-.activity-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.chevron {
+  flex-shrink: 0;
+  color: var(--app-text-muted);
+  font-size: 18px;
 }
 
-.goal-list {
-  display: grid;
-  gap: 14px;
+.daily-row .row-icon {
+  color: var(--app-color-gold);
+  background: rgba(var(--app-color-gold-rgb), 0.16);
 }
 
-.goal-card {
-  width: 100%;
-  padding: 18px;
-  color: var(--app-text-heading);
-  text-align: left;
-  animation: app-list-enter 260ms ease-out both;
-  transition: transform 160ms ease, border-color 160ms ease;
+.goal-row {
+  align-items: flex-start;
+  padding: 18px 4px;
 }
 
-.goal-top h2,
-.activity-row h3 {
-  margin-bottom: 5px;
+.goal-row .chevron {
+  margin-top: 4px;
+}
+
+.goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.goal-top h3 {
+  margin-bottom: 0;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 800;
 }
 
-.goal-top span {
+.goal-percent {
+  flex-shrink: 0;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 800;
+  color: var(--ion-color-primary);
+}
+
+.goal-percent.completed {
+  color: var(--ion-color-success, #2dd36f);
+}
+
+.goal-row p {
+  margin: 3px 0 10px;
 }
 
 ion-progress-bar {
-  height: 8px;
-  margin: 14px 0;
+  height: 6px;
+  margin-bottom: 10px;
   border-radius: var(--app-radius-pill);
   overflow: hidden;
-  --background: rgba(255, 255, 255, 0.18);
+  --background: rgba(var(--ion-color-primary-rgb), 0.14);
   --progress-background: var(--ion-color-primary);
 }
 
@@ -246,47 +264,64 @@ ion-progress-bar::part(progress) {
 }
 
 .amount-row {
-  align-items: center;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--app-text-body);
 }
 
 .amount-row strong {
-  font-size: 17px;
+  font-size: 15px;
+  color: var(--app-text-heading);
 }
 
-.activity-card {
-  padding: 18px;
+.list-section {
+  margin-bottom: var(--app-space-lg);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
 }
 
 .section-title h2 {
-  margin-bottom: var(--app-space-sm);
   font-size: 18px;
+  font-weight: 900;
 }
 
-.activity-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 0;
+.section-title .count {
+  color: var(--app-text-muted);
+  font-size: 13px;
+  font-weight: 700;
 }
 
-.activity-row + .activity-row {
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.activity-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--app-radius-sm);
-  display: grid;
-  place-items: center;
-  color: var(--ion-color-primary);
-  background: rgba(var(--ion-color-primary-rgb), 0.14);
+.list-row.muted {
+  cursor: default;
+}
+
+.list-row.muted .row-body h3 {
+  color: var(--app-text-body);
+  font-weight: 700;
 }
 
 .state-card {
-  padding: var(--app-space-md);
-  text-align: center;
+  @include surfaces.app-state-card-base;
+  margin-bottom: var(--app-space-sm);
   animation: app-card-enter 220ms ease-out both;
+}
+
+.state-card.error {
+  @include surfaces.app-state-card-error;
 }
 
 .state-card ion-icon,
@@ -296,29 +331,25 @@ ion-progress-bar::part(progress) {
 }
 
 .state-card h2 {
-  margin: 12px 0 8px;
+  margin: 4px 0 0;
+  color: var(--app-text-heading);
 }
 
 .state-card p {
   line-height: 1.5;
 }
 
-.state-card.error {
-  border-color: rgba(var(--ion-color-danger-rgb), 0.3);
-  background: rgba(var(--ion-color-danger-rgb), 0.12);
-}
-
 .state-card button {
-  margin-top: 16px;
+  margin-top: 8px;
+  min-height: 44px;
   padding: 0 18px;
-}
-
-.success-state {
-  padding: 12px 14px;
-  animation: app-card-enter 220ms ease-out both;
+  border: none;
+  border-radius: var(--app-radius-md);
+  background: linear-gradient(135deg, var(--ion-color-secondary), var(--ion-color-primary));
   color: var(--app-text-heading);
-  font-size: 13px;
+  font: inherit;
   font-weight: 800;
+  cursor: pointer;
 }
 
 @keyframes card-enter {

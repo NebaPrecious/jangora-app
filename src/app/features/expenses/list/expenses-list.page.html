@@ -1,3 +1,9 @@
+<ion-header class="expenses-header">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home" text=""></ion-back-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
 <ion-content [fullscreen]="true" class="expenses-page">
   <div class="glow glow-one" aria-hidden="true"></div>
   <div class="glow glow-two" aria-hidden="true"></div>
@@ -6,29 +12,49 @@
     <header class="page-header">
       <div>
         <p class="eyebrow">Dashboard</p>
-        <h1>Expenses</h1>
-        <p>Track everyday spending with clear, current data.</p>
+        <h1>My Expenses</h1>
+        <p>Track where your money is going.</p>
       </div>
-      <button type="button" class="icon-button" aria-label="Refresh expenses" (click)="loadExpenses(false)" [disabled]="isRetrying">
-        <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
-      </button>
     </header>
 
-    <section class="summary-card">
-      <span>This month</span>
-      <strong>{{ formatMoney(summary?.totalSpentThisMonth || 0, expenses[0]?.currency || 'XAF') }}</strong>
-      <p>{{ summary?.transactionCountThisMonth || 0 }} tracked transactions</p>
+    <section class="overview">
+      <div class="ring-wrap">
+        <div class="ring" [class.empty]="!categoryShares.length" [style.background]="categoryShares.length ? categoryConicGradient : null"></div>
+        <div class="ring-hole">
+          <span>Spent</span>
+          <strong>{{ formatMoney(summary?.totalSpentThisMonth || 0, expenses[0]?.currency || 'XAF') }}</strong>
+          <span class="of">{{ summary?.transactionCountThisMonth || 0 }} transaction{{ summary?.transactionCountThisMonth === 1 ? '' : 's' }}</span>
+        </div>
+      </div>
+      <div class="overview-meta">
+        <span class="status-badge">This month</span>
+        <p class="remaining">Tracked across {{ categoryShares.length }} categor{{ categoryShares.length === 1 ? 'y' : 'ies' }}</p>
+      </div>
     </section>
 
-    <ul class="category-breakdown" *ngIf="summary?.spendingByCategory?.length">
-      <li class="category-row" *ngFor="let item of summary?.spendingByCategory">
-        <span>{{ item.category }}</span>
-        <span class="bar">
-          <span [style.width.%]="summary?.totalSpentThisMonth ? (item.total / (summary?.totalSpentThisMonth || 1)) * 100 : 0"></span>
-        </span>
-        <strong>{{ formatMoney(item.total, expenses[0]?.currency || 'XAF') }}</strong>
-      </li>
-    </ul>
+    <section class="list-section" *ngIf="categoryShares.length">
+      <div class="section-title">
+        <h3>By Category</h3>
+      </div>
+
+      <ul class="plain-list">
+        <li class="list-row" *ngFor="let share of categoryShares">
+          <span class="row-icon" [style.color]="share.color" [style.background]="categoryBackground(share.category)">
+            <ion-icon [name]="share.icon" aria-hidden="true"></ion-icon>
+          </span>
+          <span class="row-body">
+            <span class="row-top">
+              <h4>{{ share.category }}</h4>
+              <span class="status-pill">{{ share.percent }}%</span>
+            </span>
+            <span class="bar-track">
+              <span class="bar-fill" [style.width.%]="share.percent"></span>
+            </span>
+            <p>{{ formatMoney(share.total, expenses[0]?.currency || 'XAF') }}</p>
+          </span>
+        </li>
+      </ul>
+    </section>
 
     <div class="filters">
       <label class="field search-field">
@@ -40,52 +66,69 @@
           (ngModelChange)="applyFilters()"
           placeholder="Search note or category" />
       </label>
+    </div>
 
-      <div class="field-row">
-        <div class="field option-field">
-          <span id="category-filter-label">Category</span>
-          <button
-            type="button"
-            class="option-trigger"
-            aria-haspopup="listbox"
-            [attr.aria-expanded]="isCategoryOpen"
-            aria-labelledby="category-filter-label"
-            (click)="toggleCategoryOptions()">
-            {{ filters.category || 'All' }}
-          </button>
-          <div class="option-list" role="listbox" aria-labelledby="category-filter-label" *ngIf="isCategoryOpen">
-            <button
-              type="button"
-              role="option"
-              *ngFor="let category of categories"
-              [class.selected]="filters.category === category"
-              [attr.aria-selected]="filters.category === category"
-              (click)="selectCategory(category)">
-              {{ category || 'All' }}
-            </button>
-          </div>
-        </div>
+    <div class="filter-chip-row">
+      <button
+        type="button"
+        class="chip-button"
+        [class.active]="filters.view === ''"
+        (click)="setView('')">
+        All
+      </button>
 
-        <label class="field">
-          <span>From</span>
-          <input type="date" name="dateFrom" [(ngModel)]="filters.dateFrom" (change)="applyFilters()" />
-        </label>
-
-        <label class="field">
-          <span>To</span>
-          <input type="date" name="dateTo" [(ngModel)]="filters.dateTo" (change)="applyFilters()" />
-        </label>
-      </div>
-
-      <div class="segmented">
+      <div class="chip-field">
         <button
           type="button"
-          *ngFor="let view of views"
-          [class.active]="filters.view === view"
-          (click)="setView(view)">
-          {{ viewLabel(view) }}
+          class="chip-button"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="isCategoryOpen"
+          aria-label="Filter by category"
+          (click)="toggleCategoryOptions()">
+          {{ filters.category || 'Category' }}
         </button>
+        <div class="option-list" role="listbox" aria-label="Category" *ngIf="isCategoryOpen">
+          <button
+            type="button"
+            role="option"
+            *ngFor="let category of categories"
+            [class.selected]="filters.category === category"
+            [attr.aria-selected]="filters.category === category"
+            (click)="selectCategory(category)">
+            {{ category || 'All' }}
+          </button>
+        </div>
       </div>
+
+      <button
+        type="button"
+        class="chip-button"
+        [attr.aria-expanded]="isDateOpen"
+        aria-label="Filter by date"
+        (click)="toggleDateOptions()">
+        Date
+      </button>
+
+      <button
+        type="button"
+        class="chip-button"
+        *ngFor="let view of views"
+        [class.active]="filters.view === view"
+        (click)="setView(view)">
+        {{ viewLabel(view) }}
+      </button>
+    </div>
+
+    <div class="field-row" *ngIf="isDateOpen">
+      <label class="field">
+        <span>From</span>
+        <input type="date" name="dateFrom" [(ngModel)]="filters.dateFrom" (change)="applyFilters()" />
+      </label>
+
+      <label class="field">
+        <span>To</span>
+        <input type="date" name="dateTo" [(ngModel)]="filters.dateTo" (change)="applyFilters()" />
+      </label>
     </div>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
@@ -112,8 +155,8 @@
     <ul class="expense-list" *ngIf="!isLoading && !errorMessage && expenses.length">
       <li *ngFor="let expense of expenses; let i = index; trackBy: trackByExpenseId">
         <button type="button" class="expense-row" [style.animationDelay.ms]="i * 35" (click)="openExpense(expense)">
-          <span class="expense-icon">
-            <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
+          <span class="expense-icon" [style.color]="categoryColor(expense.category)" [style.background]="categoryBackground(expense.category)">
+            <ion-icon [name]="categoryIcon(expense.category)" aria-hidden="true"></ion-icon>
           </span>
           <span class="expense-info">
             <h2>{{ expense.category }}</h2>

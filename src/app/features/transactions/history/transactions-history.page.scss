@@ -1,5 +1,20 @@
 @use '../../../../theme/app-surfaces' as surfaces;
 
+.transactions-header {
+  --background: transparent;
+}
+
+.transactions-header ion-toolbar {
+  --background: var(--app-glass-bg);
+  --color: var(--app-text-heading);
+  --border-width: 0;
+  backdrop-filter: blur(var(--app-glass-blur));
+}
+
+.transactions-header ion-back-button {
+  --color: var(--ion-color-primary);
+}
+
 .transactions-page {
   --background: var(--app-background);
   color: var(--app-text-heading);
@@ -30,7 +45,7 @@
 .transactions-container {
   position: relative;
   z-index: 2;
-  padding: 58px var(--app-space-sm) 150px;
+  padding: 32px var(--app-space-sm) 150px;
   max-width: 720px;
   margin: auto;
   animation: app-fade-up 360ms ease both;
@@ -64,7 +79,6 @@
   line-height: 1.5;
 }
 
-.icon-button,
 .state-card button {
   min-width: 48px;
   min-height: 48px;
@@ -72,14 +86,6 @@
   color: var(--app-text-heading);
   cursor: pointer;
   transition: transform 160ms ease, border-color 160ms ease;
-}
-
-.icon-button {
-  width: 52px;
-  height: 52px;
-  border-radius: var(--app-radius-md);
-  background: var(--app-glass-bg);
-  border: 1px solid var(--app-glass-border);
 }
 
 .segmented,
@@ -102,9 +108,9 @@
 .segmented button {
   min-height: 48px;
   border-radius: var(--app-radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--app-text-heading);
   font-weight: 800;
 }
 
@@ -227,7 +233,6 @@
   font-size: 18px;
 }
 
-.icon-button:active,
 .segmented button:active,
 .transaction-row:active,
 .state-card button:active {

@@ -1,13 +1,24 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonProgressBar, IonSpinner, IonToolbar } from '@ionic/angular/standalone';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonProgressBar,
+  IonSpinner,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   addOutline,
   calendarOutline,
   checkmarkCircleOutline,
-  refreshOutline,
+  chevronForwardOutline,
+  flashOutline,
   walletOutline,
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
@@ -18,7 +29,19 @@ import { DashboardTabsComponent } from '../../../shared/components/dashboard-tab
 @Component({
   selector: 'app-savings-home',
   standalone: true,
-  imports: [CommonModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonProgressBar, IonSpinner, IonToolbar, DashboardTabsComponent],
+  imports: [
+    CommonModule,
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonProgressBar,
+    IonSpinner,
+    IonTitle,
+    IonToolbar,
+    DashboardTabsComponent,
+  ],
   templateUrl: './savings-home.page.html',
   styleUrls: ['./savings-home.page.scss'],
 })
@@ -39,7 +62,8 @@ export class SavingsHomePage implements OnInit, OnDestroy {
       addOutline,
       calendarOutline,
       checkmarkCircleOutline,
-      refreshOutline,
+      chevronForwardOutline,
+      flashOutline,
       walletOutline,
     });
   }

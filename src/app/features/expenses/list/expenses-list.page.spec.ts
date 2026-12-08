@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject } from 'rxjs';
 
 import { ExpensesService } from '../../../core/services/expenses.service';
@@ -23,19 +24,13 @@ describe('ExpensesListPage', () => {
       monthOverMonthChange: 0,
     }),
   };
-  const router = { url: '/expenses', navigateByUrl: jasmine.createSpy('navigateByUrl') };
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ExpensesListPage],
-      providers: [
-        { provide: ExpensesService, useValue: expensesService },
-        { provide: Router, useValue: router },
-      ],
+      imports: [ExpensesListPage, RouterTestingModule],
+      providers: [{ provide: ExpensesService, useValue: expensesService }],
     }).compileComponents();
 
     expensesService.getExpenses.calls.reset();
-    router.navigateByUrl.calls.reset();
     fixture = TestBed.createComponent(ExpensesListPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -59,10 +54,13 @@ describe('ExpensesListPage', () => {
   });
 
   it('navigates add expense and add savings actions', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigateByUrl');
+
     component.addExpense();
     component.addSavings();
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/expenses/add');
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/savings/add');
+    expect(navigateSpy).toHaveBeenCalledWith('/expenses/add');
+    expect(navigateSpy).toHaveBeenCalledWith('/savings/add');
   });
 });

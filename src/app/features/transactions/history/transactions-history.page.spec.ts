@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject } from 'rxjs';
 
 import { ExpensesService } from '../../../core/services/expenses.service';
@@ -65,22 +66,18 @@ describe('TransactionsHistoryPage', () => {
       },
     ]),
   };
-  const router = { url: '/transactions', navigateByUrl: jasmine.createSpy('navigateByUrl') };
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TransactionsHistoryPage],
+      imports: [TransactionsHistoryPage, RouterTestingModule],
       providers: [
         { provide: ExpensesService, useValue: expensesService },
         { provide: SavingsService, useValue: savingsService },
-        { provide: Router, useValue: router },
       ],
     }).compileComponents();
 
     expensesService.getExpenses.calls.reset();
     savingsService.getDailySavings.calls.reset();
     savingsService.getGoals.calls.reset();
-    router.navigateByUrl.calls.reset();
     fixture = TestBed.createComponent(TransactionsHistoryPage);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -100,10 +97,13 @@ describe('TransactionsHistoryPage', () => {
   });
 
   it('opens expense and savings targets', () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = spyOn(router, 'navigateByUrl');
+
     component.openTransaction(component.transactions[1]);
     component.openTransaction(component.transactions[0]);
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/expenses/expense-1');
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/savings/goals/goal-1');
+    expect(navigateSpy).toHaveBeenCalledWith('/expenses/expense-1');
+    expect(navigateSpy).toHaveBeenCalledWith('/savings/goals/goal-1');
   });
 });

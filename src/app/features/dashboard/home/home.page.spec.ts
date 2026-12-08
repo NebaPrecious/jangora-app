@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Subject } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { BudgetService } from '../../../core/services/budget.service';
 import { ExpensesService } from '../../../core/services/expenses.service';
 import { SavingsService } from '../../../core/services/savings.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
@@ -67,6 +68,22 @@ describe('HomePage', () => {
       plan: { currency: 'XAF', isEnabled: false, currentStreak: 0, longestStreak: 0 },
     }),
   };
+  const budgetRefreshSubject = new Subject<number>();
+  const budgetService = {
+    refresh$: budgetRefreshSubject.asObservable(),
+    getEvaluation: jasmine.createSpy('getEvaluation').and.resolveTo({
+      month: 7,
+      year: 2026,
+      currency: 'XAF',
+      totalBudget: 2000,
+      totalSpent: 1500,
+      totalRemaining: 500,
+      percentUsed: 75,
+      status: 'warning',
+      categories: [],
+      suggestions: [],
+    }),
+  };
   const authService = {
     getCurrentUser: jasmine.createSpy('getCurrentUser').and.returnValue({ email: 'test@example.com', displayName: null }),
   };
@@ -85,6 +102,7 @@ describe('HomePage', () => {
         { provide: AuthService, useValue: authService },
         { provide: ExpensesService, useValue: expensesService },
         { provide: SavingsService, useValue: savingsService },
+        { provide: BudgetService, useValue: budgetService },
         { provide: UserPreferencesService, useValue: userPreferencesService },
         { provide: UserStateService, useValue: userStateService },
       ],
@@ -121,6 +139,12 @@ describe('HomePage', () => {
     expect(component.monthlySpent).toBe(1500);
     expect(component.recentTransactions.length).toBe(1);
     expect(component.recentTransactions[0].category).toBe('Food');
+  });
+
+  it('should load the budget evaluation and expose it for the spending summary', () => {
+    expect(component.hasBudget).toBe(true);
+    expect(component.monthlyBudget).toBe(2000);
+    expect(component.budgetEvaluation?.status).toBe('warning');
   });
 
   it('should keep total balance at zero until a real balance source exists', () => {

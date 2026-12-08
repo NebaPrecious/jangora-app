@@ -7,6 +7,9 @@
 // previously copy-pasted per page.
 // See docs/DESIGN_SYSTEM.md for the color roles this maps to.
 :root {
+  /* Typography */
+  --ion-font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
   /* Brand */
   --ion-color-primary: #52B788; /* Emerald - dominant interactive accent */
   --ion-color-primary-rgb: 82, 183, 136;

@@ -6,12 +6,15 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonIcon,
   IonSpinner,
   IonTitle,
   IonToggle,
   IonToolbar,
   ToastController,
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { flameOutline } from 'ionicons/icons';
 
 import { DailySavingsResponse, SavingsService } from '../../../core/services/savings.service';
 
@@ -25,6 +28,7 @@ import { DailySavingsResponse, SavingsService } from '../../../core/services/sav
     IonButtons,
     IonContent,
     IonHeader,
+    IonIcon,
     IonSpinner,
     IonTitle,
     IonToggle,
@@ -37,6 +41,10 @@ export class DailySavingsPage implements OnInit {
   private readonly savingsService = inject(SavingsService);
   private readonly location = inject(Location);
   private readonly toastController = inject(ToastController);
+
+  constructor() {
+    addIcons({ flameOutline });
+  }
 
   dailyState: DailySavingsResponse | null = null;
   isLoading = true;
@@ -53,8 +61,6 @@ export class DailySavingsPage implements OnInit {
     logAmount: '',
     catchUpAmount: '',
   };
-
-  constructor() {}
 
   async ngOnInit(): Promise<void> {
     await this.loadDailySavings();

@@ -2,11 +2,25 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonSpinner,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   addOutline,
+  bagHandleOutline,
   calendarOutline,
+  carOutline,
+  ellipsisHorizontalOutline,
+  fastFoodOutline,
+  filmOutline,
+  heartOutline,
   refreshOutline,
   removeOutline,
   receiptOutline,
@@ -23,12 +37,32 @@ import {
   ExpenseView,
   ExpensesService,
 } from '../../../core/services/expenses.service';
+import { categoryBackground, categoryColor, categoryIcon } from '../../../shared/category-meta';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
+
+interface CategoryShare {
+  category: string;
+  total: number;
+  percent: number;
+  icon: string;
+  color: string;
+}
 
 @Component({
   selector: 'app-expenses-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, DashboardTabsComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonSpinner,
+    IonToolbar,
+    DashboardTabsComponent,
+  ],
   templateUrl: './expenses-list.page.html',
   styleUrls: ['./expenses-list.page.scss'],
 })
@@ -38,7 +72,7 @@ export class ExpensesListPage implements OnInit, OnDestroy {
   private refreshSubscription?: Subscription;
 
   readonly categories: Array<ExpenseCategory | ''> = ['', 'Food', 'Transport', 'Bills', 'Health', 'Entertainment', 'Shopping', 'Other'];
-  readonly views: Array<ExpenseView | ''> = ['', 'daily', 'weekly', 'monthly'];
+  readonly views: Array<ExpenseView | ''> = ['daily', 'weekly', 'monthly'];
 
   expenses: Expense[] = [];
   summary: ExpenseSummary | null = null;
@@ -55,6 +89,7 @@ export class ExpensesListPage implements OnInit, OnDestroy {
   errorMessage = '';
   hasLoadedSuccessfully = false;
   isCategoryOpen = false;
+  isDateOpen = false;
 
   constructor() {
     addIcons({
@@ -65,7 +100,55 @@ export class ExpensesListPage implements OnInit, OnDestroy {
       receiptOutline,
       searchOutline,
       walletOutline,
+      fastFoodOutline,
+      carOutline,
+      heartOutline,
+      filmOutline,
+      bagHandleOutline,
+      ellipsisHorizontalOutline,
     });
+  }
+
+  get categoryShares(): CategoryShare[] {
+    const rows = this.summary?.spendingByCategory || [];
+    const total = rows.reduce((sum, row) => sum + Number(row.total || 0), 0);
+    if (!total) return [];
+
+    return [...rows]
+      .sort((a, b) => Number(b.total) - Number(a.total))
+      .map((row) => ({
+        category: row.category,
+        total: Number(row.total || 0),
+        percent: Math.round((Number(row.total || 0) / total) * 100),
+        icon: categoryIcon(row.category),
+        color: categoryColor(row.category),
+      }));
+  }
+
+  get categoryConicGradient(): string {
+    const shares = this.categoryShares;
+    if (!shares.length) return 'none';
+
+    let cursor = 0;
+    const stops = shares.map((share, index) => {
+      const from = cursor;
+      cursor += share.percent;
+      const to = index === shares.length - 1 ? 100 : Math.min(cursor, 100);
+      return `${share.color} ${from}% ${to}%`;
+    });
+    return `conic-gradient(${stops.join(', ')})`;
+  }
+
+  categoryIcon(category: string): string {
+    return categoryIcon(category);
+  }
+
+  categoryColor(category: string): string {
+    return categoryColor(category);
+  }
+
+  categoryBackground(category: string): string {
+    return categoryBackground(category);
   }
 
   async ngOnInit(): Promise<void> {
@@ -111,6 +194,10 @@ export class ExpensesListPage implements OnInit, OnDestroy {
     this.isCategoryOpen = !this.isCategoryOpen;
   }
 
+  toggleDateOptions(): void {
+    this.isDateOpen = !this.isDateOpen;
+  }
+
   selectCategory(category: ExpenseCategory | ''): void {
     this.filters.category = category;
     this.isCategoryOpen = false;
@@ -128,7 +215,16 @@ export class ExpensesListPage implements OnInit, OnDestroy {
   }
 
   viewLabel(view: ExpenseView | ''): string {
-    return view ? view[0].toUpperCase() + view.slice(1) : 'All';
+    switch (view) {
+      case 'daily':
+        return 'Today';
+      case 'weekly':
+        return 'This week';
+      case 'monthly':
+        return 'This month';
+      default:
+        return 'All';
+    }
   }
 
   openExpense(expense: Expense): void {

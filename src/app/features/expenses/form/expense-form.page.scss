@@ -5,10 +5,10 @@
 }
 
 .jangora-header ion-toolbar {
-  --background: rgba(6, 20, 15, 0.55);
-  --color: #ffffff;
+  --background: var(--app-glass-bg);
+  --color: var(--app-text-heading);
   --border-width: 0;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--app-glass-blur));
 }
 
 .jangora-header ion-back-button {
@@ -166,9 +166,9 @@ textarea {
 .option-list button {
   min-height: 44px;
   border-radius: var(--app-radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--app-glass-border);
+  background: rgba(var(--ion-color-primary-rgb), 0.06);
+  color: var(--app-text-heading);
   font-weight: 800;
   transition: transform 160ms ease, border-color 160ms ease;
 }
@@ -176,7 +176,7 @@ textarea {
 .option-list button.selected {
   border-color: var(--ion-color-primary);
   background: rgba(var(--ion-color-primary-rgb), 0.2);
-  color: var(--app-text-heading);
+  color: var(--ion-color-primary);
 }
 
 .toggle-row {

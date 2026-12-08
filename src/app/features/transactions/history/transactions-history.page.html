@@ -1,3 +1,9 @@
+<ion-header class="transactions-header">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home" text=""></ion-back-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
 <ion-content [fullscreen]="true" class="transactions-page">
   <div class="glow glow-one" aria-hidden="true"></div>
   <div class="glow glow-two" aria-hidden="true"></div>
@@ -9,9 +15,6 @@
         <h1>Transactions</h1>
         <p>Review spending and savings activity in one timeline.</p>
       </div>
-      <button type="button" class="icon-button" (click)="loadTransactions(false)" [disabled]="isRetrying" aria-label="Refresh transactions">
-        <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
-      </button>
     </header>
 
     <div class="segmented">

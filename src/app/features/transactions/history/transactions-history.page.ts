@@ -1,13 +1,20 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import {
+  IonBackButton,
+  IonButtons,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonSpinner,
+  IonToolbar,
+} from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   arrowDownCircleOutline,
   arrowUpCircleOutline,
   chevronForwardOutline,
-  refreshOutline,
   receiptOutline,
   walletOutline,
 } from 'ionicons/icons';
@@ -34,7 +41,17 @@ interface TransactionItem {
 @Component({
   selector: 'app-transactions-history',
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner, DashboardTabsComponent],
+  imports: [
+    CommonModule,
+    IonBackButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonSpinner,
+    IonToolbar,
+    DashboardTabsComponent,
+  ],
   templateUrl: './transactions-history.page.html',
   styleUrls: ['./transactions-history.page.scss'],
 })
@@ -58,7 +75,6 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
       arrowDownCircleOutline,
       arrowUpCircleOutline,
       chevronForwardOutline,
-      refreshOutline,
       receiptOutline,
       walletOutline,
     });

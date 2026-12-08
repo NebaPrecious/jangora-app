@@ -9,15 +9,16 @@
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   background: var(--app-glass-nav-bg);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--app-glass-border);
   border-radius: var(--app-radius-xl);
   backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   box-shadow: var(--app-shadow-elevated);
 }
 
 .nav-item {
   min-width: 0;
-  color: rgba(255, 255, 255, 0.52);
+  color: var(--app-text-caption);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -39,10 +40,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--app-glass-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .nav-icon ion-icon {
   font-size: 22px;
+  color: inherit;
 }
 
 .nav-item.active {
@@ -50,7 +57,8 @@
 }
 
 .nav-item.active .nav-icon {
-  background: rgba(var(--ion-color-primary-rgb), 0.16);
+  background: rgba(var(--ion-color-primary-rgb), 0.18);
+  border-color: rgba(var(--ion-color-primary-rgb), 0.3);
 }
 
 .nav-item:active {

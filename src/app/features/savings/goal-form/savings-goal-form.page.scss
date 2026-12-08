@@ -1,10 +1,10 @@
 @use '../../../../theme/app-surfaces' as surfaces;
 
 .savings-header ion-toolbar {
-  --background: rgba(6, 20, 15, 0.72);
-  --color: #ffffff;
+  --background: var(--app-glass-bg);
+  --color: var(--app-text-heading);
   --border-width: 0;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--app-glass-blur));
 }
 
 .savings-header ion-back-button {
@@ -88,14 +88,14 @@
   gap: 8px;
   padding: 14px;
   border-radius: var(--app-radius-md);
-  background: rgba(3, 17, 12, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(var(--ion-color-primary-rgb), 0.05);
+  border: 1px solid var(--app-glass-border);
   transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
 .field:focus-within {
-  background: rgba(3, 17, 12, 0.46);
-  border-color: var(--ion-color-primary-tint);
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  border-color: var(--ion-color-primary);
   box-shadow: var(--app-focus-ring);
 }
 
@@ -117,21 +117,26 @@ input,
 }
 
 input::placeholder {
-  color: var(--app-text-heading);
+  color: var(--app-text-muted);
 }
 
 .option-list {
   display: grid;
   gap: 8px;
   margin-top: 8px;
+  padding: 8px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-glass-bg-strong);
+  border: 1px solid var(--app-glass-border);
+  box-shadow: var(--app-shadow-elevated);
   animation: app-selector-open 180ms ease-out both;
 }
 
 .option-list button {
   min-height: 44px;
   border-radius: var(--app-radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(3, 17, 12, 0.46);
+  border: 1px solid var(--app-glass-border);
+  background: rgba(var(--ion-color-primary-rgb), 0.06);
   color: var(--app-text-heading);
   font-weight: 800;
   text-align: left;
@@ -175,8 +180,8 @@ input::placeholder {
 
 .secondary {
   color: var(--app-text-heading);
-  background: rgba(255, 255, 255, 0.13);
-  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: var(--app-glass-bg);
+  border: 1px solid var(--app-glass-border);
 }
 
 .primary {
