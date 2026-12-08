@@ -1,0 +1,67 @@
+<ion-content class="app-page chat-content">
+  <main class="app-page-container chat-container">
+    <header class="chat-header">
+      <span class="bot-avatar" aria-hidden="true"><ion-icon name="sparkles"></ion-icon></span>
+      <div class="chat-title">
+        <h1>Jangora AI</h1>
+        <p><span class="online-dot" aria-hidden="true"></span> Your personal money coach</p>
+      </div>
+      <button *ngIf="messages.length" type="button" class="app-icon-button" aria-label="Clear conversation" (click)="clear()">
+        <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </header>
+
+    <ng-container *ngIf="loading">
+      <div class="bubble-row bot" *ngFor="let row of [1, 2]">
+        <ion-skeleton-text [animated]="true" class="sk-bubble"></ion-skeleton-text>
+      </div>
+    </ng-container>
+
+    <section class="welcome app-card" *ngIf="!loading && !messages.length">
+      <span class="app-icon-tile tile-lg"><ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon></span>
+      <h2>Hi! Ask me anything about your money.</h2>
+      <p>I can look at your spending, budget and savings, give you tips, or explain financial ideas in plain words.</p>
+      <div class="suggestions">
+        <button type="button" class="suggestion" *ngFor="let item of suggestions" (click)="send(item)">{{ item }}</button>
+      </div>
+    </section>
+
+    <div class="messages" aria-live="polite">
+      <div class="bubble-row" *ngFor="let message of messages; trackBy: trackById" [ngClass]="message.role">
+        <div class="bubble">
+          <p>{{ message.content }}</p>
+          <div class="bubble-actions" *ngIf="message.actions?.length">
+            <button type="button" *ngFor="let action of message.actions" (click)="openAction(action)">{{ action.label }}</button>
+          </div>
+          <time>{{ timeLabel(message.timestamp) }}</time>
+        </div>
+      </div>
+
+      <div class="bubble-row bot" *ngIf="sending" aria-label="Jangora is typing">
+        <div class="bubble typing" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <p class="app-form-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+    <div class="quick-suggestions" *ngIf="!loading && messages.length && !sending">
+      <button type="button" class="suggestion" *ngFor="let item of suggestions.slice(0, 3)" (click)="send(item)">{{ item }}</button>
+    </div>
+  </main>
+</ion-content>
+
+<form class="composer" (ngSubmit)="send()">
+  <textarea
+    name="draft"
+    rows="1"
+    maxlength="500"
+    placeholder="Ask about your money…"
+    aria-label="Message Jangora"
+    [(ngModel)]="draft"
+    (keydown.enter)="onEnter($event)"></textarea>
+  <button type="submit" class="send" [disabled]="!draft.trim() || sending" aria-label="Send message">
+    <ion-icon name="arrow-up" aria-hidden="true"></ion-icon>
+  </button>
+</form>
+
+<app-dashboard-tabs></app-dashboard-tabs>

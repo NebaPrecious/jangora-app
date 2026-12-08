@@ -1,0 +1,65 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/welcome"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="goal-page">
+
+  <div class="container">
+
+    <div class="progress-text">
+      Step 1 of 5
+    </div>
+
+    <ion-progress-bar
+      value="0.2"
+      color="success">
+    </ion-progress-bar>
+
+    <h1 class="title">
+      What are you trying to achieve?
+    </h1>
+
+    <p class="subtitle">
+      Select all goals that apply to you.
+    </p>
+
+    <div class="goal-list">
+
+      <button
+        type="button"
+        class="app-choice-card"
+        *ngFor="let goal of goals"
+        [class.selected]="isSelected(goal.label)"
+        [attr.aria-pressed]="isSelected(goal.label)"
+        (click)="toggleGoal(goal.label)">
+        <span class="app-icon-tile">
+          <ion-icon [name]="goal.icon" aria-hidden="true"></ion-icon>
+        </span>
+        <span class="choice-text">
+          <span class="choice-title">{{ goal.label }}</span>
+        </span>
+        <span class="app-check" [class.checked]="isSelected(goal.label)" aria-hidden="true">
+          <ion-icon name="checkmark"></ion-icon>
+        </span>
+      </button>
+
+    </div>
+
+  </div>
+
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button
+      expand="block"
+      [disabled]="selectedGoals.length === 0 || isNavigating"
+      (click)="continue()">
+      Continue
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

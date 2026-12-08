@@ -1,0 +1,143 @@
+// Shared layout for the single-task auth screens (forgot password, email link actions).
+// Pulled in with `@use '../auth-card';`
+
+ion-header {
+  --background: transparent;
+}
+
+ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+}
+
+ion-back-button {
+  --color: var(--ion-color-secondary);
+}
+
+.auth-card-page {
+  --background:
+    radial-gradient(circle at 50% 0%, rgba(var(--ion-color-primary-rgb), 0.16), transparent 45%),
+    var(--app-background);
+}
+
+.auth-card {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 8px 24px 40px;
+  text-align: center;
+  animation: auth-card-fade-up 0.5s ease;
+
+  h1 {
+    margin: 0 0 8px;
+    color: var(--app-text-heading);
+    font-size: 28px;
+    font-weight: 800;
+  }
+
+  .subtitle {
+    margin: 0 auto 24px;
+    max-width: 320px;
+    color: var(--app-text-body);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+
+.auth-icon {
+  width: 88px;
+  height: 88px;
+  margin: 12px auto 22px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, var(--ion-color-primary), var(--app-color-deep));
+  color: #ffffff;
+  font-size: 42px;
+  box-shadow: 0 18px 36px rgba(var(--ion-color-primary-rgb), 0.32);
+
+  &.is-error {
+    background: linear-gradient(145deg, #ff9c93, #d9534f);
+    box-shadow: 0 18px 36px rgba(var(--ion-color-danger-rgb), 0.35);
+  }
+
+  &.is-loading {
+    background: var(--app-glass-bg-strong);
+    color: var(--ion-color-primary);
+    box-shadow: var(--app-shadow-card);
+  }
+}
+
+.auth-form {
+  text-align: left;
+
+  ion-input {
+    margin-bottom: 14px;
+    --border-radius: 14px;
+    --border-color: var(--app-glass-border);
+    --highlight-color-focused: var(--ion-color-primary);
+    --background: var(--app-glass-bg-strong);
+    --color: var(--app-text-heading);
+    min-height: 56px;
+  }
+}
+
+.auth-primary {
+  margin-top: 18px;
+  height: 56px;
+  --border-radius: 18px;
+  --background: linear-gradient(90deg, var(--app-color-deep), var(--ion-color-primary));
+  --box-shadow: 0 15px 30px rgba(var(--ion-color-primary-rgb), 0.25);
+  font-weight: 700;
+}
+
+.auth-secondary {
+  margin-top: 6px;
+  color: var(--app-text-body);
+}
+
+.strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -4px 2px 6px;
+  color: var(--app-text-caption);
+  font-size: 13px;
+  font-weight: 600;
+
+  .bars {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+
+  .bar {
+    height: 5px;
+    border-radius: 4px;
+    background: rgba(26, 26, 46, 0.1);
+
+    &.on {
+      background: var(--ion-color-primary);
+    }
+
+    &.on.weak {
+      background: var(--ion-color-danger);
+    }
+
+    &.on.fair {
+      background: var(--ion-color-warning);
+    }
+  }
+}
+
+@keyframes auth-card-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

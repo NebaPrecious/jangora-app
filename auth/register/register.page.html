@@ -1,0 +1,183 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/ai-introduction"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="register-page">
+
+  <div class="background-glow glow-top"></div>
+  <div class="background-glow glow-bottom"></div>
+
+  <div class="register-container">
+
+    <app-brand-logo class="page-logo" [size]="'md'"></app-brand-logo>
+
+    <div class="heading">
+
+      <h1>Welcome</h1>
+
+      <p>
+        Build smarter money habits.
+        One decision at a time.
+      </p>
+
+    </div>
+
+    <div class="form">
+
+      <div class="row">
+
+        <div class="input-box">
+
+          <label>First Name</label>
+
+          <ion-input
+          aria-label="First name"
+            [(ngModel)]="firstName"
+            type="text">
+          </ion-input>
+
+        </div>
+
+        <div class="input-box">
+
+          <label>Last Name</label>
+
+          <ion-input
+          aria-label="Last name"
+            [(ngModel)]="lastName"
+            type="text">
+          </ion-input>
+
+        </div>
+
+      </div>
+
+      <div class="input-box">
+
+        <label>Email Address</label>
+
+        <ion-input
+          aria-label="Email address"
+          [(ngModel)]="email"
+          type="email">
+        </ion-input>
+
+      </div>
+
+      <div class="input-box">
+
+        <label>Password</label>
+
+        <div class="password-field">
+
+          <ion-input
+            aria-label="Password"
+            [(ngModel)]="password"
+            [type]="showPassword ? 'text' : 'password'">
+          </ion-input>
+
+          <button
+            type="button"
+            class="eye-toggle"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            (click)="togglePassword()">
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="input-box">
+
+        <label>Confirm Password</label>
+
+        <div class="password-field">
+
+          <ion-input
+            aria-label="Confirm password"
+            [(ngModel)]="confirmPassword"
+            [type]="showConfirmPassword ? 'text' : 'password'">
+          </ion-input>
+
+          <ion-icon
+            *ngIf="passwordMatch !== 'empty'"
+            class="match-icon"
+            [class.ok]="passwordMatch === 'match'"
+            [class.bad]="passwordMatch === 'mismatch'"
+            [name]="passwordMatch === 'match' ? 'checkmark-circle' : 'close-circle'"
+            aria-hidden="true">
+          </ion-icon>
+
+          <button
+            type="button"
+            class="eye-toggle"
+            [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+            (click)="toggleConfirmPassword()">
+            <ion-icon [name]="showConfirmPassword ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
+          </button>
+
+        </div>
+
+        <p
+          class="match-text"
+          [class.ok]="passwordMatch === 'match'"
+          [class.bad]="passwordMatch === 'mismatch'"
+          role="status"
+          aria-live="polite">
+          <ng-container *ngIf="passwordMatch === 'match'">Passwords match</ng-container>
+          <ng-container *ngIf="passwordMatch === 'mismatch'">Passwords don't match</ng-container>
+        </p>
+
+      </div>
+
+    </div>
+
+    <p *ngIf="errorMessage" class="app-form-error" role="alert">
+      {{ errorMessage }}
+    </p>
+
+    <ion-button
+      expand="block"
+      class="register-button"
+      (click)="register()"
+      [disabled]="loading">
+
+      <ion-spinner
+        *ngIf="loading"
+        name="crescent">
+      </ion-spinner>
+
+      <span *ngIf="!loading">
+        Create Account
+      </span>
+
+    </ion-button>
+
+    <div class="divider">
+
+      <div></div>
+
+      <span>OR</span>
+
+      <div></div>
+
+    </div>
+
+    <app-social-login [busy]="socialLoading" (selectProvider)="continueWithProvider($event)"></app-social-login>
+
+    <div class="footer">
+
+      Already have an account?
+
+      <button type="button" class="footer-link" (click)="login()">Sign In</button>
+
+    </div>
+
+  </div>
+
+</ion-content>
