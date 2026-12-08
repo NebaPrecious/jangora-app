@@ -15,7 +15,7 @@
     <div class="form-intro">
       <p class="eyebrow">Budget</p>
       <h1>Plan this month's spending</h1>
-      <p>Set an overall limit and, if you like, a limit per category.</p>
+      <p>Set an overall limit and, if you like, a limit per category. Each currency has its own budget.</p>
     </div>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
@@ -65,6 +65,22 @@
           inputmode="decimal"
           [(ngModel)]="categoryAmounts[category]"
           placeholder="0" />
+      </label>
+    </div>
+
+    <div class="form-card" *ngIf="!isLoading">
+      <label class="switch-row" for="budget-carry-over">
+        <span class="switch-text">
+          <strong>Offer unused budget to savings</strong>
+          <small>On the 1st, you'll be asked whether to move what's left of last month's budget to savings. Nothing moves unless you say so.</small>
+        </span>
+        <input
+          id="budget-carry-over"
+          name="carryOverEnabled"
+          type="checkbox"
+          role="switch"
+          class="switch-input"
+          [(ngModel)]="carryOverEnabled" />
       </label>
     </div>
 

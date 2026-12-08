@@ -1,0 +1,129 @@
+<ion-header class="analytics-header">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/budget" text=""></ion-back-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="reports-page">
+  <div class="glow glow-one" aria-hidden="true"></div>
+  <div class="glow glow-two" aria-hidden="true"></div>
+
+  <main class="analytics-container">
+    <header class="page-header">
+      <p class="eyebrow">Budget</p>
+      <h1>Budget reports</h1>
+      <p>See how you did against your budget, month by month or week by week.</p>
+    </header>
+
+    <fieldset class="period-options">
+      <legend class="visually-hidden">Report type</legend>
+      <label class="period-option" *ngFor="let item of periods" [attr.for]="'report-' + item.value">
+        <input
+          type="radio"
+          name="report-period"
+          class="period-input"
+          [id]="'report-' + item.value"
+          [value]="item.value"
+          [checked]="period === item.value"
+          (change)="selectPeriod(item.value)" />
+        <span class="period-label">{{ item.label }}</span>
+      </label>
+    </fieldset>
+
+    <app-currency-switch
+      *ngIf="currencies.length > 1"
+      legend="Budget currency"
+      [currencies]="currencies"
+      [value]="currency"
+      (valueChange)="selectCurrency($event)"></app-currency-switch>
+
+    <div class="period-picker" *ngIf="report && report.availablePeriods.length > 1">
+      <label for="report-range">{{ period === 'month' ? 'Month' : 'Week' }}</label>
+      <select id="report-range" [value]="selectedKey" (change)="selectKey($any($event.target).value)">
+        <option *ngFor="let key of report.availablePeriods" [value]="key" [selected]="key === selectedKey">
+          {{ periodLabel(key) }}
+        </option>
+      </select>
+    </div>
+
+    <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading your report...</p>
+    </div>
+
+    <div class="state-card error" *ngIf="!isLoading && errorMessage" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="load()">Try again</button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage && report as data">
+      <section class="card summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading" class="label">{{ rangeLabel }}</h2>
+        <strong class="amount">{{ money(data.totalSpent) }}</strong>
+
+        <ng-container *ngIf="data.hasBudget; else noBudget">
+          <p class="of">spent of {{ money(data.totalBudget) }}{{ period === 'week' ? ' (weekly share)' : '' }}</p>
+          <progress
+            class="meter"
+            [class.warning]="data.status === 'warning'"
+            [class.over]="data.status === 'over'"
+            max="100"
+            [value]="data.percentUsed > 100 ? 100 : data.percentUsed"
+            [attr.aria-label]="data.percentUsed + '% of the budget used'"></progress>
+          <p class="verdict">
+            <span class="status-badge" [class.warning]="data.status === 'warning'" [class.over]="data.status === 'over'">
+              {{ statusLabel(data.status) }}
+            </span>
+            <span *ngIf="data.totalRemaining >= 0">{{ money(data.totalRemaining) }} left</span>
+            <span *ngIf="data.totalRemaining < 0">{{ money(-data.totalRemaining) }} over</span>
+          </p>
+        </ng-container>
+        <ng-template #noBudget>
+          <p class="of">No budget was set for this {{ periodNoun }}, so there is nothing to compare with.</p>
+        </ng-template>
+      </section>
+
+      <section class="card" aria-labelledby="tips-heading" *ngIf="data.suggestions.length">
+        <h2 id="tips-heading">Suggestions</h2>
+        <ul class="tips">
+          <li *ngFor="let tip of data.suggestions">
+            <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+            <span>{{ tip }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card" aria-labelledby="category-heading" *ngIf="data.categories.length">
+        <h2 id="category-heading">By category</h2>
+        <ul class="category-list">
+          <li *ngFor="let category of data.categories">
+            <span class="row-icon" [style.color]="categoryColor(category.category)" [style.background]="categoryBackground(category.category)">
+              <ion-icon [name]="categoryIcon(category.category)" aria-hidden="true"></ion-icon>
+            </span>
+            <span class="category-body">
+              <span class="category-top">
+                <strong>{{ category.category }}</strong>
+                <span class="status-pill" [class.warning]="category.status === 'warning'" [class.over]="category.status === 'over'">
+                  {{ category.percentUsed }}%
+                </span>
+              </span>
+              <progress
+                class="meter"
+                [class.warning]="category.status === 'warning'"
+                [class.over]="category.status === 'over'"
+                max="100"
+                [value]="category.percentUsed > 100 ? 100 : category.percentUsed"
+                [attr.aria-label]="category.category + ' budget used'"></progress>
+              <span class="category-money">{{ money(category.spent) }} of {{ money(category.budget) }}</span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <p class="note" *ngIf="period === 'week' && data.hasBudget">
+        Budgets are monthly, so each week is compared with its share of the month's budget: the amount divided across
+        the days of the month.
+      </p>
+    </ng-container>
+  </main>
+</ion-content>

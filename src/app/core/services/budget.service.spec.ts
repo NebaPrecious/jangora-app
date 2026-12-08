@@ -86,4 +86,63 @@ describe('BudgetService', () => {
 
     await expectAsync(promise).toBeRejectedWithError('Authenticated user has not been synchronized.');
   });
+
+  it('asks for the budget and evaluation of one currency', async () => {
+    const budget = service.getBudget('EUR');
+    httpMock.expectOne('http://localhost:3000/budget?currency=EUR').flush({ id: 'eur' });
+    await budget;
+
+    const evaluation = service.getEvaluation('EUR');
+    httpMock.expectOne('http://localhost:3000/budget/evaluation?currency=EUR').flush({ currency: 'EUR' });
+    await evaluation;
+  });
+
+  it('loads the currencies the user budgets in', async () => {
+    const promise = service.getCurrencies();
+    httpMock.expectOne('http://localhost:3000/budget/currencies').flush({ preferredCurrency: 'XAF', currencies: ['XAF', 'EUR'] });
+
+    await expectAsync(promise).toBeResolvedTo({ preferredCurrency: 'XAF', currencies: ['XAF', 'EUR'] });
+  });
+
+  it('checks, moves and dismisses the unused-budget offer', async () => {
+    const offer = service.getCarryOver('XAF');
+    httpMock.expectOne('http://localhost:3000/budget/carry-over?currency=XAF').flush({ available: true, amount: 5 });
+    await expectAsync(offer).toBeResolvedTo(jasmine.objectContaining({ available: true }));
+
+    const move = service.moveCarryOverToSavings('XAF');
+    const moveRequest = httpMock.expectOne('http://localhost:3000/budget/carry-over/move?currency=XAF');
+    expect(moveRequest.request.method).toBe('POST');
+    moveRequest.flush({ amount: 5, currency: 'XAF' });
+    await expectAsync(move).toBeResolvedTo({ amount: 5, currency: 'XAF' });
+
+    const dismiss = service.dismissCarryOver();
+    const dismissRequest = httpMock.expectOne('http://localhost:3000/budget/carry-over/dismiss');
+    expect(dismissRequest.request.method).toBe('POST');
+    dismissRequest.flush(null, { status: 204, statusText: 'No Content' });
+    await dismiss;
+  });
+
+  it('loads monthly and weekly reports', async () => {
+    const monthly = service.getReport('month', '2026-11', 'EUR');
+    const monthlyRequest = httpMock.expectOne((r) => r.url === 'http://localhost:3000/budget/reports/monthly');
+    expect(monthlyRequest.request.params.get('month')).toBe('2026-11');
+    expect(monthlyRequest.request.params.get('currency')).toBe('EUR');
+    monthlyRequest.flush({ period: 'month' });
+    await monthly;
+
+    const weekly = service.getReport('week');
+    const weeklyRequest = httpMock.expectOne('http://localhost:3000/budget/reports/weekly');
+    expect(weeklyRequest.request.params.keys()).toEqual([]);
+    weeklyRequest.flush({ period: 'week' });
+    await weekly;
+  });
+
+  it('maps a failed move to a friendly error', async () => {
+    const promise = service.moveCarryOverToSavings();
+    httpMock
+      .expectOne('http://localhost:3000/budget/carry-over/move')
+      .flush({ message: 'There is no unused budget to move to savings.' }, { status: 400, statusText: 'Bad Request' });
+
+    await expectAsync(promise).toBeRejectedWithError('There is no unused budget to move to savings.');
+  });
 });

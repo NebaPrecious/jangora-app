@@ -1,0 +1,54 @@
+.currency-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-xs);
+  margin: 0 0 var(--app-space-sm);
+  padding: 0;
+  border: 0;
+}
+
+.currency-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.currency-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.currency-label {
+  display: block;
+  min-width: 64px;
+  padding: 10px 16px;
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-glass-bg-strong);
+  color: var(--app-text-body);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.currency-input:checked + .currency-label {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+  color: var(--app-text-heading);
+}
+
+.currency-input:focus-visible + .currency-label {
+  box-shadow: var(--app-focus-ring);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

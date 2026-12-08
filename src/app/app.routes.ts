@@ -183,6 +183,12 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'budget/reports',
+    loadComponent: () =>
+      import('./features/budget/reports/budget-reports.page').then((m) => m.BudgetReportsPage),
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'budget/setup',
     loadComponent: () =>
       import('./features/budget/setup/budget-setup.page').then((m) => m.BudgetSetupPage),

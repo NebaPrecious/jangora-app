@@ -1,0 +1,15 @@
+<section class="carry-card" aria-labelledby="carry-heading">
+  <span class="carry-icon" aria-hidden="true"><ion-icon name="wallet-outline"></ion-icon></span>
+  <div class="carry-body">
+    <h2 id="carry-heading">{{ amountText }} left from {{ monthName }}</h2>
+    <p>You stayed under your {{ monthName }} budget. Move what's left to your savings?</p>
+    <p class="carry-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+    <div class="carry-actions">
+      <button type="button" class="carry-move" [disabled]="busy" (click)="move.emit()">
+        <ion-spinner name="crescent" *ngIf="busy" aria-hidden="true"></ion-spinner>
+        <span>{{ busy ? 'Moving...' : 'Move to savings' }}</span>
+      </button>
+      <button type="button" class="carry-dismiss" [disabled]="busy" (click)="dismiss.emit()">Not now</button>
+    </div>
+  </div>
+</section>

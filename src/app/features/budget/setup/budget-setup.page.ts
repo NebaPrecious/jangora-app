@@ -37,7 +37,7 @@ export class BudgetSetupPage implements OnInit {
   private readonly budgetService = inject(BudgetService);
   private readonly toastController = inject(ToastController);
 
-  readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
+  private readonly commonCurrencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
   readonly categories: ExpenseCategory[] = ['Food', 'Transport', 'Bills', 'Health', 'Entertainment', 'Shopping', 'Other'];
 
   isLoading = false;
@@ -46,8 +46,14 @@ export class BudgetSetupPage implements OnInit {
   errorMessage = '';
 
   totalBudget: string | number = '';
-  currency = localStorage.getItem('currency') || 'XAF';
+  currency = this.budgetService.viewedCurrency || localStorage.getItem('currency') || 'XAF';
+  carryOverEnabled = false;
   categoryAmounts: Record<string, string | number> = {};
+
+  /** The usual currencies, plus the one being edited if it is not among them. */
+  get currencies(): string[] {
+    return this.commonCurrencies.includes(this.currency) ? this.commonCurrencies : [this.currency, ...this.commonCurrencies];
+  }
 
   async ngOnInit(): Promise<void> {
     await this.loadBudget();
@@ -57,9 +63,13 @@ export class BudgetSetupPage implements OnInit {
     this.isCurrencyOpen = !this.isCurrencyOpen;
   }
 
-  selectCurrency(currency: string): void {
-    this.currency = currency;
+  /** Every currency has its own budget, so choosing another one loads that currency's budget. */
+  async selectCurrency(currency: string): Promise<void> {
     this.isCurrencyOpen = false;
+    if (currency === this.currency) return;
+
+    this.currency = currency;
+    await this.loadBudget(currency);
   }
 
   async save(): Promise<void> {
@@ -73,6 +83,7 @@ export class BudgetSetupPage implements OnInit {
 
     try {
       await this.budgetService.saveBudget(payload);
+      this.budgetService.viewedCurrency = payload.currency ?? null;
       await this.showToast('Budget saved.');
       this.location.back();
     } catch (error) {
@@ -86,12 +97,12 @@ export class BudgetSetupPage implements OnInit {
     this.location.back();
   }
 
-  private async loadBudget(): Promise<void> {
+  private async loadBudget(currency = this.budgetService.viewedCurrency ?? undefined): Promise<void> {
     this.isLoading = true;
     this.errorMessage = '';
 
     try {
-      const budget = await this.budgetService.getBudget();
+      const budget = await this.budgetService.getBudget(currency);
       this.applyBudget(budget);
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not load your budget.';
@@ -103,6 +114,7 @@ export class BudgetSetupPage implements OnInit {
   private applyBudget(budget: Budget): void {
     this.totalBudget = Number(budget.totalBudget) ? String(Number(budget.totalBudget)) : '';
     this.currency = budget.currency;
+    this.carryOverEnabled = budget.carryOverEnabled;
 
     this.categoryAmounts = {};
     this.categories.forEach((category) => {
@@ -143,7 +155,7 @@ export class BudgetSetupPage implements OnInit {
       categoryBudgets[category] = normalized;
     }
 
-    return { totalBudget, currency, categoryBudgets };
+    return { totalBudget, currency, categoryBudgets, carryOverEnabled: this.carryOverEnabled };
   }
 
   private normalizeAmount(value: string | number): string | null {

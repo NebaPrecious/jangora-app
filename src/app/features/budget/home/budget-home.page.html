@@ -15,6 +15,10 @@
         <h1>Budget</h1>
         <p>This month's plan and spending status.</p>
       </div>
+      <button type="button" class="reports-link" (click)="openReports()">
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        <span>Reports</span>
+      </button>
     </header>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
@@ -28,6 +32,21 @@
     </div>
 
     <ng-container *ngIf="!isLoading && !errorMessage && evaluation">
+      <app-currency-switch
+        *ngIf="currencies.length > 1"
+        legend="Budget currency"
+        [currencies]="currencies"
+        [value]="currency"
+        (valueChange)="selectCurrency($event)"></app-currency-switch>
+
+      <app-carry-over-card
+        *ngIf="carryOver"
+        [offer]="carryOver"
+        [busy]="isMovingCarryOver"
+        [errorMessage]="carryOverError"
+        (move)="moveCarryOver()"
+        (dismiss)="dismissCarryOver()"></app-carry-over-card>
+
       <section class="empty-hero" *ngIf="!hasBudget">
         <div class="empty-ring">
           <ion-icon name="pie-chart-outline" aria-hidden="true"></ion-icon>

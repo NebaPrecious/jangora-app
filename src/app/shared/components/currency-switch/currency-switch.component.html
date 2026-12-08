@@ -1,0 +1,14 @@
+<fieldset class="currency-switch">
+  <legend class="visually-hidden">{{ legend }}</legend>
+  <label class="currency-option" *ngFor="let currency of currencies" [attr.for]="name + '-' + currency">
+    <input
+      type="radio"
+      class="currency-input"
+      [name]="name"
+      [id]="name + '-' + currency"
+      [value]="currency"
+      [checked]="currency === value"
+      (change)="valueChange.emit(currency)" />
+    <span class="currency-label">{{ currency }}</span>
+  </label>
+</fieldset>

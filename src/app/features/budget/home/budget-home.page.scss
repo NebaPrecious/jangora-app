@@ -75,6 +75,27 @@
   line-height: 1.5;
 }
 
+.reports-link {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-pill);
+  background: var(--app-glass-bg);
+  color: var(--ion-color-primary);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.reports-link:focus-visible {
+  outline: none;
+  box-shadow: var(--app-focus-ring);
+}
+
 .floating-actions {
   position: fixed;
   right: 20px;
