@@ -1,0 +1,124 @@
+@use '../../../../theme/analytics' as analytics;
+
+@include analytics.analytics-screen('analytics-page');
+
+.period-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--app-space-xs);
+  margin: 0 0 var(--app-space-sm);
+  padding: 0;
+  border: 0;
+}
+
+.period-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.period-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.period-label {
+  display: block;
+  padding: 12px 8px;
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-glass-bg-strong);
+  color: var(--app-text-body);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.period-input:checked + .period-label {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+  color: var(--app-text-heading);
+}
+
+.period-input:focus-visible + .period-label {
+  box-shadow: var(--app-focus-ring);
+}
+
+.summary .compare.up ion-icon {
+  color: var(--ion-color-danger);
+}
+
+.summary .compare.down ion-icon {
+  color: var(--ion-color-primary);
+}
+
+.summary .count {
+  margin: 4px 0 0;
+  color: var(--app-text-caption);
+  font-size: 13px;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.row-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--app-radius-sm);
+  font-size: 22px;
+}
+
+.top-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--app-text-body);
+  font-size: 14px;
+}
+
+.top-text strong {
+  color: var(--app-text-heading);
+  font-size: 16px;
+}
+
+.legend {
+  margin: var(--app-space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--app-glass-border);
+  font-size: 14px;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.legend-name {
+  flex: 1;
+  color: var(--app-text-heading);
+  font-weight: 700;
+}
+
+.legend-value {
+  color: var(--app-text-body);
+}

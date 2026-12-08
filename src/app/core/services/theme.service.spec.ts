@@ -83,6 +83,19 @@ describe('ThemeService', () => {
     expect(seen).toEqual(['system', 'dark', 'light']);
   });
 
+  it('announces when the dark colors turn on or off, once per change', () => {
+    const service = createService();
+    const seen: boolean[] = [];
+    service.isDark$.subscribe((dark) => seen.push(dark));
+    service.init();
+
+    service.setPreference('dark');
+    service.setPreference('dark');
+    service.setPreference('light');
+
+    expect(seen).toEqual([false, true, false]);
+  });
+
   it('keeps light when forced light even on a dark phone', () => {
     systemDark = true;
     const service = createService();

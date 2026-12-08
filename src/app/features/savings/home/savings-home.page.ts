@@ -15,6 +15,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   addOutline,
+  analyticsOutline,
   calendarOutline,
   checkmarkCircleOutline,
   chevronForwardOutline,
@@ -60,6 +61,7 @@ export class SavingsHomePage implements OnInit, OnDestroy {
   constructor() {
     addIcons({
       addOutline,
+      analyticsOutline,
       calendarOutline,
       checkmarkCircleOutline,
       chevronForwardOutline,
@@ -110,6 +112,10 @@ export class SavingsHomePage implements OnInit, OnDestroy {
 
   addSavings(): void {
     void this.router.navigateByUrl('/savings/add');
+  }
+
+  openAnalytics(): void {
+    void this.router.navigateByUrl('/savings/analytics');
   }
 
   openDailySavings(): void {

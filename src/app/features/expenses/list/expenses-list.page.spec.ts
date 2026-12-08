@@ -63,4 +63,12 @@ describe('ExpensesListPage', () => {
     expect(navigateSpy).toHaveBeenCalledWith('/expenses/add');
     expect(navigateSpy).toHaveBeenCalledWith('/savings/add');
   });
+
+  it('opens the analytics screen from the Analytics button', () => {
+    const navigateSpy = spyOn(TestBed.inject(Router), 'navigateByUrl');
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.analytics-link')?.click();
+
+    expect(navigateSpy).toHaveBeenCalledWith('/expenses/analytics');
+  });
 });

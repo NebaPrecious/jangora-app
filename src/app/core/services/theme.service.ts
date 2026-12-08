@@ -25,6 +25,10 @@ export class ThemeService {
     typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 
   readonly preference$ = this.preferenceSubject.asObservable();
+  private readonly darkSubject = new BehaviorSubject<boolean>(this.isDark);
+
+  /** Emits whenever the dark colors turn on or off (a new choice, or the phone changing while on "system"). */
+  readonly isDark$ = this.darkSubject.asObservable();
 
   get preference(): ThemePreference {
     return this.preferenceSubject.getValue();
@@ -58,5 +62,9 @@ export class ThemeService {
 
     root.classList.toggle(DARK_CLASS, dark);
     root.style.colorScheme = dark ? 'dark' : 'light';
+
+    if (this.darkSubject.getValue() !== dark) {
+      this.darkSubject.next(dark);
+    }
   }
 }

@@ -1,0 +1,47 @@
+@use '../../../../theme/analytics' as analytics;
+
+@include analytics.analytics-screen('analytics-page');
+
+.rate {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 var(--app-space-xs);
+  color: var(--app-text-body);
+  font-size: 14px;
+}
+
+.rate strong {
+  color: var(--app-text-heading);
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.rate-bar {
+  display: block;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--app-radius-pill);
+  background: rgba(var(--ion-color-primary-rgb), 0.16);
+  appearance: none;
+}
+
+.rate-bar::-webkit-progress-bar {
+  background: rgba(var(--ion-color-primary-rgb), 0.16);
+}
+
+.rate-bar::-webkit-progress-value {
+  border-radius: var(--app-radius-pill);
+  background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
+}
+
+.rate-bar::-moz-progress-bar {
+  border-radius: var(--app-radius-pill);
+  background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
+}
+
+.goal-split {
+  margin: var(--app-space-xs) 0 0;
+}

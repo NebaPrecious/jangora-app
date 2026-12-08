@@ -1,0 +1,190 @@
+// Layout shared by the Expense and Savings analytics screens.
+@use 'app-surfaces' as surfaces;
+
+@mixin analytics-screen($page-class) {
+  .analytics-header ion-toolbar {
+    --background: var(--app-glass-bg);
+    --color: var(--app-text-heading);
+    --border-width: 0;
+    backdrop-filter: blur(var(--app-glass-blur));
+  }
+
+  .analytics-header ion-back-button {
+    --color: var(--ion-color-primary);
+  }
+
+  .#{$page-class} {
+    --background: var(--app-background);
+    color: var(--app-text-heading);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glow {
+    @include surfaces.app-glow-blob;
+  }
+
+  .glow-one {
+    width: 260px;
+    height: 260px;
+    background: var(--ion-color-primary);
+    top: -110px;
+    right: -90px;
+  }
+
+  .glow-two {
+    width: 220px;
+    height: 220px;
+    background: var(--ion-color-secondary);
+    bottom: 120px;
+    left: -100px;
+  }
+
+  .analytics-container {
+    position: relative;
+    z-index: 2;
+    padding: var(--app-space-lg) var(--app-space-sm) 150px;
+    max-width: 720px;
+    margin: auto;
+    animation: app-fade-up 360ms ease both;
+  }
+
+  .page-header {
+    margin-bottom: var(--app-space-md);
+  }
+
+  .eyebrow {
+    margin: 0 0 4px;
+    color: var(--app-text-caption);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .page-header h1 {
+    margin: 0 0 8px;
+    color: var(--app-text-heading);
+    font-size: 30px;
+    font-weight: 900;
+  }
+
+  .page-header p:not(.eyebrow) {
+    margin: 0;
+    color: var(--app-text-body);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .card {
+    margin-bottom: var(--app-space-sm);
+    padding: var(--app-space-sm);
+    border-radius: var(--app-radius-lg);
+    background: var(--app-glass-bg);
+    border: 1px solid var(--app-glass-border);
+    backdrop-filter: blur(var(--app-glass-blur));
+    box-shadow: var(--app-shadow-card);
+    animation: app-card-enter 220ms ease-out both;
+  }
+
+  .card h2 {
+    margin: 0 0 4px;
+    color: var(--app-text-heading);
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .card .hint {
+    margin: 0 0 var(--app-space-sm);
+    color: var(--app-text-caption);
+    font-size: 13px;
+  }
+
+  .summary .label {
+    margin: 0;
+    color: var(--app-text-caption);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .summary .amount {
+    display: block;
+    margin: 4px 0;
+    color: var(--app-text-heading);
+    font-size: 34px;
+    font-weight: 900;
+  }
+
+  .summary .compare {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--app-text-body);
+    font-size: 14px;
+  }
+
+  .chart-box {
+    position: relative;
+    height: 220px;
+  }
+
+  .note {
+    margin: 0 0 var(--app-space-sm);
+    color: var(--app-text-caption);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .state-card {
+    @include surfaces.app-state-card-base;
+    margin-bottom: var(--app-space-sm);
+    animation: app-card-enter 220ms ease-out both;
+  }
+
+  .state-card.error {
+    @include surfaces.app-state-card-error;
+  }
+
+  .state-card ion-icon,
+  .state-card ion-spinner {
+    color: var(--ion-color-primary);
+    font-size: 34px;
+  }
+
+  .state-card h2 {
+    margin: 12px 0 4px;
+    color: var(--app-text-heading);
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .state-card p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .state-card button {
+    min-width: 48px;
+    min-height: 48px;
+    margin-top: 16px;
+    padding: 0 18px;
+    border: none;
+    border-radius: var(--app-radius-md);
+    background: linear-gradient(135deg, var(--ion-color-secondary), var(--ion-color-primary));
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

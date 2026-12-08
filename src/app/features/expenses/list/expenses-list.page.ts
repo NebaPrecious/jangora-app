@@ -14,6 +14,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   addOutline,
+  analyticsOutline,
   bagHandleOutline,
   calendarOutline,
   carOutline,
@@ -94,6 +95,7 @@ export class ExpensesListPage implements OnInit, OnDestroy {
   constructor() {
     addIcons({
       addOutline,
+      analyticsOutline,
       calendarOutline,
       refreshOutline,
       removeOutline,
@@ -229,6 +231,10 @@ export class ExpensesListPage implements OnInit, OnDestroy {
 
   openExpense(expense: Expense): void {
     void this.router.navigateByUrl(`/expenses/${expense.id}`);
+  }
+
+  openAnalytics(): void {
+    void this.router.navigateByUrl('/expenses/analytics');
   }
 
   addExpense(): void {

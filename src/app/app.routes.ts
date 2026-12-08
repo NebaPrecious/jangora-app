@@ -93,6 +93,12 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'expenses/analytics',
+    loadComponent: () =>
+      import('./features/expenses/analytics/expense-analytics.page').then((m) => m.ExpenseAnalyticsPage),
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'expenses/add',
     loadComponent: () =>
       import('./features/expenses/form/expense-form.page').then((m) => m.ExpenseFormPage),
@@ -150,6 +156,12 @@ export const routes: Routes = [
     path: 'savings/goals/:id/edit',
     loadComponent: () =>
       import('./features/savings/goal-form/savings-goal-form.page').then((m) => m.SavingsGoalFormPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'savings/analytics',
+    loadComponent: () =>
+      import('./features/savings/analytics/savings-analytics.page').then((m) => m.SavingsAnalyticsPage),
     canActivate: [AuthGuard],
   },
   {

@@ -44,6 +44,15 @@
       <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
     </button>
 
+    <button type="button" class="list-row daily-row" (click)="openAnalytics()">
+      <span class="row-icon"><ion-icon name="analytics-outline" aria-hidden="true"></ion-icon></span>
+      <span class="row-body">
+        <h3>Savings Analytics</h3>
+        <p>See your progress over time and your goal completion rate</p>
+      </span>
+      <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+    </button>
+
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
       <p>Loading your savings...</p>
