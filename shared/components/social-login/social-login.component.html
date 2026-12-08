@@ -1,0 +1,21 @@
+<div class="social-login">
+  <button type="button" class="social-btn google" [disabled]="!!busy" (click)="choose('google')">
+    <ion-spinner *ngIf="busy === 'google'; else googleIcon" name="crescent" aria-hidden="true"></ion-spinner>
+    <ng-template #googleIcon><ion-icon name="logo-google" aria-hidden="true"></ion-icon></ng-template>
+    <span>Continue with Google</span>
+  </button>
+
+  <div class="social-row">
+    <button type="button" class="social-btn apple" [disabled]="!!busy" (click)="choose('apple')" aria-label="Continue with Apple">
+      <ion-spinner *ngIf="busy === 'apple'; else appleIcon" name="crescent" aria-hidden="true"></ion-spinner>
+      <ng-template #appleIcon><ion-icon name="logo-apple" aria-hidden="true"></ion-icon></ng-template>
+      <span>Apple</span>
+    </button>
+
+    <button type="button" class="social-btn facebook" [disabled]="!!busy" (click)="choose('facebook')" aria-label="Continue with Facebook">
+      <ion-spinner *ngIf="busy === 'facebook'; else facebookIcon" name="crescent" aria-hidden="true"></ion-spinner>
+      <ng-template #facebookIcon><ion-icon name="logo-facebook" aria-hidden="true"></ion-icon></ng-template>
+      <span>Facebook</span>
+    </button>
+  </div>
+</div>

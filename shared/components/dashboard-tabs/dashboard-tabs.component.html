@@ -1,0 +1,25 @@
+<nav class="bottom-nav" aria-label="Primary">
+  <button
+    type="button"
+    class="nav-item"
+    *ngFor="let tab of tabs"
+    [class.active]="activeTab === tab.id"
+    [attr.aria-current]="activeTab === tab.id ? 'page' : null"
+    (click)="setTab(tab.route)">
+    <span class="nav-icon">
+      <ion-icon [name]="tab.icon" aria-hidden="true"></ion-icon>
+    </span>
+    <span>{{ tab.label }}</span>
+  </button>
+</nav>
+
+<button
+  *ngIf="showChatButton"
+  type="button"
+  class="chat-fab"
+  aria-label="Ask Jangora AI"
+  (click)="openChat()">
+  <span class="chat-fab-glow" aria-hidden="true"></span>
+  <span class="chat-fab-glow delay" aria-hidden="true"></span>
+  <ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon>
+</button>
