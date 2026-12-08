@@ -73,6 +73,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/onboarding/ai-introduction/ai-introduction.page').then( m => m.AiIntroductionPage)
   },
   {
+    // Target of the links in verification / password reset emails.
+    path: 'auth/action',
+    loadComponent: () => import('./features/auth/auth-action/auth-action.page').then((m) => m.AuthActionPage),
+  },
+  {
     path: 'verify-email',
     loadComponent: () => import('./features/auth/verify-email/verify-email.page').then( m => m.VerifyEmailPage)
   },
@@ -90,6 +95,12 @@ export const routes: Routes = [
     path: 'expenses',
     loadComponent: () =>
       import('./features/expenses/list/expenses-list.page').then((m) => m.ExpensesListPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'expenses/analytics',
+    loadComponent: () =>
+      import('./features/expenses/analytics/expense-analytics.page').then((m) => m.ExpenseAnalyticsPage),
     canActivate: [AuthGuard],
   },
   {
@@ -147,6 +158,11 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'savings/streak',
+    loadComponent: () => import('./features/savings/streak/streak.page').then((m) => m.StreakPage),
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'savings/daily',
     loadComponent: () =>
       import('./features/savings/daily-savings/daily-savings.page').then((m) => m.DailySavingsPage),
@@ -154,31 +170,63 @@ export const routes: Routes = [
   },
   {
     path: 'budget',
-    loadComponent: () =>
-      import('./features/dashboard/section/section.page').then((m) => m.SectionPage),
+    loadComponent: () => import('./features/budget/overview/budget.page').then((m) => m.BudgetPage),
     canActivate: [AuthGuard],
-    data: {
-      section: {
-        title: 'Budget',
-        description: 'See the monthly plan and keep your spending on track.',
-        icon: 'pie-chart-outline',
-        showQuickActions: false,
-      },
-    },
+  },
+  {
+    path: 'budget/setup',
+    loadComponent: () => import('./features/budget/setup/budget-setup.page').then((m) => m.BudgetSetupPage),
+    canActivate: [AuthGuard],
   },
   {
     path: 'chat',
-    loadComponent: () =>
-      import('./features/dashboard/section/section.page').then((m) => m.SectionPage),
+    loadComponent: () => import('./features/chat/chat.page').then((m) => m.ChatPage),
     canActivate: [AuthGuard],
-    data: {
-      section: {
-        title: 'Chat',
-        description: 'Ask Jangora for personalized money insights and nudges.',
-        icon: 'chatbubble-ellipses-outline',
-        showQuickActions: false,
-      },
-    },
+  },
+  {
+    path: 'alerts',
+    loadComponent: () => import('./features/alerts/alerts.page').then((m) => m.AlertsPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'settings/notifications',
+    loadComponent: () =>
+      import('./features/settings/notification-settings/notification-settings.page').then((m) => m.NotificationSettingsPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'settings',
+    loadComponent: () => import('./features/settings/app-settings/app-settings.page').then((m) => m.AppSettingsPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'settings/password',
+    loadComponent: () => import('./features/settings/change-password/change-password.page').then((m) => m.ChangePasswordPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'settings/privacy',
+    loadComponent: () => import('./features/settings/privacy/privacy.page').then((m) => m.PrivacyPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'settings/categories',
+    loadComponent: () => import('./features/settings/categories/categories.page').then((m) => m.CategoriesPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'help',
+    loadComponent: () => import('./features/support/help/help.page').then((m) => m.HelpPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'feedback',
+    loadComponent: () => import('./features/support/feedback/feedback.page').then((m) => m.FeedbackPage),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'legal',
+    loadComponent: () => import('./features/support/legal/legal.page').then((m) => m.LegalPage),
   },
   {
     path: 'profile',

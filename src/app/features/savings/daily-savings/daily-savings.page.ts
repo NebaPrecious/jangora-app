@@ -15,6 +15,8 @@ import {
 
 import { DailySavingsResponse, SavingsService } from '../../../core/services/savings.service';
 
+import { CelebrationService } from '../../../core/services/celebration.service';
+
 @Component({
   selector: 'app-daily-savings',
   standalone: true,
@@ -37,6 +39,7 @@ export class DailySavingsPage implements OnInit {
   private readonly savingsService = inject(SavingsService);
   private readonly location = inject(Location);
   private readonly toastController = inject(ToastController);
+  private readonly celebrationService = inject(CelebrationService);
 
   dailyState: DailySavingsResponse | null = null;
   isLoading = true;
@@ -155,8 +158,14 @@ export class DailySavingsPage implements OnInit {
       });
       this.form.logAmount = '';
       this.form.catchUpAmount = '';
+      const streakBefore = this.dailyState?.plan?.currentStreak ?? 0;
       await this.loadDailySavings(false);
-      await this.showToast('Daily savings logged.');
+      const streakNow = this.dailyState?.plan?.currentStreak ?? 0;
+      if (streakNow > streakBefore && [3, 7, 14, 30, 60, 100].includes(streakNow)) {
+        await this.celebrationService.streakMilestone(streakNow, 'day');
+      } else {
+        await this.showToast('Daily savings logged.');
+      }
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not log daily savings.';
     } finally {

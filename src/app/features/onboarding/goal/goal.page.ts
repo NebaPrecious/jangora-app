@@ -12,8 +12,19 @@ import {
   IonBackButton,
   IonButton,
   IonProgressBar,
-  IonFooter
+  IonFooter,
+  IonIcon
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  briefcaseOutline,
+  checkmark,
+  lockOpenOutline,
+  pieChartOutline,
+  shieldCheckmarkOutline,
+  trendingUpOutline,
+  walletOutline,
+} from 'ionicons/icons';
 
 @Component({
   selector: 'app-goal',
@@ -30,7 +41,8 @@ import {
     IonBackButton,
     IonButton,
     IonProgressBar,
-    IonFooter
+    IonFooter,
+    IonIcon
   ]
 })
 export class GoalPage {
@@ -38,19 +50,29 @@ export class GoalPage {
   selectedGoals: string[] = [];
   isNavigating = false;
 
-  goals = [
-    '💰 Save More',
-    '📊 Budget Better',
-    '🛡 Build Emergency Fund',
-    '📈 Grow Wealth',
-    '🎯 Become Debt Free',
-    '🚀 Increase My Income'
+  readonly goals = [
+    { label: 'Save More', icon: 'wallet-outline' },
+    { label: 'Budget Better', icon: 'pie-chart-outline' },
+    { label: 'Build Emergency Fund', icon: 'shield-checkmark-outline' },
+    { label: 'Grow Wealth', icon: 'trending-up-outline' },
+    { label: 'Become Debt Free', icon: 'lock-open-outline' },
+    { label: 'Increase My Income', icon: 'briefcase-outline' },
   ];
 
   constructor(
     private router: Router,
     private readonly navigationFocusService: NavigationFocusService,
-  ) {}
+  ) {
+    addIcons({
+      briefcaseOutline,
+      checkmark,
+      lockOpenOutline,
+      pieChartOutline,
+      shieldCheckmarkOutline,
+      trendingUpOutline,
+      walletOutline,
+    });
+  }
 
   toggleGoal(goal: string) {
     const index = this.selectedGoals.indexOf(goal);

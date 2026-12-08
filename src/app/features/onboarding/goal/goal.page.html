@@ -29,13 +29,23 @@
 
     <div class="goal-list">
 
-      <div
-        class="goal-card"
+      <button
+        type="button"
+        class="app-choice-card"
         *ngFor="let goal of goals"
-        [class.selected]="isSelected(goal)"
-        (click)="toggleGoal(goal)">
-        {{ goal }}
-      </div>
+        [class.selected]="isSelected(goal.label)"
+        [attr.aria-pressed]="isSelected(goal.label)"
+        (click)="toggleGoal(goal.label)">
+        <span class="app-icon-tile">
+          <ion-icon [name]="goal.icon" aria-hidden="true"></ion-icon>
+        </span>
+        <span class="choice-text">
+          <span class="choice-title">{{ goal.label }}</span>
+        </span>
+        <span class="app-check" [class.checked]="isSelected(goal.label)" aria-hidden="true">
+          <ion-icon name="checkmark"></ion-icon>
+        </span>
+      </button>
 
     </div>
 

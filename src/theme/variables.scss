@@ -50,6 +50,18 @@
   --ion-color-info-shade: #417E90;
   --ion-color-info-tint: #5C9BAD;
 
+  /* Strength of the green/gold gradients on cards (stronger in light mode). */
+  --app-tint: 1.6;
+
+  /* Deep forest green - darkest brand step, used in gradients */
+  --app-color-deep: #2D6A4F;
+
+  /* Mobile Money brand tints (payment method chips) */
+  --app-color-mtn: #FFCB05;
+  --app-color-mtn-text: #5C4700;
+  --app-color-orange: #FF7900;
+  --app-color-orange-text: #8A3F00;
+
   /* Soft Gold accent - not an Ionic palette role, used sparingly for highlights */
   --app-color-gold: #E9C46A;
   --app-color-gold-rgb: 233, 196, 106;
@@ -66,6 +78,11 @@
   );
 
   /* Glass surfaces - solid-ish white cards, subtle border/shadow instead of frosted-on-dark */
+  /* RGB of the base surface colour - white in light mode, near-black in dark mode.
+     Use as rgba(var(--app-surface-rgb), alpha) for translucent bars and overlays. */
+  --app-surface-rgb: 255, 255, 255;
+  --app-surface-muted: #F1F5F3;
+
   --app-glass-bg: rgba(255, 255, 255, 0.92);
   --app-glass-bg-strong: #FFFFFF;
   --app-glass-border: rgba(16, 24, 20, 0.08);
@@ -96,4 +113,53 @@
   /* Shadow - "elevated without floating", softened for a bright background */
   --app-shadow-card: 0 12px 28px rgba(16, 24, 20, 0.10);
   --app-shadow-elevated: 0 16px 34px rgba(16, 24, 20, 0.16);
+}
+
+/* ===================================================================
+   Dark mode
+   Applied when <html> has `.ion-palette-dark` (set by ThemeService from
+   the Light / Dark / System choice in App settings). Same brand greens,
+   deep green-black surfaces, light text.
+   =================================================================== */
+:root.ion-palette-dark {
+  --app-tint: 1;
+
+  --app-gradient-stop-1: #0B1411;
+  --app-gradient-stop-2: #0E1A15;
+  --app-gradient-stop-3: #10201A;
+  --app-background: linear-gradient(
+    180deg,
+    var(--app-gradient-stop-1) 0%,
+    var(--app-gradient-stop-2) 45%,
+    var(--app-gradient-stop-3) 100%
+  );
+
+  --app-surface-rgb: 20, 32, 27;
+  --app-surface-muted: #1C2B25;
+
+  --app-glass-bg: rgba(24, 38, 32, 0.92);
+  --app-glass-bg-strong: #172520;
+  --app-glass-border: rgba(255, 255, 255, 0.08);
+  --app-glass-nav-bg: rgba(20, 32, 27, 0.94);
+
+  --app-text-heading: #F1F5F3;
+  --app-text-body: rgba(241, 245, 243, 0.78);
+  --app-text-caption: rgba(241, 245, 243, 0.58);
+  --app-text-muted: rgba(241, 245, 243, 0.42);
+
+  --app-color-mtn-text: #FFD84D;
+  --app-color-orange-text: #FFA65C;
+
+  --app-shadow-card: 0 12px 28px rgba(0, 0, 0, 0.35);
+  --app-shadow-elevated: 0 16px 34px rgba(0, 0, 0, 0.5);
+
+  /* Brighter greens read better on dark surfaces */
+  --ion-color-secondary: #6BC69C;
+  --ion-color-secondary-rgb: 107, 198, 156;
+
+  --ion-background-color: #0B1411;
+  --ion-text-color: #F1F5F3;
+  --ion-item-background: #172520;
+  --ion-card-background: #172520;
+  --ion-toolbar-background: #0E1A15;
 }

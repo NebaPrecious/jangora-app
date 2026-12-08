@@ -36,14 +36,16 @@
 
     <div class="notification-list">
 
-      <div
+      <button
+        type="button"
         class="card"
         *ngFor="let item of notifications"
         [class.selected]="isSelected(item.title)"
+        [attr.aria-pressed]="isSelected(item.title)"
         (click)="toggle(item.title)">
 
         <div class="icon">
-          <ion-icon [name]="item.icon"></ion-icon>
+          <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
         </div>
 
         <div class="text">
@@ -51,9 +53,22 @@
           <p>{{ item.subtitle }}</p>
         </div>
 
-      </div>
+        <span class="app-check" [class.checked]="isSelected(item.title)" aria-hidden="true">
+          <ion-icon name="checkmark"></ion-icon>
+        </span>
+
+      </button>
 
     </div>
+
+    <button
+      type="button"
+      class="select-all"
+      [class.active]="allSelected"
+      (click)="toggleAll()">
+      <ion-icon [name]="allSelected ? 'close-circle-outline' : 'checkmark-done-outline'" aria-hidden="true"></ion-icon>
+      {{ allSelected ? 'Clear all' : 'Select all' }}
+    </button>
 
   </div>
 

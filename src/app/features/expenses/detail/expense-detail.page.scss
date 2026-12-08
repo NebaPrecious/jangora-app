@@ -5,8 +5,8 @@
 }
 
 .jangora-header ion-toolbar {
-  --background: rgba(6, 20, 15, 0.55);
-  --color: #ffffff;
+  --background: rgba(var(--app-surface-rgb), 0.88);
+  --color: var(--app-text-heading);
   --border-width: 0;
   backdrop-filter: blur(14px);
 }
@@ -67,8 +67,8 @@
   padding: var(--app-space-md);
   margin-bottom: var(--app-space-sm);
   background:
-    radial-gradient(circle at top right, rgba(var(--app-color-gold-rgb), 0.18), transparent 34%),
-    linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), 0.24), rgba(255, 255, 255, 0.07));
+    radial-gradient(circle at top right, rgba(var(--app-color-gold-rgb), calc(0.18 * var(--app-tint))), transparent 44%),
+    linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), calc(0.24 * var(--app-tint))), rgba(var(--app-surface-rgb), 0.07));
   box-shadow: var(--app-shadow-card);
 }
 

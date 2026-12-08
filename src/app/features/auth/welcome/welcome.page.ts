@@ -5,8 +5,11 @@ import { NavigationFocusService } from '../../../core/services/navigation-focus.
 
 import {
   IonContent,
-  IonButton
+  IonButton,
+  IonIcon
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { shieldCheckmarkOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-welcome',
@@ -16,7 +19,8 @@ import {
   imports: [
     CommonModule,
     IonContent,
-    IonButton
+    IonButton,
+    IonIcon
   ]
 })
 export class WelcomePage {
@@ -25,13 +29,24 @@ export class WelcomePage {
   constructor(
     private router: Router,
     private readonly navigationFocusService: NavigationFocusService,
-  ) {}
+  ) {
+    addIcons({ shieldCheckmarkOutline });
+  }
 
   async goToGoal() {
     if (this.isNavigating) return;
     this.isNavigating = true;
     this.navigationFocusService.blurActiveElement();
     await this.router.navigateByUrl('/goal');
+    this.isNavigating = false;
+  }
+
+  async goToLogin() {
+    if (this.isNavigating) return;
+    this.isNavigating = true;
+    this.navigationFocusService.blurActiveElement();
+    await this.router.navigateByUrl('/login');
+    this.isNavigating = false;
   }
 
 }

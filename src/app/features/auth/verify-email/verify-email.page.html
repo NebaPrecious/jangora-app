@@ -8,74 +8,97 @@
 
 <ion-content [fullscreen]="true" class="verify-page">
 
-  <div class="background"></div>
-
-  <div class="glow glow-1"></div>
-  <div class="glow glow-2"></div>
-
   <div class="container">
 
-    <div class="content">
-
-      <h1>Check your email</h1>
-
-      <p class="email">
-        {{ email }}
-      </p>
-
-      <p class="subtitle">
-        We've sent you a verification email.
-      </p>
-
-      <p *ngIf="message" style="margin: 8px 0 0; color: #52B788; font-size: 13px;">
-        {{ message }}
-      </p>
-
-      <p *ngIf="errorMessage" style="margin: 8px 0 0; color: #ff8a80; font-size: 13px;">
-        {{ errorMessage }}
-      </p>
-
-      <p
-        class="countdown"
-        *ngIf="countdown > 0">
-        Resend email in {{ countdown }} seconds
-      </p>
-
-      <ion-button
-        expand="block"
-        class="action-btn"
-        (click)="verifyEmail()"
-        [disabled]="isVerifying">
-
-        <ion-spinner
-          *ngIf="isVerifying"
-          name="crescent">
-        </ion-spinner>
-
-        <span *ngIf="!isVerifying">
-          Verify
-        </span>
-
-      </ion-button>
-
-      <ion-button
-        *ngIf="countdown === 0"
-        expand="block"
-        class="action-btn"
-        (click)="resendEmail()"
-        [disabled]="isResending">
-
-        <ion-spinner
-          *ngIf="isResending"
-          name="crescent">
-        </ion-spinner>
-
-        <span *ngIf="!isResending">
-          Resend verification email
-        </span>
-      </ion-button>
-
+    <div class="hero" aria-hidden="true">
+      <span class="ring ring-1"></span>
+      <span class="ring ring-2"></span>
+      <div class="envelope">
+        <ion-icon name="mail-unread-outline"></ion-icon>
+      </div>
+      <span class="badge">
+        <ion-icon name="shield-checkmark"></ion-icon>
+      </span>
     </div>
+
+    <h1>Verify your email</h1>
+
+    <p class="subtitle">We sent a secure verification link to</p>
+
+    <div class="email-chip" *ngIf="email">
+      <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
+      <span>{{ email }}</span>
+    </div>
+
+    <ol class="steps">
+      <li>
+        <span class="step-number">1</span>
+        <div>
+          <strong>Open the email from Jangora</strong>
+          <span>Can't find it? Check your spam or promotions folder.</span>
+        </div>
+      </li>
+      <li>
+        <span class="step-number">2</span>
+        <div>
+          <strong>Tap the verification link</strong>
+          <span>It works on any device - your phone is fine.</span>
+        </div>
+      </li>
+      <li>
+        <span class="step-number">3</span>
+        <div>
+          <strong>Come back and continue</strong>
+          <span>Tap the button below once you've verified.</span>
+        </div>
+      </li>
+    </ol>
+
+    <p *ngIf="message" class="app-form-success" role="status">
+      <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+      {{ message }}
+    </p>
+
+    <p *ngIf="errorMessage" class="app-form-error" role="alert">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      {{ errorMessage }}
+    </p>
+
+    <ion-button
+      expand="block"
+      class="action-btn"
+      (click)="verifyEmail()"
+      [disabled]="isVerifying">
+
+      <ion-spinner
+        *ngIf="isVerifying"
+        name="crescent">
+      </ion-spinner>
+
+      <span *ngIf="!isVerifying">
+        Verify &amp; continue
+      </span>
+
+    </ion-button>
+
+    <p class="countdown" *ngIf="countdown > 0">
+      Resend email in {{ countdown }} seconds
+    </p>
+
+    <button
+      *ngIf="countdown === 0"
+      type="button"
+      class="resend-btn"
+      (click)="resendEmail()"
+      [disabled]="isResending">
+      <ion-spinner *ngIf="isResending" name="crescent" aria-hidden="true"></ion-spinner>
+      <ion-icon *ngIf="!isResending" name="refresh-outline" aria-hidden="true"></ion-icon>
+      Resend verification email
+    </button>
+
+    <button type="button" class="app-link-button different-email" (click)="useDifferentEmail()">
+      Use a different email
+    </button>
 
   </div>
 

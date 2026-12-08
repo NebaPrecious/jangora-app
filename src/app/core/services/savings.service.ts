@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { PaymentMethod, withPaymentMethod } from '../models/payment-method';
 
 export interface SavingsGoal {
   id: string;
@@ -25,6 +26,7 @@ export interface DailySavings {
   amount: string;
   currency: string;
   note: string | null;
+  paymentMethod?: PaymentMethod | null;
   createdAt: string;
 }
 
@@ -59,6 +61,7 @@ export interface SavingsDepositPayload {
   currency: string;
   date: string;
   note: string | null;
+  paymentMethod?: PaymentMethod | null;
 }
 
 export interface DailySavingsPayload extends SavingsDepositPayload {
@@ -151,7 +154,7 @@ export class SavingsService {
   async addGoalDeposit(goalId: string, payload: SavingsDepositPayload): Promise<SavingsDepositResponse> {
     try {
       const response = await firstValueFrom(
-        this.http.post<SavingsDepositResponse>(`${this.apiBaseUrl}/savings/goals/${goalId}/deposits`, payload),
+        this.http.post<SavingsDepositResponse>(`${this.apiBaseUrl}/savings/goals/${goalId}/deposits`, withPaymentMethod(payload)),
       );
       this.requestRefresh();
       return response;
@@ -172,7 +175,7 @@ export class SavingsService {
 
   async addDailySavings(payload: DailySavingsPayload): Promise<DailySavings> {
     try {
-      const entry = await firstValueFrom(this.http.post<DailySavings>(`${this.apiBaseUrl}/savings/daily`, payload));
+      const entry = await firstValueFrom(this.http.post<DailySavings>(`${this.apiBaseUrl}/savings/daily`, withPaymentMethod(payload)));
       this.requestRefresh();
       return entry;
     } catch (error) {

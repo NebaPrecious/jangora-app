@@ -1,4 +1,4 @@
-@import '../goal-form/savings-goal-form.page.scss';
+@use '../savings-form';
 
 .daily-page {
   --background: var(--app-background);
@@ -63,8 +63,8 @@
   min-height: 76px;
   padding: 12px;
   border-radius: var(--app-radius-md);
-  background: rgba(3, 17, 12, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--app-surface-muted);
+  border: 1px solid rgba(var(--app-surface-rgb), 0.14);
 }
 
 .streak-card strong {
@@ -95,12 +95,12 @@
 .primary {
   border: 0;
   background: linear-gradient(135deg, var(--ion-color-secondary), var(--ion-color-primary));
-  box-shadow: 0 10px 24px rgba(6, 20, 15, 0.32);
+  box-shadow: 0 10px 24px rgba(16, 24, 20, 0.14);
 }
 
 .secondary {
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(var(--app-surface-rgb), 0.26);
+  background: rgba(var(--app-surface-rgb), 0.13);
 }
 
 .skip-message {

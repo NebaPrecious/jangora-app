@@ -1,3 +1,8 @@
+import { BehaviorSubject } from 'rxjs';
+import { CategoriesService } from '../../../core/services/categories.service';
+import { StreakService } from '../../../core/services/streak.service';
+import { MenuController } from '@ionic/angular/standalone';
+import { categoriesServiceFake, streakServiceFake } from '../../../testing/test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -8,6 +13,9 @@ import { ExpensesService } from '../../../core/services/expenses.service';
 import { SavingsService } from '../../../core/services/savings.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
 import { UserStateService } from '../../../core/services/user-state.service';
+import { BudgetService } from '../../../core/services/budget.service';
+import { NotificationsService } from '../../../core/services/notifications.service';
+import { QuickAddService } from '../../../core/services/quick-add.service';
 import { HomePage } from './home.page';
 
 describe('HomePage', () => {
@@ -72,6 +80,32 @@ describe('HomePage', () => {
   };
   const userStateService = {
     getUser: jasmine.createSpy('getUser').and.returnValue({ firstName: 'Test', lastName: 'User', displayName: 'Test User' }),
+    user$: new BehaviorSubject({ firstName: 'Test', lastName: 'User', profileImageUrl: null }).asObservable(),
+  };
+  const budgetService = {
+    refresh$: new Subject<number>().asObservable(),
+    getEvaluation: jasmine.createSpy('getEvaluation').and.resolveTo({
+      period: 'month',
+      periodStart: '2026-07-01T00:00:00.000Z',
+      periodEnd: '2026-07-31T23:59:59.999Z',
+      currency: 'XAF',
+      totalBudget: 100000,
+      totalSpent: 75000,
+      remaining: 25000,
+      percentUsed: 75,
+      status: 'warning',
+      daysLeft: 10,
+      dailyAllowance: 2500,
+      categories: [{ category: 'Food', budget: 40000, spent: 36000, percentUsed: 90, status: 'warning' }],
+      suggestions: [],
+    }),
+  };
+  const notificationsService = {
+    unreadCount$: new Subject<number>().asObservable(),
+    refreshUnreadCount: jasmine.createSpy('refreshUnreadCount').and.resolveTo(),
+  };
+  const quickAddService = {
+    open: jasmine.createSpy('open').and.resolveTo(null),
   };
   const userPreferencesService = {
     getPreferences: jasmine.createSpy('getPreferences').and.returnValue({ preferredCurrency: 'XAF' }),
@@ -87,6 +121,12 @@ describe('HomePage', () => {
         { provide: SavingsService, useValue: savingsService },
         { provide: UserPreferencesService, useValue: userPreferencesService },
         { provide: UserStateService, useValue: userStateService },
+        { provide: BudgetService, useValue: budgetService },
+        { provide: NotificationsService, useValue: notificationsService },
+        { provide: QuickAddService, useValue: quickAddService },
+        { provide: CategoriesService, useValue: categoriesServiceFake },
+        { provide: StreakService, useValue: streakServiceFake },
+        { provide: MenuController, useValue: { open: jasmine.createSpy('open').and.resolveTo(true) } },
       ],
     });
 
@@ -126,6 +166,26 @@ describe('HomePage', () => {
   it('should keep total balance at zero until a real balance source exists', () => {
     expect(component.totalBalance).toBe(0);
     expect(component.formatMoney(component.totalBalance)).toBe('XAF 0');
+  });
+
+  it('should show budget health from the budget evaluation', () => {
+    expect(component.hasBudget).toBeTrue();
+    expect(component.budgetLeft).toBe(25000);
+    expect(component.budgetWatchCategory).toBe('Food at 90%');
+  });
+
+  it('should build a daily nudge that warns about a category near its limit', () => {
+    expect(component.nudge?.title).toBe('Food is at 90%');
+  });
+
+  it('should show initials and a time-of-day greeting', () => {
+    expect(component.initials).toBe('TU');
+    expect(['Good morning', 'Good afternoon', 'Good evening']).toContain(component.greeting);
+  });
+
+  it('should open the quick-add sheet from the Add Expense action', () => {
+    component.handleQuickAction('add-expense');
+    expect(quickAddService.open).toHaveBeenCalledWith('expense');
   });
 
   it('should open the combined transaction history from View all', () => {

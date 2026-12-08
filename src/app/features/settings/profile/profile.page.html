@@ -18,9 +18,11 @@
     </div>
 
     <div class="profile-card">
-      <div class="avatar-badge">
-        <ion-icon name="person-outline"></ion-icon>
-      </div>
+      <button type="button" class="photo-btn" (click)="changePhoto()" [attr.aria-label]="photoUrl ? 'Change profile picture' : 'Add profile picture'">
+        <app-avatar [name]="userName" [photoUrl]="photoUrl" [size]="88"></app-avatar>
+        <span class="camera" aria-hidden="true"><ion-icon name="camera-outline"></ion-icon></span>
+      </button>
+      <button type="button" class="add-photo" (click)="changePhoto()">{{ photoUrl ? 'Change photo' : 'Add profile picture' }}</button>
 
       <h1>{{ userName }}</h1>
       <p>{{ userEmail }}</p>
@@ -68,11 +70,6 @@
         <ion-input [(ngModel)]="editLastName" type="text"></ion-input>
       </div>
 
-      <div class="edit-field">
-        <span>Profile image URL</span>
-        <ion-input [(ngModel)]="editProfileImageUrl" type="url"></ion-input>
-      </div>
-
       <ion-button
         expand="block"
         class="edit-profile-btn"
@@ -88,9 +85,9 @@
     </div>
 
     <div class="shortcut-card">
-      <button type="button" class="shortcut-item">
+      <button type="button" class="shortcut-item" (click)="openSettings('/settings/notifications')">
         <div class="shortcut-icon">
-          <ion-icon name="notifications-outline"></ion-icon>
+          <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
         </div>
         <div class="shortcut-label">
           <strong>Notification preferences</strong>
@@ -99,9 +96,9 @@
         <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
       </button>
 
-      <button type="button" class="shortcut-item">
+      <button type="button" class="shortcut-item" (click)="openSettings('/settings/password')">
         <div class="shortcut-icon">
-          <ion-icon name="lock-closed-outline"></ion-icon>
+          <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
         </div>
         <div class="shortcut-label">
           <strong>Change password</strong>
@@ -110,13 +107,13 @@
         <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
       </button>
 
-      <button type="button" class="shortcut-item">
+      <button type="button" class="shortcut-item" (click)="openSettings('/settings')">
         <div class="shortcut-icon">
-          <ion-icon name="settings-outline"></ion-icon>
+          <ion-icon name="settings-outline" aria-hidden="true"></ion-icon>
         </div>
         <div class="shortcut-label">
           <strong>App settings</strong>
-          <span>Currency, alerts, and preferences</span>
+          <span>Theme, currency and language</span>
         </div>
         <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
       </button>
@@ -138,3 +135,5 @@
     </button>
   </div>
 </ion-content>
+
+<app-dashboard-tabs></app-dashboard-tabs>

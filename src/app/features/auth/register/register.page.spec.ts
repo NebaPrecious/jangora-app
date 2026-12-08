@@ -17,6 +17,22 @@ describe('RegisterPage', () => {
     fixture.detectChanges();
   });
 
+  it('shows a tick when the passwords match and an X when they do not', () => {
+    component.password = 'Secret123!';
+    component.confirmPassword = '';
+    expect(component.passwordMatch).toBe('empty');
+    component.confirmPassword = 'Secret';
+    expect(component.passwordMatch).toBe('mismatch');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.match-icon.bad')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.match-text').textContent).toContain("Passwords don't match");
+    component.confirmPassword = 'Secret123!';
+    fixture.detectChanges();
+    expect(component.passwordMatch).toBe('match');
+    expect(fixture.nativeElement.querySelector('.match-icon.ok')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.match-text').textContent).toContain('Passwords match');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

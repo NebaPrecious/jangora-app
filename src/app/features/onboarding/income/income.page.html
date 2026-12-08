@@ -29,13 +29,15 @@
 
     <div class="income-list">
 
-      <div
+      <button
+        type="button"
         class="income-card"
+        [attr.aria-pressed]="selectedIncome === range"
         *ngFor="let range of incomeRanges"
         [class.selected]="selectedIncome === range"
         (click)="selectIncome(range)">
         {{ range }}
-      </div>
+      </button>
 
     </div>
 

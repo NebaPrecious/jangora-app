@@ -1,3 +1,4 @@
+import { CelebrationService } from '../../../core/services/celebration.service';
 import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -49,6 +50,7 @@ describe('AddSavingsPage', () => {
     await TestBed.configureTestingModule({
       imports: [AddSavingsPage],
       providers: [
+        { provide: CelebrationService, useValue: { goalAchieved: jasmine.createSpy('goalAchieved').and.resolveTo() } },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
         { provide: Location, useValue: { back: jasmine.createSpy('back'), subscribe: () => ({ unsubscribe: () => undefined }) } },
         { provide: Router, useValue: router },

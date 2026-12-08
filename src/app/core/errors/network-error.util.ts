@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-export const TRANSIENT_NETWORK_MESSAGE = "We couldn't connect right now. Please try again.";
+export const TRANSIENT_NETWORK_MESSAGE = "We couldn't connect to the Jangora server. Check your internet connection and try again.";
 
 export function isTransientNetworkError(error: unknown): boolean {
   if (error instanceof HttpErrorResponse) {

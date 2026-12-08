@@ -1,8 +1,10 @@
+import { previewServiceProviders } from '../../../testing/test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 
 import { ExpensesService } from '../../../core/services/expenses.service';
+import { QuickAddService } from '../../../core/services/quick-add.service';
 import { ExpensesListPage } from './expenses-list.page';
 
 describe('ExpensesListPage', () => {
@@ -29,6 +31,8 @@ describe('ExpensesListPage', () => {
     await TestBed.configureTestingModule({
       imports: [ExpensesListPage],
       providers: [
+        ...previewServiceProviders,
+        { provide: QuickAddService, useValue: { open: jasmine.createSpy('open').and.resolveTo(null) } },
         { provide: ExpensesService, useValue: expensesService },
         { provide: Router, useValue: router },
       ],

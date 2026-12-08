@@ -33,5 +33,7 @@
  */
 
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+@import "@ionic/angular/css/palettes/dark.class.css";
+/* Dark mode is controlled by ThemeService (Light / Dark / System in App settings),
+   which toggles the .ion-palette-dark class. The old dark.system.css made Ionic
+   components dark while our own cards stayed white. */

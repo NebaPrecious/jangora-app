@@ -49,19 +49,14 @@
 
     <div class="divider"></div>
 
-    <div class="feature delay1">
-      <span>✨</span>
-      <p>Learns your habits</p>
-    </div>
-
-    <div class="feature delay2">
-      <span>💰</span>
-      <p>Helps you save smarter</p>
-    </div>
-
-    <div class="feature delay3">
-      <span>🎯</span>
-      <p>Keeps you on track</p>
+    <div class="feature" *ngFor="let feature of features; let i = index" [style.animation-delay.s]="0.2 + i * 0.15">
+      <span class="app-icon-tile tile-lg">
+        <ion-icon [name]="feature.icon" aria-hidden="true"></ion-icon>
+      </span>
+      <div class="feature-text">
+        <p>{{ feature.title }}</p>
+        <span>{{ feature.description }}</span>
+      </div>
     </div>
 
     <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>

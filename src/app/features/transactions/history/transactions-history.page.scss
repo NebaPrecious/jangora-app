@@ -102,9 +102,9 @@
 .segmented button {
   min-height: 48px;
   border-radius: var(--app-radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.14);
+  background: var(--app-surface-muted);
+  color: var(--app-text-body);
   font-weight: 800;
 }
 

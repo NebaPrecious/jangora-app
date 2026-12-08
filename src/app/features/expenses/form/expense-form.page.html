@@ -85,6 +85,7 @@
               (click)="selectCategory(category)">
               {{ category }}
             </button>
+            <button type="button" class="add-category" (click)="addCategory()">+ Add category</button>
           </div>
         </div>
       </div>
@@ -99,6 +100,23 @@
           <span>Time</span>
           <input type="time" name="time" required [(ngModel)]="form.time" />
         </label>
+      </div>
+
+      <div class="field payment-field">
+        <span id="payment-method-label">Paid with</span>
+        <div class="pm-options" role="radiogroup" aria-labelledby="payment-method-label">
+          <button
+            type="button"
+            role="radio"
+            *ngFor="let method of paymentMethods"
+            class="pm-option"
+            [ngClass]="method.tone"
+            [class.selected]="form.paymentMethod === method.id"
+            [attr.aria-checked]="form.paymentMethod === method.id"
+            (click)="form.paymentMethod = method.id">
+            {{ method.shortLabel }}
+          </button>
+        </div>
       </div>
 
       <label class="field">

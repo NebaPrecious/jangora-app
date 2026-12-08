@@ -1,35 +1,54 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth.service';
-import { UserStateService } from '../../../core/services/user-state.service';
-import { UserPreferencesService } from '../../../core/services/user-preferences.service';
-import { Expense, ExpensesService, ExpenseSummary } from '../../../core/services/expenses.service';
-import { SavingsGoal, SavingsService, SavingsSummary } from '../../../core/services/savings.service';
-import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
 import { Subscription } from 'rxjs';
-
-import {
-  IonContent,
-  IonIcon,
-  IonProgressBar
-} from '@ionic/angular/standalone';
-
+import { IonContent, IonIcon, IonProgressBar, IonRefresher, IonRefresherContent, IonSkeletonText, MenuController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-
 import {
-  homeOutline,
-  receiptOutline,
-  walletOutline,
-  pieChartOutline,
-  chatbubbleEllipsesOutline,
-  notificationsOutline,
+  add,
   addOutline,
+  analyticsOutline,
+  bagHandleOutline,
+  carOutline,
+  chatbubbleEllipsesOutline,
+  chevronForwardOutline,
+  ellipsisHorizontalCircleOutline,
+  flame,
+  flameOutline,
+  eyeOffOutline,
+  eyeOutline,
+  menuOutline,
+  filmOutline,
+  flashOutline,
+  homeOutline,
+  medkitOutline,
+  notificationsOutline,
+  pieChartOutline,
+  receiptOutline,
   removeOutline,
+  restaurantOutline,
   sparklesOutline,
   trendingUpOutline,
-  chevronForwardOutline
+  walletOutline,
 } from 'ionicons/icons';
+
+import { AuthService } from '../../../core/auth/auth.service';
+import { categoryInfo } from '../../../core/models/categories';
+import { getPaymentMethod } from '../../../core/models/payment-method';
+import { BudgetEvaluation, BudgetService, budgetStatusLabel } from '../../../core/services/budget.service';
+import { Expense, ExpensesService, ExpenseSummary } from '../../../core/services/expenses.service';
+import { DailyNudge, buildDailyNudge, greetingForHour, initialsFor } from '../../../core/services/insights';
+import { NotificationsService } from '../../../core/services/notifications.service';
+import { QuickAddService } from '../../../core/services/quick-add.service';
+import { SavingsGoal, SavingsService, SavingsSummary } from '../../../core/services/savings.service';
+import { UserPreferencesService } from '../../../core/services/user-preferences.service';
+import { UserStateService } from '../../../core/services/user-state.service';
+import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
+import { BudgetRingComponent } from '../../../shared/ui/budget-ring/budget-ring.component';
+import { BalancePrivacyService } from '../../../core/services/balance-privacy.service';
+import { CategoriesService } from '../../../core/services/categories.service';
+import { FREQUENCY_UNIT, StreakService, StreakSummary } from '../../../core/services/streak.service';
+import { DEFAULT_USER_NAME, displayName, fullName } from '../../../core/models/user-name';
 
 @Component({
   selector: 'app-home',
@@ -41,8 +60,12 @@ import {
     IonContent,
     IonIcon,
     IonProgressBar,
-    DashboardTabsComponent
-  ]
+    IonRefresher,
+    IonRefresherContent,
+    IonSkeletonText,
+    BudgetRingComponent,
+    DashboardTabsComponent,
+  ],
 })
 export class HomePage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
@@ -51,48 +74,78 @@ export class HomePage implements OnInit, OnDestroy {
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly expensesService = inject(ExpensesService);
   private readonly savingsService = inject(SavingsService);
+  private readonly budgetService = inject(BudgetService);
+  private readonly notificationsService = inject(NotificationsService);
+  private readonly quickAddService = inject(QuickAddService);
+  private readonly menuController = inject(MenuController);
+  private readonly balancePrivacy = inject(BalancePrivacyService);
+  private readonly categoriesService = inject(CategoriesService);
+  private readonly streakService = inject(StreakService);
+  streak: StreakSummary | null = null;
 
-  userName = 'there';
+  userName = DEFAULT_USER_NAME;
+  greeting = greetingForHour();
+  initials = '?';
+  photoUrl: string | null = null;
+  balancesHidden = false;
   currency = localStorage.getItem('currency') || 'XAF';
 
   totalBalance = 0;
   monthlySpent = 0;
-  /** No Budget module exists yet - both stay at these values until a real budget API is wired up. */
-  hasBudget = false;
-  monthlyBudget = 0;
   savingsProgress = 0;
   totalSaved = 0;
   closestSavingsGoal: SavingsGoal | null = null;
   isExpenseDataLoading = true;
   isSavingsDataLoading = true;
+  isBudgetLoading = true;
   expenseDataError = '';
   savingsDataError = '';
   expenseSummary: ExpenseSummary | null = null;
   savingsSummary: SavingsSummary | null = null;
-  private expenseRefreshSubscription?: Subscription;
-  private savingsRefreshSubscription?: Subscription;
+  budget: BudgetEvaluation | null = null;
+  unreadCount = 0;
+  nudge: DailyNudge | null = null;
+
+  readonly statusLabel = budgetStatusLabel;
+  readonly categoryInfo = categoryInfo;
+  readonly paymentMethod = getPaymentMethod;
 
   quickActions = [
     { label: 'Add Expense', icon: 'remove-outline', action: 'add-expense' },
     { label: 'Add Savings', icon: 'add-outline', action: 'add-savings' },
-    { label: 'View Budget', icon: 'pie-chart-outline', action: 'view-budget' }
+    { label: 'View Budget', icon: 'pie-chart-outline', action: 'view-budget' },
   ];
 
   recentTransactions: Expense[] = [];
+  private readonly subscriptions = new Subscription();
 
   constructor() {
     addIcons({
-      homeOutline,
-      receiptOutline,
-      walletOutline,
-      pieChartOutline,
-      chatbubbleEllipsesOutline,
-      notificationsOutline,
+      add,
       addOutline,
+      analyticsOutline,
+      bagHandleOutline,
+      carOutline,
+      chatbubbleEllipsesOutline,
+      chevronForwardOutline,
+      ellipsisHorizontalCircleOutline,
+      flame,
+      flameOutline,
+      eyeOffOutline,
+      eyeOutline,
+      menuOutline,
+      filmOutline,
+      flashOutline,
+      homeOutline,
+      medkitOutline,
+      notificationsOutline,
+      pieChartOutline,
+      receiptOutline,
       removeOutline,
+      restaurantOutline,
       sparklesOutline,
       trendingUpOutline,
-      chevronForwardOutline
+      walletOutline,
     });
   }
 
@@ -101,57 +154,127 @@ export class HomePage implements OnInit, OnDestroy {
     const firebaseUser = this.authService.getCurrentUser();
     const preferences = this.userPreferencesService.getPreferences();
 
-    this.userName =
-      [backendUser?.firstName, backendUser?.lastName].filter(Boolean).join(' ').trim() ||
-      backendUser?.firstName ||
-      firebaseUser?.displayName ||
-      firebaseUser?.email?.split('@')[0] ||
-      'there';
-
+    this.userName = displayName(fullName(backendUser?.firstName, backendUser?.lastName), firebaseUser?.displayName);
+    this.initials = initialsFor(this.userName);
     this.currency = preferences?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
-    this.expenseRefreshSubscription = this.expensesService.refresh$.subscribe(() => {
-      if (!this.isExpenseDataLoading) {
-        void this.loadExpenseData(false);
-      }
-    });
-    this.savingsRefreshSubscription = this.savingsService.refresh$.subscribe(() => {
-      if (!this.isSavingsDataLoading) {
-        void this.loadSavingsData(false);
-      }
-    });
-    await Promise.all([this.loadExpenseData(), this.loadSavingsData()]);
+
+    this.subscriptions.add(
+      this.expensesService.refresh$.subscribe(() => {
+        if (!this.isExpenseDataLoading) {
+          void this.loadExpenseData(false);
+          void this.loadBudget();
+        }
+      }),
+    );
+    this.subscriptions.add(
+      this.savingsService.refresh$.subscribe(() => {
+        if (!this.isSavingsDataLoading) {
+          void this.loadSavingsData(false);
+        }
+      }),
+    );
+    this.subscriptions.add(this.budgetService.refresh$.subscribe(() => !this.isBudgetLoading && void this.loadBudget()));
+    this.subscriptions.add(this.notificationsService.unreadCount$.subscribe((count) => (this.unreadCount = count)));
+    this.subscriptions.add(this.balancePrivacy.hidden$.subscribe((hidden) => (this.balancesHidden = hidden)));
+    this.subscriptions.add(this.streakService.summary$.subscribe((summary) => (this.streak = summary)));
+    this.subscriptions.add(
+      this.userStateService.user$.subscribe((user) => {
+        if (user) {
+          this.photoUrl = user.profileImageUrl;
+          const name = fullName(user.firstName, user.lastName);
+          if (name) {
+            this.userName = name;
+            this.initials = initialsFor(name);
+          }
+        }
+      }),
+    );
+
+    await this.loadAll();
   }
 
   ngOnDestroy(): void {
-    this.expenseRefreshSubscription?.unsubscribe();
-    this.savingsRefreshSubscription?.unsubscribe();
+    this.subscriptions.unsubscribe();
   }
 
   async ionViewWillEnter(): Promise<void> {
-    await Promise.all([this.loadExpenseData(false), this.loadSavingsData(false)]);
+    this.greeting = greetingForHour();
+    await Promise.all([
+      this.loadExpenseData(false),
+      this.loadSavingsData(false),
+      this.loadBudget(),
+      this.streakService.getSummary().catch(() => null),
+    ]);
+    this.updateNudge();
   }
 
-  /** Ready for when a real Budget API exists; unreachable while hasBudget stays false. */
+  async refresh(event: CustomEvent): Promise<void> {
+    await this.loadAll(false);
+    (event.target as HTMLIonRefresherElement).complete();
+  }
+
   get budgetUsedPercentage(): number {
-    if (!this.monthlyBudget) return 0;
-    return this.monthlySpent / this.monthlyBudget;
+    return this.budget ? this.budget.percentUsed / 100 : 0;
   }
 
   get budgetLeft(): number {
-    return this.monthlyBudget - this.monthlySpent;
+    return this.budget?.remaining ?? 0;
+  }
+
+  get hasBudget(): boolean {
+    return !!this.budget;
+  }
+
+  get budgetWatchCategory(): string {
+    const risky = this.budget?.categories.find((item) => item.status !== 'on-track');
+    return risky ? `${risky.category} at ${risky.percentUsed}%` : '';
+  }
+
+  get streakChipLabel(): string {
+    if (!this.streak?.currentStreak) return 'Start a savings streak';
+    const unit = FREQUENCY_UNIT[this.streak.frequency];
+    return `${this.streak.currentStreak} ${this.streak.currentStreak === 1 ? unit.singular : unit.plural} savings streak`;
+  }
+
+  openStreak(): void {
+    void this.router.navigateByUrl('/savings/streak');
+  }
+
+  openMenu(): void {
+    void this.menuController.open('main');
+  }
+
+  toggleBalances(): void {
+    this.balancePrivacy.toggle();
   }
 
   goToProfile(): void {
     void this.router.navigateByUrl('/profile');
   }
 
+  openAlerts(): void {
+    void this.router.navigateByUrl('/alerts');
+  }
+
+  openQuickAdd(mode: 'expense' | 'savings' = 'expense'): void {
+    void this.quickAddService.open(mode);
+  }
+
+  openNudge(): void {
+    if (this.nudge?.route) {
+      void this.router.navigateByUrl(this.nudge.route);
+    } else {
+      this.openQuickAdd('expense');
+    }
+  }
+
   handleQuickAction(action: string): void {
     switch (action) {
       case 'add-expense':
-        void this.router.navigateByUrl('/expenses/add');
+        this.openQuickAdd('expense');
         break;
       case 'add-savings':
-        void this.router.navigateByUrl('/savings/add');
+        this.openQuickAdd('savings');
         break;
       case 'view-budget':
         void this.router.navigateByUrl('/budget');
@@ -161,7 +284,14 @@ export class HomePage implements OnInit, OnDestroy {
     }
   }
 
+  openTransaction(expense: Expense): void {
+    void this.router.navigateByUrl(`/expenses/${expense.id}`);
+  }
+
   formatMoney(amount: number): string {
+    if (this.balancesHidden) {
+      return `${this.currency || 'XAF'} ••••`;
+    }
     return `${this.currency || 'XAF'} ${Number(amount || 0).toLocaleString()}`;
   }
 
@@ -174,6 +304,37 @@ export class HomePage implements OnInit, OnDestroy {
       month: 'short',
       day: 'numeric',
     }).format(new Date(date));
+  }
+
+  private async loadAll(showLoading = true): Promise<void> {
+    await Promise.all([
+      this.loadExpenseData(showLoading),
+      this.loadSavingsData(showLoading),
+      this.loadBudget(),
+      this.notificationsService.refreshUnreadCount(),
+      this.categoriesService.load(),
+      this.streakService.getSummary().catch(() => null),
+    ]);
+    this.updateNudge();
+  }
+
+  private updateNudge(): void {
+    this.nudge = buildDailyNudge({
+      evaluation: this.budget,
+      summary: this.expenseSummary,
+      recent: this.recentTransactions,
+      closestGoal: this.closestSavingsGoal,
+    });
+  }
+
+  private async loadBudget(): Promise<void> {
+    try {
+      this.budget = await this.budgetService.getEvaluation('month');
+    } catch {
+      this.budget = null;
+    } finally {
+      this.isBudgetLoading = false;
+    }
   }
 
   private async loadExpenseData(showLoading = true): Promise<void> {
@@ -204,17 +365,21 @@ export class HomePage implements OnInit, OnDestroy {
     this.savingsDataError = '';
 
     try {
-      const [goals, summary] = await Promise.all([
-        this.savingsService.getGoals(),
-        this.savingsService.getSummary(),
-      ]);
+      const [goals, summary] = await Promise.all([this.savingsService.getGoals(), this.savingsService.getSummary()]);
       this.savingsSummary = summary;
       this.totalSaved = summary.totalSaved;
-      this.closestSavingsGoal = goals
-        .filter((goal) => !goal.isCompleted)
-        .sort((a, b) => Number(a.targetAmount) - Number(a.currentAmount) - (Number(b.targetAmount) - Number(b.currentAmount)))[0] || null;
+      this.closestSavingsGoal =
+        goals
+          .filter((goal) => !goal.isCompleted)
+          .sort(
+            (a, b) =>
+              Number(a.targetAmount) - Number(a.currentAmount) - (Number(b.targetAmount) - Number(b.currentAmount)),
+          )[0] || null;
       this.savingsProgress = this.closestSavingsGoal
-        ? Math.round(Math.max(0, Math.min(Number(this.closestSavingsGoal.currentAmount) / Number(this.closestSavingsGoal.targetAmount || 1), 1)) * 100)
+        ? Math.round(
+            Math.max(0, Math.min(Number(this.closestSavingsGoal.currentAmount) / Number(this.closestSavingsGoal.targetAmount || 1), 1)) *
+              100,
+          )
         : summary.goalCompletionRate;
     } catch {
       this.savingsDataError = 'We could not load your savings data.';
@@ -225,5 +390,4 @@ export class HomePage implements OnInit, OnDestroy {
       this.isSavingsDataLoading = false;
     }
   }
-
 }

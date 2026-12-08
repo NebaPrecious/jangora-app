@@ -5,8 +5,8 @@
 }
 
 .jangora-header ion-toolbar {
-  --background: rgba(6, 20, 15, 0.55);
-  --color: #ffffff;
+  --background: rgba(var(--app-surface-rgb), 0.88);
+  --color: var(--app-text-heading);
   --border-width: 0;
   backdrop-filter: blur(14px);
 }
@@ -98,8 +98,8 @@ form {
 
 .amount-field {
   background:
-    radial-gradient(circle at top right, rgba(var(--app-color-gold-rgb), 0.16), transparent 34%),
-    linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), 0.18), rgba(255, 255, 255, 0.07));
+    radial-gradient(circle at top right, rgba(var(--app-color-gold-rgb), calc(0.16 * var(--app-tint))), transparent 44%),
+    linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), calc(0.18 * var(--app-tint))), rgba(var(--app-surface-rgb), 0.07));
 }
 
 .amount-field div {
@@ -166,9 +166,9 @@ textarea {
 .option-list button {
   min-height: 44px;
   border-radius: var(--app-radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.14);
+  background: var(--app-surface-muted);
+  color: var(--app-text-body);
   font-weight: 800;
   transition: transform 160ms ease, border-color 160ms ease;
 }
@@ -235,8 +235,8 @@ textarea {
 
 .secondary-button {
   background: transparent;
-  color: rgba(255, 255, 255, 0.74);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--app-text-body);
+  border: 1px solid rgba(var(--ion-color-primary-rgb), 0.14);
 }
 
 .primary-button[disabled],
@@ -262,4 +262,14 @@ textarea {
   .field-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.payment-field {
+  margin-top: 12px;
+}
+
+
+.add-category {
+  color: var(--ion-color-secondary) !important;
+  font-weight: 800 !important;
 }

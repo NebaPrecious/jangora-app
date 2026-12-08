@@ -18,6 +18,8 @@ import { calendarOutline, createOutline, refreshOutline, repeatOutline, trashOut
 
 import { Expense, ExpensesService } from '../../../core/services/expenses.service';
 
+import { PaymentMethod, getPaymentMethod } from '../../../core/models/payment-method';
+
 @Component({
   selector: 'app-expense-detail',
   standalone: true,
@@ -36,6 +38,10 @@ import { Expense, ExpensesService } from '../../../core/services/expenses.servic
   styleUrls: ['./expense-detail.page.scss'],
 })
 export class ExpenseDetailPage implements OnInit {
+  paymentLabel(method: PaymentMethod | null | undefined): string {
+    return getPaymentMethod(method)?.label ?? 'Not set';
+  }
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);

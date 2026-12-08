@@ -29,7 +29,8 @@
           [attr.aria-expanded]="expandedOptions === 'goal'"
           (click)="toggleOptions('goal')">{{ selectedGoalName() }}</button>
         <div class="option-list" role="listbox" aria-labelledby="goal-picker-label" *ngIf="expandedOptions === 'goal'">
-          <button type="button" role="option" [class.selected]="form.goalId === ''" [attr.aria-selected]="form.goalId === ''" (click)="selectGoal('')">General Savings</button>
+          <button type="button" role="option" class="new-goal-option" [class.selected]="creatingGoal" [attr.aria-selected]="creatingGoal" (click)="startNewGoal()">+ New goal (type your reason)</button>
+          <button type="button" role="option" [class.selected]="form.goalId === '' && !creatingGoal" [attr.aria-selected]="form.goalId === '' && !creatingGoal" (click)="selectGoal('')">General Savings</button>
           <button
             type="button"
             role="option"
@@ -41,6 +42,17 @@
           </button>
         </div>
       </div>
+
+      <ng-container *ngIf="creatingGoal">
+        <label class="field">
+          <span>What are you saving for?</span>
+          <input name="newGoalName" type="text" maxlength="40" [(ngModel)]="newGoalName" placeholder="e.g. New laptop, School fees" />
+        </label>
+        <label class="field">
+          <span>Goal target amount</span>
+          <input name="newGoalTarget" type="number" inputmode="decimal" [(ngModel)]="newGoalTarget" placeholder="300000" />
+        </label>
+      </ng-container>
 
       <label class="field">
         <span>Amount</span>

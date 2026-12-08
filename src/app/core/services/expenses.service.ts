@@ -3,15 +3,27 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { PaymentMethod, withPaymentMethod } from '../models/payment-method';
 
-export type ExpenseCategory =
-  | 'Food'
-  | 'Transport'
-  | 'Bills'
-  | 'Health'
-  | 'Entertainment'
+/** The seven built-in categories. */
+export type DefaultExpenseCategory =
+  | 'Food & Drinks'
   | 'Shopping'
+  | 'Housing'
+  | 'Vehicle'
+  | 'Transportation'
+  | 'Life & Entertainment'
+  | 'Communication'
+  | 'Investments'
+  | 'Financial expenses'
+  | 'Health'
   | 'Other';
+
+/**
+ * A built-in category or one the user created ("School fees", "Church"...).
+ * `string & {}` keeps editor autocomplete for the built-in names.
+ */
+export type ExpenseCategory = DefaultExpenseCategory | (string & {});
 
 export type ExpenseRecurrenceType = 'Daily' | 'Weekly' | 'Monthly';
 export type ExpenseView = 'daily' | 'weekly' | 'monthly';
@@ -26,6 +38,7 @@ export interface Expense {
   note: string | null;
   isRecurring: boolean;
   recurrenceType: ExpenseRecurrenceType | null;
+  paymentMethod?: PaymentMethod | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -38,6 +51,7 @@ export interface CreateExpensePayload {
   note: string | null;
   isRecurring: boolean;
   recurrenceType: ExpenseRecurrenceType | null;
+  paymentMethod?: PaymentMethod | null;
 }
 
 export type UpdateExpensePayload = Partial<CreateExpensePayload>;
@@ -87,7 +101,7 @@ export class ExpensesService {
 
   async createExpense(payload: CreateExpensePayload): Promise<Expense> {
     try {
-      const expense = await firstValueFrom(this.http.post<Expense>(`${this.apiBaseUrl}/expenses`, payload));
+      const expense = await firstValueFrom(this.http.post<Expense>(`${this.apiBaseUrl}/expenses`, withPaymentMethod(payload)));
       this.requestRefresh();
       return expense;
     } catch (error) {
@@ -117,7 +131,7 @@ export class ExpensesService {
 
   async updateExpense(id: string, payload: UpdateExpensePayload): Promise<Expense> {
     try {
-      const expense = await firstValueFrom(this.http.patch<Expense>(`${this.apiBaseUrl}/expenses/${id}`, payload));
+      const expense = await firstValueFrom(this.http.patch<Expense>(`${this.apiBaseUrl}/expenses/${id}`, withPaymentMethod(payload)));
       this.requestRefresh();
       return expense;
     } catch (error) {

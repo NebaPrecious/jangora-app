@@ -12,8 +12,11 @@ import {
   IonBackButton,
   IonButton,
   IonInput,
+  IonIcon,
   IonSpinner
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { alertCircleOutline, keyOutline, mailUnreadOutline, refreshOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-forgot-password',
@@ -30,6 +33,7 @@ import {
     IonBackButton,
     IonButton,
     IonInput,
+    IonIcon,
     IonSpinner
   ]
 })
@@ -43,7 +47,13 @@ export class ForgotPasswordPage {
   constructor(
     private readonly router: Router,
     private readonly authService: AuthService,
-  ) {}
+  ) {
+    addIcons({ alertCircleOutline, keyOutline, mailUnreadOutline, refreshOutline });
+  }
+
+  async resend(): Promise<void> {
+    await this.sendResetLink();
+  }
 
   async sendResetLink() {
     if (!this.email) {
@@ -57,8 +67,9 @@ export class ForgotPasswordPage {
     try {
       await this.authService.sendPasswordReset(this.email.trim());
       this.emailSent = true;
-      this.message = 'A reset link has been sent to your email.';
+      this.message = '';
     } catch (error: unknown) {
+      this.emailSent = false;
       this.message = this.getFriendlyResetError(error);
     } finally {
       this.loading = false;
@@ -82,6 +93,8 @@ export class ForgotPasswordPage {
         return 'Too many requests were made. Please wait a few minutes before trying again.';
       case 'auth/invalid-email':
         return 'Please enter a valid email address.';
+      case 'auth/missing-email':
+        return 'Please enter your email.';
       default:
         return 'We could not send a reset link. Please try again.';
     }
