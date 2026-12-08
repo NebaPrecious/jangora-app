@@ -6,8 +6,6 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "start:mock": "ng serve --configuration mock --port 8100 --open",
-    "start:offline": "ng serve --configuration offline --port 8100 --open",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

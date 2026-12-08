@@ -73,30 +73,6 @@
             },
             "ci": {
               "progress": false
-            },
-            "mock": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true,
-              "namedChunks": true,
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.mock.ts"
-                }
-              ]
-            },
-            "offline": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true,
-              "namedChunks": true,
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.offline.ts"
-                }
-              ]
             }
           },
           "defaultConfiguration": "production"
@@ -112,12 +88,6 @@
             },
             "ci": {
               "progress": false
-            },
-            "mock": {
-              "buildTarget": "app:build:mock"
-            },
-            "offline": {
-              "buildTarget": "app:build:offline"
             }
           },
           "defaultConfiguration": "development"

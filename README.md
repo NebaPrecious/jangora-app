@@ -8,6 +8,8 @@ Author: Engr. Wankie
 
 - Node.js 20 or newer
 - npm
+- The Jangora backend (NestJS) running on `http://localhost:3000`
+- Internet access (sign-in uses Firebase)
 
 ## First time
 
@@ -17,20 +19,16 @@ npm install
 
 ## Run the app
 
-| Command | Sign in | Data |
-|---|---|---|
-| `npm start` | Real Firebase | Real backend (must be running on `http://localhost:3000`) |
-| `npm run start:mock` | Real Firebase | Sample data saved in the browser (no backend needed) |
-| `npm run start:offline` | Test sign-in (no internet needed) | Sample data saved in the browser |
+```bash
+npm start
+```
 
-The app opens at `http://localhost:8100` (`npm start` uses `http://localhost:4200`).
+The app opens at `http://localhost:4200` and talks to the backend at `http://localhost:3000`.
+To use another backend address, change `apiBaseUrl` in `src/environments/environment.ts`.
 
 ### Good to know
 
-- With `start:mock` and `start:offline`, data stays in your browser only.
-  To clear it, open the browser console and run `localStorage.clear()`, then refresh.
-- With `start:offline`, emails are not sent. The verify and reset links show in a
-  "Dev inbox" box on the screen.
+- Screens whose backend endpoints are not built yet show an error message until the backend adds them.
 - Fingerprint / Face ID unlock only works on a phone.
 
 ## Other commands
