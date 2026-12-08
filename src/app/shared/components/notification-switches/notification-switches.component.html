@@ -1,0 +1,21 @@
+<ul class="switch-list">
+  <li *ngFor="let option of options">
+    <label class="switch-row" [attr.for]="'notification-' + option.type">
+      <span class="switch-icon" aria-hidden="true">
+        <ion-icon [name]="option.icon"></ion-icon>
+      </span>
+      <span class="switch-text">
+        <strong>{{ option.title }}</strong>
+        <small>{{ option.description }}</small>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        class="switch-input"
+        [id]="'notification-' + option.type"
+        [checked]="settings[option.type]"
+        [disabled]="disabled"
+        (change)="onToggle(option.type, $event)" />
+    </label>
+  </li>
+</ul>

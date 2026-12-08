@@ -11,17 +11,18 @@ import {
   IonBackButton,
   IonButton,
   IonProgressBar,
-  IonIcon,
   IonFooter
 } from '@ionic/angular/standalone';
 
-import { addIcons } from 'ionicons';
 import {
-  notificationsOutline,
-  walletOutline,
-  calendarOutline,
-  analyticsOutline
-} from 'ionicons/icons';
+  NotificationSettings,
+  allNotificationsOn,
+  toNotificationSettings,
+} from '../../../core/notifications/notification-types';
+import {
+  NotificationSwitchChange,
+  NotificationSwitchesComponent,
+} from '../../../shared/components/notification-switches/notification-switches.component';
 
 @Component({
   selector: 'app-notifications',
@@ -37,69 +38,39 @@ import {
     IonBackButton,
     IonButton,
     IonProgressBar,
-    IonIcon,
-    IonFooter
+    IonFooter,
+    NotificationSwitchesComponent
   ]
 })
 export class NotificationsPage {
   isNavigating = false;
 
-  notifications = [
-    {
-      title: 'Smart Reminders',
-      subtitle: 'Never miss a financial task',
-      icon: 'notifications-outline'
-    },
-    {
-      title: 'Savings Goal Alerts',
-      subtitle: 'Stay on track with your goals',
-      icon: 'wallet-outline'
-    },
-    {
-      title: 'Bill Payment Reminders',
-      subtitle: 'Avoid late payment fees',
-      icon: 'calendar-outline'
-    },
-    {
-      title: 'Weekly Financial Summary',
-      subtitle: 'Receive your weekly money report',
-      icon: 'analytics-outline'
-    }
-  ];
-
-  selected: string[] = [];
+  /** Every type starts on; the user switches off what they don't want. */
+  settings: NotificationSettings = this.readSavedSettings();
 
   constructor(
     private router: Router,
     private readonly navigationFocusService: NavigationFocusService,
-  ) {
-    addIcons({
-      notificationsOutline,
-      walletOutline,
-      calendarOutline,
-      analyticsOutline
-    });
-  }
+  ) {}
 
-  toggle(item: string) {
-    const index = this.selected.indexOf(item);
-
-    if (index > -1) {
-      this.selected.splice(index, 1);
-    } else {
-      this.selected.push(item);
-    }
-  }
-
-  isSelected(item: string) {
-    return this.selected.includes(item);
+  onSettingChange(change: NotificationSwitchChange): void {
+    this.settings = { ...this.settings, [change.type]: change.enabled };
   }
 
   async continue() {
     if (this.isNavigating) return;
     this.isNavigating = true;
     this.navigationFocusService.blurActiveElement();
-    localStorage.setItem('notifications', JSON.stringify(this.selected));
+    localStorage.setItem('notificationSettings', JSON.stringify(this.settings));
     await this.router.navigateByUrl('/ai-introduction');
+  }
+
+  private readSavedSettings(): NotificationSettings {
+    try {
+      const raw = localStorage.getItem('notificationSettings');
+      return raw ? toNotificationSettings(JSON.parse(raw)) : allNotificationsOn();
+    } catch {
+      return allNotificationsOn();
+    }
   }
 }

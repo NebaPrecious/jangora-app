@@ -1,0 +1,82 @@
+<ion-header class="inbox-header">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/home" text=""></ion-back-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="inbox-page">
+  <div class="glow glow-one" aria-hidden="true"></div>
+  <div class="glow glow-two" aria-hidden="true"></div>
+
+  <main class="inbox-container">
+    <header class="page-header">
+      <div>
+        <h1>Notifications</h1>
+        <p>Alerts about your budget, savings and spending habits.</p>
+      </div>
+      <button
+        type="button"
+        class="mark-all"
+        *ngIf="unreadCount > 0"
+        [disabled]="isMarkingAll"
+        (click)="markAllRead()">
+        Mark all as read
+      </button>
+    </header>
+
+    <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading your notifications...</p>
+    </div>
+
+    <div class="state-card error" *ngIf="!isLoading && errorMessage" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="load()">Try again</button>
+    </div>
+
+    <div class="state-card empty" *ngIf="!isLoading && !errorMessage && notifications.length === 0" aria-live="polite">
+      <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+      <h2>You're all caught up</h2>
+      <p>Budget alerts, reminders and reports will show up here.</p>
+    </div>
+
+    <ul class="notification-list" *ngIf="!isLoading && notifications.length">
+      <li *ngFor="let notification of notifications; trackBy: trackById">
+        <button
+          type="button"
+          class="notification-row"
+          [class.unread]="!notification.readAt"
+          (click)="open(notification)">
+          <span class="notification-icon" aria-hidden="true">
+            <ion-icon [name]="iconFor(notification)"></ion-icon>
+          </span>
+          <span class="notification-info">
+            <span class="notification-title">
+              {{ notification.title }}
+              <span class="visually-hidden" *ngIf="!notification.readAt"> (unread)</span>
+            </span>
+            <span class="notification-body">{{ notification.body }}</span>
+            <time class="notification-time" [attr.datetime]="notification.createdAt">{{ timeAgo(notification) }}</time>
+          </span>
+          <span class="unread-dot" *ngIf="!notification.readAt" aria-hidden="true"></span>
+          <ion-icon
+            class="chevron"
+            *ngIf="notification.route"
+            name="chevron-forward-outline"
+            aria-hidden="true"></ion-icon>
+        </button>
+      </li>
+    </ul>
+
+    <button
+      type="button"
+      class="load-more"
+      *ngIf="!isLoading && hasMore"
+      [disabled]="isLoadingMore"
+      (click)="loadMore()">
+      {{ isLoadingMore ? 'Loading...' : 'Show older notifications' }}
+    </button>
+  </main>
+
+  <app-dashboard-tabs></app-dashboard-tabs>
+</ion-content>

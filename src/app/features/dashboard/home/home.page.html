@@ -14,6 +14,10 @@
         </div>
 
         <div class="top-actions">
+          <button type="button" class="bell-btn" [attr.aria-label]="bellLabel" (click)="goToNotifications()">
+            <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+            <span class="bell-badge" *ngIf="unreadNotifications > 0" aria-hidden="true">{{ bellBadge }}</span>
+          </button>
           <button type="button" class="profile-btn" aria-label="Open profile" (click)="goToProfile()">
             <span aria-hidden="true">{{ initials }}</span>
           </button>

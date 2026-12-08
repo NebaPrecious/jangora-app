@@ -96,6 +96,37 @@
   color: var(--app-text-heading);
 }
 
+.bell-btn {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-glass-bg);
+  border: 1px solid var(--app-glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--app-text-heading);
+  font-size: 22px;
+}
+
+.bell-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--app-radius-pill);
+  background: var(--ion-color-danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+}
+
 .profile-btn {
   font-size: 16px;
   font-weight: 800;

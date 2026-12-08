@@ -6,6 +6,8 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { ApiAuthService } from '../../../core/services/api-auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
+import { NotificationsService } from '../../../core/services/notifications.service';
+import { allNotificationsOn } from '../../../core/notifications/notification-types';
 
 describe('ProfilePage', () => {
   let component: ProfilePage;
@@ -13,8 +15,12 @@ describe('ProfilePage', () => {
   let authService: jasmine.SpyObj<AuthService>;
   let toast: { present: jasmine.Spy };
   let toastController: { create: jasmine.Spy };
+  let saveNotificationSettings: jasmine.Spy;
+  let notificationsService: { reset: jasmine.Spy };
 
-  async function setup(hasPasswordSignIn: boolean): Promise<void> {
+  async function setup(hasPasswordSignIn: boolean, preferences: unknown = null): Promise<void> {
+    saveNotificationSettings = jasmine.createSpy('saveNotificationSettings');
+    notificationsService = { reset: jasmine.createSpy('reset') };
     authService = jasmine.createSpyObj<AuthService>('AuthService', [
       'getCurrentUser',
       'hasPasswordSignIn',
@@ -41,11 +47,13 @@ describe('ProfilePage', () => {
         {
           provide: UserPreferencesService,
           useValue: {
-            getPreferences: () => null,
-            getMyPreferences: () => Promise.resolve(null),
+            getPreferences: () => preferences,
+            getMyPreferences: () => Promise.resolve(preferences),
             clearPreferences: () => undefined,
+            saveNotificationSettings,
           },
         },
+        { provide: NotificationsService, useValue: notificationsService },
         { provide: ToastController, useValue: toastController },
       ],
     }).compileComponents();
@@ -72,10 +80,66 @@ describe('ProfilePage', () => {
     expect(component).toBeTruthy();
   });
 
-  it('does not show unfinished notification and app settings rows', async () => {
+  it('does not show the unfinished app settings row', async () => {
     await setup(true);
-    expect(pageText()).not.toContain('Notification preferences');
     expect(pageText()).not.toContain('App settings');
+  });
+
+  describe('notification settings', () => {
+    const switches = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('input[role="switch"]')) as HTMLInputElement[];
+    const switchFor = (type: string) => fixture.nativeElement.querySelector(`#notification-${type}`) as HTMLInputElement;
+
+    it('shows a switch for each of the eight types, all on when nothing was saved', async () => {
+      await setup(true);
+
+      expect(switches().length).toBe(8);
+      expect(switches().every((input) => input.checked)).toBeTrue();
+      expect(component.notificationsSummary).toBe('8 of 8 on');
+    });
+
+    it('shows the switches the user saved', async () => {
+      await setup(true, { notificationSettings: { ...allNotificationsOn(), weekly_digest: false, budget_warning: false } });
+
+      expect(switchFor('weekly_digest').checked).toBeFalse();
+      expect(switchFor('budget_warning').checked).toBeFalse();
+      expect(switchFor('goal_achieved').checked).toBeTrue();
+      expect(component.notificationsSummary).toBe('6 of 8 on');
+    });
+
+    it('saves only the switch that was changed and confirms it', async () => {
+      await setup(true);
+      saveNotificationSettings.and.callFake(async (change: object) => ({
+        notificationSettings: { ...allNotificationsOn(), ...change },
+      }));
+
+      switchFor('monthly_report').click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(saveNotificationSettings).toHaveBeenCalledOnceWith({ monthly_report: false });
+      expect(switchFor('monthly_report').checked).toBeFalse();
+      expect(pageText()).toContain('Notification settings saved.');
+      expect(component.notificationsSummary).toBe('7 of 8 on');
+    });
+
+    it('puts the switch back and says so when saving fails', async () => {
+      await setup(true);
+      let failSave: (error: Error) => void = () => undefined;
+      saveNotificationSettings.and.returnValue(new Promise((_resolve, reject) => (failSave = reject)));
+
+      switchFor('monthly_report').click();
+      fixture.detectChanges();
+      expect(switchFor('monthly_report').checked).toBeFalse();
+
+      failSave(new Error('offline'));
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(switchFor('monthly_report').checked).toBeTrue();
+      expect(pageText()).toContain('We could not save that change. Please try again.');
+      expect(component.notificationsSummary).toBe('8 of 8 on');
+    });
   });
 
   it('hides the change password row for Google-only users', async () => {

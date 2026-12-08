@@ -87,7 +87,18 @@
       </button>
     </div>
 
-    <!-- "Notification preferences" and "App settings" rows return in Phase 4. -->
+    <section class="shortcut-card notification-settings" aria-labelledby="notification-settings-heading">
+      <h2 id="notification-settings-heading" class="settings-heading">Notifications</h2>
+      <p class="settings-hint">Choose which messages are sent to your inbox.</p>
+      <app-notification-switches
+        [settings]="notificationSettings"
+        (settingChange)="onNotificationSettingChange($event)">
+      </app-notification-switches>
+      <p *ngIf="notificationsMessage" class="profile-message success" aria-live="polite">{{ notificationsMessage }}</p>
+      <p *ngIf="notificationsError" class="profile-message error" role="alert">{{ notificationsError }}</p>
+    </section>
+
+    <!-- The "App settings" row returns in Phase 4 with dark mode. -->
     <section class="shortcut-card" *ngIf="canChangePassword" aria-label="Account security">
       <ul class="shortcut-list">
         <li>

@@ -3,17 +3,22 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, firstValueFrom, timeout } from 'rxjs';
 import { API_BASE_URL } from '../api/api.config';
 import { retryTransient, toFriendlyNetworkError } from '../errors/network-error.util';
+import { NotificationSettings, toNotificationSettings } from '../notifications/notification-types';
 
 export interface UserPreferencesPayload {
   primaryGoals: string[];
   preferredCurrency: string;
   incomeRange: string | null;
   notificationPreferences: string[];
+  /** On/off per notification type; types left out keep their current value. */
+  notificationSettings?: Partial<NotificationSettings>;
   onboardingCompleted: boolean;
 }
 
-export interface BackendUserPreferences extends UserPreferencesPayload {
+export interface BackendUserPreferences extends Omit<UserPreferencesPayload, 'notificationSettings'> {
   id: string | null;
+  /** Always present from the API: the switch for every type, as saved or as implied by older choices. */
+  notificationSettings?: NotificationSettings;
 }
 
 @Injectable({
@@ -62,6 +67,23 @@ export class UserPreferencesService {
     }
   }
 
+  /** Saves just the notification switches, leaving every other preference alone. */
+  async saveNotificationSettings(settings: Partial<NotificationSettings>): Promise<BackendUserPreferences> {
+    try {
+      const preferences = await retryTransient(() =>
+        firstValueFrom(
+          this.http
+            .put<BackendUserPreferences>(`${this.apiBaseUrl}/user-preferences/me`, { notificationSettings: settings })
+            .pipe(timeout(this.requestTimeoutMs)),
+        ),
+      );
+      this.setPreferences(preferences);
+      return preferences;
+    } catch (error) {
+      throw toFriendlyNetworkError(error, 'We could not save your notification settings. Please try again.');
+    }
+  }
+
   async ensurePreferencesForAuthenticatedUser(): Promise<BackendUserPreferences> {
     const preferences = await this.getMyPreferences();
 
@@ -93,8 +115,14 @@ export class UserPreferencesService {
       preferredCurrency: localStorage.getItem('currency') || 'XAF',
       incomeRange: localStorage.getItem('incomeRange'),
       notificationPreferences: this.readStringArray('notifications'),
+      ...this.onboardingNotificationSettings(),
       onboardingCompleted,
     };
+  }
+
+  private onboardingNotificationSettings(): Pick<UserPreferencesPayload, 'notificationSettings'> {
+    const notificationSettings = this.readNotificationSettings();
+    return notificationSettings ? { notificationSettings } : {};
   }
 
   getNextOnboardingRoute(preferences = this.getPreferences()): string {
@@ -130,7 +158,7 @@ export class UserPreferencesService {
     this.preferencesSubject.next(null);
   }
 
-  private preserveOfflineDisplayValues(preferences: UserPreferencesPayload): void {
+  private preserveOfflineDisplayValues(preferences: Pick<UserPreferencesPayload, 'primaryGoals' | 'preferredCurrency' | 'incomeRange' | 'notificationPreferences'> & { notificationSettings?: Partial<NotificationSettings> }): void {
     localStorage.setItem('primaryGoals', JSON.stringify(preferences.primaryGoals ?? []));
     localStorage.setItem('currency', preferences.preferredCurrency || 'XAF');
 
@@ -139,6 +167,25 @@ export class UserPreferencesService {
     }
 
     localStorage.setItem('notifications', JSON.stringify(preferences.notificationPreferences ?? []));
+
+    if (preferences.notificationSettings) {
+      localStorage.setItem('notificationSettings', JSON.stringify(preferences.notificationSettings));
+    }
+  }
+
+  /** The switches picked during onboarding, or undefined if that step has not been done on this device. */
+  private readNotificationSettings(): NotificationSettings | undefined {
+    const rawValue = localStorage.getItem('notificationSettings');
+
+    if (!rawValue) {
+      return undefined;
+    }
+
+    try {
+      return toNotificationSettings(JSON.parse(rawValue));
+    } catch {
+      return undefined;
+    }
   }
 
   private readStringArray(key: string): string[] {

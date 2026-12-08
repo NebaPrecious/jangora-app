@@ -68,65 +68,6 @@ ion-progress-bar {
   padding-bottom: 20px;
 }
 
-.card {
-  display: flex;
-  align-items: center;
-  padding: 18px;
-  margin-bottom: 18px;
-  border-radius: 22px;
-  background: var(--app-glass-bg);
-  backdrop-filter: blur(18px);
-  border: 1px solid var(--app-glass-border);
-  transition: .35s;
-  cursor: pointer;
-  animation: slideUp .7s ease;
-}
-
-.card:hover {
-  transform: translateY(-3px);
-}
-
-.card.selected {
-  background: rgba(82,183,136,.14);
-  border: 1px solid #52B788;
-  box-shadow: 0 15px 35px rgba(82,183,136,.35);
-  transform: scale(1.02);
-}
-
-.icon {
-  width: 62px;
-  height: 62px;
-  border-radius: 18px;
-  background: rgba(82,183,136,.14);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-right: 18px;
-}
-
-.icon ion-icon {
-  color: #52B788;
-  font-size: 30px;
-}
-
-.text {
-  flex: 1;
-}
-
-.text h2 {
-  margin: 0;
-  color: var(--app-text-heading);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.text p {
-  margin-top: 6px;
-  color: var(--app-text-body);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 ion-footer {
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(16px);

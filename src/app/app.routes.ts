@@ -179,16 +179,8 @@ export const routes: Routes = [
   {
     path: 'notifications-inbox',
     loadComponent: () =>
-      import('./features/dashboard/section/section.page').then((m) => m.SectionPage),
+      import('./features/notifications/inbox/notifications-inbox.page').then((m) => m.NotificationsInboxPage),
     canActivate: [AuthGuard],
-    data: {
-      section: {
-        title: 'Notifications',
-        description: 'Alerts about your budget, savings streaks, and account activity.',
-        icon: 'notifications-outline',
-        showQuickActions: false,
-      },
-    },
   },
   {
     path: 'chat',

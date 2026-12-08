@@ -56,6 +56,36 @@ describe('UserPreferencesService', () => {
     });
   });
 
+  it('should include the saved notification switches in the onboarding payload', () => {
+    localStorage.setItem('notificationSettings', JSON.stringify({ weekly_digest: false, bogus: true }));
+
+    const payload = service.buildOnboardingPayload(true);
+
+    expect(payload.notificationSettings?.weekly_digest).toBeFalse();
+    expect(payload.notificationSettings?.budget_warning).toBeTrue();
+    expect(Object.keys(payload.notificationSettings || {}).length).toBe(8);
+  });
+
+  it('should save only the notification switches that changed', async () => {
+    const promise = service.saveNotificationSettings({ weekly_digest: false });
+
+    const request = httpMock.expectOne('http://localhost:3000/user-preferences/me');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ notificationSettings: { weekly_digest: false } });
+    request.flush({
+      id: 'pref-id',
+      primaryGoals: [],
+      preferredCurrency: 'XAF',
+      incomeRange: null,
+      notificationPreferences: [],
+      notificationSettings: { weekly_digest: false },
+      onboardingCompleted: true,
+    });
+
+    await expectAsync(promise).toBeResolvedTo(jasmine.objectContaining({ onboardingCompleted: true }));
+    expect(service.getPreferences()?.notificationSettings?.weekly_digest).toBeFalse();
+  });
+
   it('should retry a transient preference save once before succeeding', async () => {
     const payload = service.buildOnboardingPayload(true);
     const promise = service.saveMyPreferences(payload);

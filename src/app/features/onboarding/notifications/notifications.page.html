@@ -31,29 +31,14 @@
     </h1>
 
     <p class="subtitle">
-      Choose how Jangora should help you build healthy financial habits.
+      Choose which messages Jangora sends to your inbox. You can change these any time in your profile.
     </p>
 
-    <div class="notification-list">
-
-      <div
-        class="card"
-        *ngFor="let item of notifications"
-        [class.selected]="isSelected(item.title)"
-        (click)="toggle(item.title)">
-
-        <div class="icon">
-          <ion-icon [name]="item.icon"></ion-icon>
-        </div>
-
-        <div class="text">
-          <h2>{{ item.title }}</h2>
-          <p>{{ item.subtitle }}</p>
-        </div>
-
-      </div>
-
-    </div>
+    <app-notification-switches
+      class="notification-list"
+      [settings]="settings"
+      (settingChange)="onSettingChange($event)">
+    </app-notification-switches>
 
   </div>
 

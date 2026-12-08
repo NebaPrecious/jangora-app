@@ -20,8 +20,20 @@ import {
 } from '@ionic/angular/standalone';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
+import { NotificationsService } from '../../../core/services/notifications.service';
 import { ApiAuthService, BackendUser } from '../../../core/services/api-auth.service';
 import { BackendUserPreferences, UserPreferencesService } from '../../../core/services/user-preferences.service';
+import {
+  NOTIFICATION_TYPES,
+  NotificationSettings,
+  allNotificationsOn,
+  countEnabled,
+  toNotificationSettings,
+} from '../../../core/notifications/notification-types';
+import {
+  NotificationSwitchChange,
+  NotificationSwitchesComponent,
+} from '../../../shared/components/notification-switches/notification-switches.component';
 import { addIcons } from 'ionicons';
 import {
   cashOutline,
@@ -54,6 +66,7 @@ import {
     IonInputPasswordToggle,
     IonModal,
     IonSpinner,
+    NotificationSwitchesComponent,
   ]
 })
 export class ProfilePage implements OnInit {
@@ -62,6 +75,7 @@ export class ProfilePage implements OnInit {
   private readonly apiAuthService = inject(ApiAuthService);
   private readonly userStateService = inject(UserStateService);
   private readonly userPreferencesService = inject(UserPreferencesService);
+  private readonly notificationsService = inject(NotificationsService);
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
 
@@ -72,6 +86,10 @@ export class ProfilePage implements OnInit {
   incomeRange = 'Not set';
   goalsSummary = 'Not set';
   notificationsSummary = 'Not set';
+  notificationSettings: NotificationSettings = allNotificationsOn();
+  notificationsMessage = '';
+  notificationsError = '';
+  private isSavingNotifications = false;
 
   isLoading = true;
   isEditing = false;
@@ -153,9 +171,39 @@ export class ProfilePage implements OnInit {
     this.preferredCurrency = preferences?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
     this.incomeRange = preferences?.incomeRange || localStorage.getItem('incomeRange') || 'Not set';
     this.goalsSummary = preferences?.primaryGoals?.length ? preferences.primaryGoals.join(', ') : 'Not set';
-    this.notificationsSummary = preferences?.notificationPreferences?.length
-      ? preferences.notificationPreferences.join(', ')
-      : 'None selected';
+    this.notificationSettings = toNotificationSettings(preferences?.notificationSettings);
+    this.updateNotificationsSummary();
+  }
+
+  /** Saves one switch straight away; if that fails the switch goes back to how it was. */
+  async onNotificationSettingChange(change: NotificationSwitchChange): Promise<void> {
+    if (this.isSavingNotifications) {
+      this.notificationSettings = { ...this.notificationSettings };
+      return;
+    }
+
+    const previous = this.notificationSettings;
+    this.notificationSettings = { ...previous, [change.type]: change.enabled };
+    this.updateNotificationsSummary();
+    this.notificationsMessage = '';
+    this.notificationsError = '';
+    this.isSavingNotifications = true;
+
+    try {
+      const saved = await this.userPreferencesService.saveNotificationSettings({ [change.type]: change.enabled });
+      this.notificationSettings = toNotificationSettings(saved.notificationSettings, this.notificationSettings);
+      this.notificationsMessage = 'Notification settings saved.';
+    } catch {
+      this.notificationSettings = previous;
+      this.notificationsError = 'We could not save that change. Please try again.';
+    } finally {
+      this.updateNotificationsSummary();
+      this.isSavingNotifications = false;
+    }
+  }
+
+  private updateNotificationsSummary(): void {
+    this.notificationsSummary = `${countEnabled(this.notificationSettings)} of ${NOTIFICATION_TYPES.length} on`;
   }
 
   goBack(): void {
@@ -340,6 +388,7 @@ export class ProfilePage implements OnInit {
   private clearLocalAccountState(): void {
     this.userStateService.clearUser();
     this.userPreferencesService.clearPreferences();
+    this.notificationsService.reset();
     localStorage.removeItem('registeredEmail');
   }
 

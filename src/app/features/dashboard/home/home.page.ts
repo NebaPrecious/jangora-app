@@ -5,6 +5,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { BalanceResponse, BalanceService, CurrencyBalance } from '../../../core/services/balance.service';
 import { IncomeService } from '../../../core/services/income.service';
 import { InsightsService, toLocalDateKey } from '../../../core/services/insights.service';
+import { NotificationsService } from '../../../core/services/notifications.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
 import { BudgetEvaluation, BudgetService } from '../../../core/services/budget.service';
@@ -40,7 +41,8 @@ import {
   heartOutline,
   filmOutline,
   bagHandleOutline,
-  ellipsisHorizontalOutline
+  ellipsisHorizontalOutline,
+  notificationsOutline
 } from 'ionicons/icons';
 
 interface CategoryShare {
@@ -76,8 +78,11 @@ export class HomePage implements OnInit, OnDestroy {
   private readonly balanceService = inject(BalanceService);
   private readonly incomeService = inject(IncomeService);
   private readonly insightsService = inject(InsightsService);
+  private readonly notificationsService = inject(NotificationsService);
 
   userName = 'there';
+  /** Unread notifications, shown as a badge on the bell. */
+  unreadNotifications = 0;
   currency = localStorage.getItem('currency') || 'XAF';
 
   /** Null until the API answers - the hero never shows a placeholder number. */
@@ -109,6 +114,7 @@ export class HomePage implements OnInit, OnDestroy {
   private savingsRefreshSubscription?: Subscription;
   private budgetRefreshSubscription?: Subscription;
   private incomeRefreshSubscription?: Subscription;
+  private unreadSubscription?: Subscription;
 
   quickActions = [
     { label: 'Add Income', icon: 'cash-outline', action: 'add-income' },
@@ -138,7 +144,8 @@ export class HomePage implements OnInit, OnDestroy {
       heartOutline,
       filmOutline,
       bagHandleOutline,
-      ellipsisHorizontalOutline
+      ellipsisHorizontalOutline,
+      notificationsOutline
     });
   }
 
@@ -154,7 +161,12 @@ export class HomePage implements OnInit, OnDestroy {
       'there';
 
     this.currency = preferences?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
+    this.unreadSubscription = this.notificationsService.unreadCount$.subscribe((count) => {
+      this.unreadNotifications = count;
+    });
     this.expenseRefreshSubscription = this.expensesService.refresh$.subscribe(() => {
+      // Saving an expense can trigger a budget alert on the server.
+      void this.notificationsService.refreshUnreadCount();
       if (!this.isExpenseDataLoading) {
         void this.loadExpenseData(false);
       }
@@ -163,6 +175,7 @@ export class HomePage implements OnInit, OnDestroy {
       }
     });
     this.savingsRefreshSubscription = this.savingsService.refresh$.subscribe(() => {
+      void this.notificationsService.refreshUnreadCount();
       if (!this.isSavingsDataLoading) {
         void this.loadSavingsData(false);
       }
@@ -176,11 +189,13 @@ export class HomePage implements OnInit, OnDestroy {
       }
     });
     this.budgetRefreshSubscription = this.budgetService.refresh$.subscribe(() => {
+      void this.notificationsService.refreshUnreadCount();
       if (!this.isBudgetDataLoading) {
         void this.loadBudgetData(false);
       }
     });
     await Promise.all([
+      this.notificationsService.refreshUnreadCount(),
       this.loadBalance(),
       this.loadDailyTip(),
       this.loadExpenseData(),
@@ -194,10 +209,12 @@ export class HomePage implements OnInit, OnDestroy {
     this.savingsRefreshSubscription?.unsubscribe();
     this.budgetRefreshSubscription?.unsubscribe();
     this.incomeRefreshSubscription?.unsubscribe();
+    this.unreadSubscription?.unsubscribe();
   }
 
   async ionViewWillEnter(): Promise<void> {
     await Promise.all([
+      this.notificationsService.refreshUnreadCount(),
       this.loadBalance(false),
       this.loadDailyTip(),
       this.loadExpenseData(false),
@@ -295,6 +312,21 @@ export class HomePage implements OnInit, OnDestroy {
 
   goToProfile(): void {
     void this.router.navigateByUrl('/profile');
+  }
+
+  goToNotifications(): void {
+    void this.router.navigateByUrl('/notifications-inbox');
+  }
+
+  /** What the bell announces and shows: "Notifications, 3 unread". */
+  get bellLabel(): string {
+    return this.unreadNotifications > 0
+      ? `Notifications, ${this.unreadNotifications} unread`
+      : 'Notifications';
+  }
+
+  get bellBadge(): string {
+    return this.unreadNotifications > 9 ? '9+' : String(this.unreadNotifications);
   }
 
   handleQuickAction(action: string): void {

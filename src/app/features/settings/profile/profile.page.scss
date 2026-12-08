@@ -294,3 +294,17 @@
 .change-password-form .profile-message {
   margin: 0;
 }
+
+.notification-settings .settings-heading {
+  margin: 0 0 4px;
+  color: var(--app-text-heading);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.notification-settings .settings-hint {
+  margin: 0 0 var(--app-space-sm);
+  color: var(--app-text-body);
+  font-size: 14px;
+  line-height: 1.5;
+}

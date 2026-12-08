@@ -1,0 +1,243 @@
+@use '../../../../theme/app-surfaces' as surfaces;
+
+.inbox-header {
+  --background: transparent;
+}
+
+.inbox-header ion-toolbar {
+  --background: var(--app-glass-bg);
+  --color: var(--app-text-heading);
+  --border-width: 0;
+  backdrop-filter: blur(var(--app-glass-blur));
+}
+
+.inbox-header ion-back-button {
+  --color: var(--ion-color-primary);
+}
+
+.inbox-page {
+  --background: var(--app-background);
+  color: var(--app-text-heading);
+  position: relative;
+  overflow: hidden;
+}
+
+.glow {
+  @include surfaces.app-glow-blob;
+}
+
+.glow-one {
+  width: 260px;
+  height: 260px;
+  background: var(--ion-color-primary);
+  top: -110px;
+  right: -90px;
+}
+
+.glow-two {
+  width: 220px;
+  height: 220px;
+  background: var(--ion-color-secondary);
+  bottom: 120px;
+  left: -100px;
+}
+
+.inbox-container {
+  position: relative;
+  z-index: 2;
+  padding: 32px var(--app-space-sm) 150px;
+  max-width: 720px;
+  margin: auto;
+  animation: app-fade-up 360ms ease both;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: var(--app-space-md);
+}
+
+.page-header h1 {
+  margin: 0 0 8px;
+  color: var(--app-text-heading);
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.page-header p {
+  margin: 0;
+  color: var(--app-text-body);
+  line-height: 1.5;
+}
+
+.mark-all,
+.load-more,
+.state-card button {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-md);
+  background: var(--app-glass-bg);
+  color: var(--ion-color-primary);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mark-all {
+  flex-shrink: 0;
+}
+
+.load-more {
+  display: block;
+  width: 100%;
+  margin-top: var(--app-space-sm);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.state-card,
+.notification-row {
+  background: var(--app-glass-bg);
+  border: 1px solid var(--app-glass-border);
+  backdrop-filter: blur(var(--app-glass-blur));
+}
+
+.state-card {
+  padding: var(--app-space-md);
+  border-radius: var(--app-radius-lg);
+  text-align: center;
+  animation: app-card-enter 220ms ease-out both;
+}
+
+.state-card ion-icon,
+.state-card ion-spinner {
+  color: var(--ion-color-primary);
+  font-size: 34px;
+}
+
+.state-card h2 {
+  margin: 12px 0 8px;
+  color: var(--app-text-heading);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.state-card p {
+  margin: 0;
+  color: var(--app-text-body);
+  line-height: 1.5;
+}
+
+.state-card.error {
+  border-color: rgba(var(--ion-color-danger-rgb), 0.3);
+  background: rgba(var(--ion-color-danger-rgb), 0.12);
+}
+
+.state-card button {
+  margin-top: 16px;
+}
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notification-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--app-space-sm);
+  border-radius: var(--app-radius-lg);
+  color: var(--app-text-heading);
+  text-align: left;
+  cursor: pointer;
+  animation: app-list-enter 220ms ease-out both;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.notification-row.unread {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.4);
+  background: var(--app-glass-bg-strong);
+}
+
+.notification-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: var(--app-radius-sm);
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+  color: var(--ion-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.notification-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.notification-title {
+  color: var(--app-text-heading);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.notification-body {
+  color: var(--app-text-body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.notification-time {
+  color: var(--app-text-caption);
+  font-size: 12px;
+}
+
+.notification-row:not(.unread) .notification-title {
+  font-weight: 600;
+}
+
+.unread-dot {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+}
+
+.chevron {
+  color: var(--app-text-caption);
+  font-size: 18px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mark-all:active,
+.load-more:active,
+.notification-row:active,
+.state-card button:active {
+  transform: scale(0.97);
+}

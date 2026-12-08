@@ -2,10 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { BalanceResponse, BalanceService } from '../../../core/services/balance.service';
 import { InsightsService } from '../../../core/services/insights.service';
+import { NotificationsService } from '../../../core/services/notifications.service';
 import { BudgetService } from '../../../core/services/budget.service';
 import { ExpensesService } from '../../../core/services/expenses.service';
 import { SavingsService } from '../../../core/services/savings.service';
@@ -124,7 +125,15 @@ describe('HomePage', () => {
     fixture.detectChanges();
   }
 
+  let unreadSubject: BehaviorSubject<number>;
+  let notificationsService: { unreadCount$: Observable<number>; refreshUnreadCount: jasmine.Spy };
+
   beforeEach(() => {
+    unreadSubject = new BehaviorSubject<number>(0);
+    notificationsService = {
+      unreadCount$: unreadSubject.asObservable(),
+      refreshUnreadCount: jasmine.createSpy('refreshUnreadCount').and.resolveTo(0),
+    };
     balanceService = {
       getBalance: jasmine.createSpy('getBalance').and.resolveTo(balanceResponse),
     };
@@ -145,6 +154,7 @@ describe('HomePage', () => {
         { provide: BudgetService, useValue: budgetService },
         { provide: BalanceService, useValue: balanceService },
         { provide: InsightsService, useValue: insightsService },
+        { provide: NotificationsService, useValue: notificationsService },
         { provide: UserPreferencesService, useValue: userPreferencesService },
         { provide: UserStateService, useValue: userStateService },
       ],
@@ -177,11 +187,45 @@ describe('HomePage', () => {
     expect(navigateSpy).toHaveBeenCalledWith('/income/add');
   });
 
-  it('should not show a notification bell in the header', async () => {
+  it('should show a notification bell next to the profile button, with no badge when nothing is unread', async () => {
     await createPage();
     const header = (fixture.nativeElement as HTMLElement).querySelector('header.top-bar');
-    expect(header?.querySelectorAll('button').length).toBe(1);
-    expect(header?.querySelector('ion-icon[name="notifications-outline"]')).toBeNull();
+
+    expect(header?.querySelectorAll('button').length).toBe(2);
+    expect(header?.querySelector('.bell-btn ion-icon[name="notifications-outline"]')).not.toBeNull();
+    expect(header?.querySelector('.bell-badge')).toBeNull();
+    expect(header?.querySelector('.bell-btn')?.getAttribute('aria-label')).toBe('Notifications');
+    expect(notificationsService.refreshUnreadCount).toHaveBeenCalled();
+  });
+
+  it('should show the unread count on the bell and announce it', async () => {
+    await createPage();
+
+    unreadSubject.next(3);
+    fixture.detectChanges();
+
+    expect(text('.bell-badge')).toBe('3');
+    expect((fixture.nativeElement as HTMLElement).querySelector('.bell-btn')?.getAttribute('aria-label')).toBe(
+      'Notifications, 3 unread',
+    );
+  });
+
+  it('should cap the bell badge at 9+', async () => {
+    await createPage();
+
+    unreadSubject.next(12);
+    fixture.detectChanges();
+
+    expect(text('.bell-badge')).toBe('9+');
+  });
+
+  it('should open the notifications inbox from the bell', async () => {
+    await createPage();
+    const navigateSpy = spyOn(TestBed.inject(Router), 'navigateByUrl');
+
+    component.goToNotifications();
+
+    expect(navigateSpy).toHaveBeenCalledWith('/notifications-inbox');
   });
 
   it('should navigate to the profile page from the home top bar', async () => {
