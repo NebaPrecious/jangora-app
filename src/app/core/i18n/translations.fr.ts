@@ -630,4 +630,10 @@ export const FR: Record<string, string> = {
   'Income': 'Revenus',
   'month': 'mois',
   'week': 'semaine',
+  'Filter by amount': 'Filtrer par montant',
+  'Min amount': 'Montant min.',
+  'Max amount': 'Montant max.',
+  'Clear amount filter': 'Effacer le filtre de montant',
+  'Enter an amount above 0, with at most two decimals.': 'Saisissez un montant supérieur à 0, avec deux décimales au maximum.',
+  'The minimum amount must not be higher than the maximum.': 'Le montant minimum ne doit pas dépasser le maximum.',
 };

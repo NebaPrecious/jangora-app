@@ -89,7 +89,7 @@
           [attr.aria-expanded]="isCategoryOpen"
           [attr.aria-label]="'Filter by category' | t"
           (click)="toggleCategoryOptions()">
-          {{ filters.category || ('Category' | t) }}
+          {{ filters.category ? (filters.category | t) : ('Category' | t) }}
         </button>
         <div class="option-list" role="listbox" [attr.aria-label]="'Category' | t" *ngIf="isCategoryOpen">
           <button
@@ -99,7 +99,7 @@
             [class.selected]="filters.category === category"
             [attr.aria-selected]="filters.category === category"
             (click)="selectCategory(category)">
-            {{ category || ('All' | t) }}
+            {{ category ? (category | t) : ('All' | t) }}
           </button>
         </div>
       </div>
@@ -111,6 +111,16 @@
         [attr.aria-label]="'Filter by date' | t"
         (click)="toggleDateOptions()">
         {{ 'Date' | t }}
+      </button>
+
+      <button
+        type="button"
+        class="chip-button amount-chip"
+        [class.active]="hasAmountFilter"
+        [attr.aria-expanded]="isAmountOpen"
+        [attr.aria-label]="'Filter by amount' | t"
+        (click)="toggleAmountOptions()">
+        {{ 'Amount' | t }}
       </button>
 
       <button
@@ -133,6 +143,25 @@
         <span>{{ 'To' | t }}</span>
         <input type="date" name="dateTo" [(ngModel)]="filters.dateTo" (change)="applyFilters()" />
       </label>
+    </div>
+
+    <div class="amount-filter" *ngIf="isAmountOpen">
+      <div class="field-row">
+        <label class="field">
+          <span>{{ 'Min amount' | t }}</span>
+          <input type="number" inputmode="decimal" min="0" step="any" name="minAmount" [(ngModel)]="minAmountInput" (change)="applyAmountFilter()" />
+        </label>
+
+        <label class="field">
+          <span>{{ 'Max amount' | t }}</span>
+          <input type="number" inputmode="decimal" min="0" step="any" name="maxAmount" [(ngModel)]="maxAmountInput" (change)="applyAmountFilter()" />
+        </label>
+      </div>
+
+      <p class="amount-error" *ngIf="amountError" role="alert">{{ amountError | t }}</p>
+      <button type="button" class="amount-clear" *ngIf="hasAmountFilter || minAmountInput || maxAmountInput" (click)="clearAmountFilter()">
+        {{ 'Clear amount filter' | t }}
+      </button>
     </div>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">

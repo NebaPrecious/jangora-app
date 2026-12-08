@@ -83,6 +83,8 @@ export class ExpensesListPage implements OnInit, OnDestroy {
   filters: ExpenseFilters = {
     search: '',
     category: '',
+    minAmount: '',
+    maxAmount: '',
     view: '',
     page: 1,
     limit: 20,
@@ -94,6 +96,11 @@ export class ExpensesListPage implements OnInit, OnDestroy {
   hasLoadedSuccessfully = false;
   isCategoryOpen = false;
   isDateOpen = false;
+  isAmountOpen = false;
+  /** What is typed in the Min/Max boxes; copied into `filters` once both are valid. */
+  minAmountInput: string | number | null = null;
+  maxAmountInput: string | number | null = null;
+  amountError = '';
 
   constructor() {
     addIcons({
@@ -197,6 +204,51 @@ export class ExpensesListPage implements OnInit, OnDestroy {
 
   toggleCategoryOptions(): void {
     this.isCategoryOpen = !this.isCategoryOpen;
+  }
+
+  toggleAmountOptions(): void {
+    this.isAmountOpen = !this.isAmountOpen;
+  }
+
+  /** True while a minimum or maximum amount is narrowing the list. */
+  get hasAmountFilter(): boolean {
+    return !!this.filters.minAmount || !!this.filters.maxAmount;
+  }
+
+  /** Checks the Min/Max boxes and reloads the list; nothing is sent while they are wrong. */
+  applyAmountFilter(): void {
+    const min = this.parseAmount(this.minAmountInput);
+    const max = this.parseAmount(this.maxAmountInput);
+
+    if (min === 'invalid' || max === 'invalid') {
+      this.amountError = 'Enter an amount above 0, with at most two decimals.';
+      return;
+    }
+
+    if (min !== null && max !== null && min > max) {
+      this.amountError = 'The minimum amount must not be higher than the maximum.';
+      return;
+    }
+
+    this.amountError = '';
+    this.filters.minAmount = min === null ? '' : String(min);
+    this.filters.maxAmount = max === null ? '' : String(max);
+    this.applyFilters();
+  }
+
+  clearAmountFilter(): void {
+    this.minAmountInput = null;
+    this.maxAmountInput = null;
+    this.applyAmountFilter();
+  }
+
+  /** null when the box is empty, 'invalid' when it is not a number above 0. */
+  private parseAmount(value: string | number | null): number | null | 'invalid' {
+    if (value === null || value === undefined || String(value).trim() === '') return null;
+
+    // Same rule as the server: a positive amount with at most two decimals.
+    const text = String(value).trim();
+    return /^\d+(\.\d{1,2})?$/.test(text) && Number(text) > 0 ? Number(text) : 'invalid';
   }
 
   toggleDateOptions(): void {

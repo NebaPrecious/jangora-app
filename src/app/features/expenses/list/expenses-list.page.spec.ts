@@ -53,6 +53,70 @@ describe('ExpensesListPage', () => {
     expect(expensesService.getExpenses).toHaveBeenCalledWith(jasmine.objectContaining({ search: 'food', category: 'Food' }));
   });
 
+  describe('amount filter', () => {
+    const lastFilters = () => expensesService.getExpenses.calls.mostRecent().args[0];
+
+    it('is closed to start with and opens from the Amount chip', () => {
+      expect(fixture.nativeElement.querySelector('.amount-filter')).toBeNull();
+
+      (fixture.nativeElement.querySelector('.amount-chip') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelectorAll('.amount-filter input').length).toBe(2);
+    });
+
+    it('sends the minimum and maximum and marks the chip as active', async () => {
+      component.minAmountInput = 5000;
+      component.maxAmountInput = '20000.50';
+      component.applyAmountFilter();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(lastFilters()).toEqual(jasmine.objectContaining({ minAmount: '5000', maxAmount: '20000.5', page: 1 }));
+      expect(component.hasAmountFilter).toBeTrue();
+      expect(fixture.nativeElement.querySelector('.amount-chip').classList).toContain('active');
+    });
+
+    it('allows only a minimum or only a maximum', async () => {
+      component.minAmountInput = 100;
+      component.maxAmountInput = null;
+      component.applyAmountFilter();
+      await fixture.whenStable();
+
+      expect(lastFilters()).toEqual(jasmine.objectContaining({ minAmount: '100', maxAmount: '' }));
+    });
+
+    it('does not ask the server when an amount is wrong, and says why', () => {
+      expensesService.getExpenses.calls.reset();
+
+      for (const bad of [0, -5, 'abc', '1.234']) {
+        component.minAmountInput = bad;
+        component.maxAmountInput = null;
+        component.applyAmountFilter();
+        expect(component.amountError).withContext(String(bad)).toBe('Enter an amount above 0, with at most two decimals.');
+      }
+
+      component.minAmountInput = 500;
+      component.maxAmountInput = 100;
+      component.applyAmountFilter();
+      expect(component.amountError).toBe('The minimum amount must not be higher than the maximum.');
+      expect(expensesService.getExpenses).not.toHaveBeenCalled();
+    });
+
+    it('clears the filter and reloads the whole list', async () => {
+      component.minAmountInput = 100;
+      component.applyAmountFilter();
+      await fixture.whenStable();
+
+      component.clearAmountFilter();
+      await fixture.whenStable();
+
+      expect(lastFilters()).toEqual(jasmine.objectContaining({ minAmount: '', maxAmount: '' }));
+      expect(component.hasAmountFilter).toBeFalse();
+      expect(component.amountError).toBe('');
+    });
+  });
+
   it('navigates add expense and add savings actions', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = spyOn(router, 'navigateByUrl');
