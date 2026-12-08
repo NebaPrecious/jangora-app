@@ -181,16 +181,8 @@ export const routes: Routes = [
   {
     path: 'chat',
     loadComponent: () =>
-      import('./features/dashboard/section/section.page').then((m) => m.SectionPage),
+      import('./features/chat/chat.page').then((m) => m.ChatPage),
     canActivate: [AuthGuard],
-    data: {
-      section: {
-        title: 'Chat',
-        description: 'Ask Jangora for personalized money insights and nudges.',
-        icon: 'chatbubble-ellipses-outline',
-        showQuickActions: false,
-      },
-    },
   },
   {
     path: 'profile',

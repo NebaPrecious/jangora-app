@@ -1,0 +1,130 @@
+<ion-header class="chat-header">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <button type="button" class="back-button" aria-label="Back" (click)="goBack()">
+        <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-title>Jangora AI</ion-title>
+    <ion-buttons slot="end">
+      <button type="button" class="header-icon-button" aria-label="Open menu" (click)="openMenu()">
+        <ion-icon name="menu-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="chat-page">
+  <div class="glow glow-one" aria-hidden="true"></div>
+  <div class="glow glow-two" aria-hidden="true"></div>
+
+  <main class="chat-container">
+    <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Connecting to your assistant...</p>
+    </div>
+
+    <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadInitialData()">Try again</button>
+    </div>
+
+    <ng-container *ngIf="!isLoading && !errorMessage">
+      <section class="welcome-hero" *ngIf="showSuggestions; else conversationView">
+        <div class="welcome-ring">
+          <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+        </div>
+        <h2>Hi, I'm Jangora AI</h2>
+        <p>Ask me about your spending, savings or budgeting — I can also explain financial concepts and share tips to help you save more.</p>
+
+        <div class="suggestions">
+          <button type="button" class="suggestion-chip" *ngFor="let suggestion of suggestedPrompts" (click)="useSuggestion(suggestion)">
+            {{ suggestion.label }}
+          </button>
+        </div>
+      </section>
+
+      <ng-template #conversationView>
+        <ul class="message-list">
+          <li *ngFor="let message of messages" class="message-row" [class.from-user]="message.role === 'user'">
+            <span class="avatar" *ngIf="message.role === 'bot'">
+              <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+            </span>
+
+            <div class="bubble">
+              <p>{{ message.content }}</p>
+              <span class="timestamp">{{ formatTime(message.createdAt) }}</span>
+            </div>
+
+            <span class="avatar user" *ngIf="message.role === 'user'">
+              <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+            </span>
+          </li>
+
+          <li class="message-row" *ngIf="isTyping" aria-live="polite">
+            <span class="avatar">
+              <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+            </span>
+            <div class="bubble typing">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </li>
+        </ul>
+      </ng-template>
+    </ng-container>
+  </main>
+</ion-content>
+
+<form class="composer" (ngSubmit)="send()">
+  <button type="button" class="attach-button" aria-label="Add a file or photo" (click)="openAttachmentOptions()">
+    <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
+  </button>
+  <input
+    #composerInput
+    type="text"
+    name="message"
+    autocomplete="off"
+    aria-label="Message"
+    placeholder="Ask about your money..."
+    [(ngModel)]="draft" />
+  <button type="submit" class="send-button" [disabled]="!draft.trim() || isTyping" aria-label="Send message">
+    <ion-icon name="send-outline" aria-hidden="true"></ion-icon>
+  </button>
+</form>
+
+<input #fileInput type="file" hidden (change)="onFileChosen($event)" />
+<input #cameraInput type="file" accept="image/*" capture="environment" hidden (change)="onFileChosen($event)" />
+
+<div class="menu-backdrop" *ngIf="isMenuOpen" (click)="closeMenu()"></div>
+
+<aside class="side-menu" [class.open]="isMenuOpen">
+  <div class="side-menu-header">
+    <h2>Menu</h2>
+    <button type="button" class="header-icon-button" aria-label="Close menu" (click)="closeMenu()">
+      <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+    </button>
+  </div>
+
+  <button type="button" class="new-chat-row" (click)="startNewChat()">
+    <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+    <span>New Chat</span>
+  </button>
+
+  <h3 class="menu-section-title">Chat History</h3>
+
+  <ul class="history-list">
+    <li *ngFor="let session of visibleSessions">
+      <button type="button" class="history-row" [class.active]="session.id === activeSessionId" (click)="openSession(session.id)">
+        <span class="history-title">{{ session.title }}</span>
+        <span class="history-date">{{ formatSessionDate(session.createdAt) }}</span>
+      </button>
+      <button type="button" class="delete-button" aria-label="Delete chat" (click)="deleteSession(session.id)">
+        <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </li>
+  </ul>
+
+  <button type="button" class="show-more-button" *ngIf="hasMoreSessions" (click)="showMoreSessions()">Show more</button>
+</aside>
