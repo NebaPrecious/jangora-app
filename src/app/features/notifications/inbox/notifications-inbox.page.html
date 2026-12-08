@@ -11,8 +11,8 @@
   <main class="inbox-container">
     <header class="page-header">
       <div>
-        <h1>Notifications</h1>
-        <p>Alerts about your budget, savings and spending habits.</p>
+        <h1>{{ 'Notifications' | t }}</h1>
+        <p>{{ 'Alerts about your budget, savings and spending habits.' | t }}</p>
       </div>
       <button
         type="button"
@@ -20,24 +20,24 @@
         *ngIf="unreadCount > 0"
         [disabled]="isMarkingAll"
         (click)="markAllRead()">
-        Mark all as read
+        {{ 'Mark all as read' | t }}
       </button>
     </header>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your notifications...</p>
+      <p>{{ 'Loading your notifications...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" role="alert">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="load()">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="load()">{{ 'Try again' | t }}</button>
     </div>
 
     <div class="state-card empty" *ngIf="!isLoading && !errorMessage && notifications.length === 0" aria-live="polite">
       <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
-      <h2>You're all caught up</h2>
-      <p>Budget alerts, reminders and reports will show up here.</p>
+      <h2>{{ "You're all caught up" | t }}</h2>
+      <p>{{ 'Budget alerts, reminders and reports will show up here.' | t }}</p>
     </div>
 
     <ul class="notification-list" *ngIf="!isLoading && notifications.length">
@@ -53,7 +53,7 @@
           <span class="notification-info">
             <span class="notification-title">
               {{ notification.title }}
-              <span class="visually-hidden" *ngIf="!notification.readAt"> (unread)</span>
+              <span class="visually-hidden" *ngIf="!notification.readAt"> {{ '(unread)' | t }}</span>
             </span>
             <span class="notification-body">{{ notification.body }}</span>
             <time class="notification-time" [attr.datetime]="notification.createdAt">{{ timeAgo(notification) }}</time>
@@ -74,7 +74,7 @@
       *ngIf="!isLoading && hasMore"
       [disabled]="isLoadingMore"
       (click)="loadMore()">
-      {{ isLoadingMore ? 'Loading...' : 'Show older notifications' }}
+      {{ isLoadingMore ? ('Loading...' | t) : ('Show older notifications' | t) }}
     </button>
   </main>
 

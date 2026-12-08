@@ -17,28 +17,28 @@
 
     <div class="content">
 
-      <h1>Check your email</h1>
+      <h1>{{ 'Check your email' | t }}</h1>
 
       <p class="email">
         {{ email }}
       </p>
 
       <p class="subtitle">
-        We've sent you a verification email.
+        {{ "We've sent you a verification email." | t }}
       </p>
 
       <p *ngIf="message" style="margin: 8px 0 0; color: #52B788; font-size: 13px;">
-        {{ message }}
+        {{ message | t }}
       </p>
 
       <p *ngIf="errorMessage" style="margin: 8px 0 0; color: #ff8a80; font-size: 13px;">
-        {{ errorMessage }}
+        {{ errorMessage | t }}
       </p>
 
       <p
         class="countdown"
         *ngIf="countdown > 0">
-        Resend email in {{ countdown }} seconds
+        {{ countdown === 1 ? ('Resend email in {0} second' | t:[1]) : ('Resend email in {0} seconds' | t:[countdown]) }}
       </p>
 
       <ion-button
@@ -53,7 +53,7 @@
         </ion-spinner>
 
         <span *ngIf="!isVerifying">
-          Verify
+          {{ 'Verify' | t }}
         </span>
 
       </ion-button>
@@ -71,7 +71,7 @@
         </ion-spinner>
 
         <span *ngIf="!isResending">
-          Resend verification email
+          {{ 'Resend verification email' | t }}
         </span>
       </ion-button>
 

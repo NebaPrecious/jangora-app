@@ -16,7 +16,7 @@
 
     <div class="progress">
 
-      <span>Final Step</span>
+      <span>{{ 'Final Step' | t }}</span>
 
       <ion-progress-bar
         value="1"
@@ -39,12 +39,11 @@
     </div>
 
     <h1 class="title">
-      Meet Your AI Coach
+      {{ 'Meet Your AI Coach' | t }}
     </h1>
 
     <p class="subtitle">
-      Smarter money decisions,
-      one conversation at a time.
+      {{ 'Smarter money decisions, one conversation at a time.' | t }}
     </p>
 
     <div class="divider"></div>
@@ -52,21 +51,21 @@
     <ul class="features">
       <li class="feature delay1">
         <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
-        <p>Learns your habits</p>
+        <p>{{ 'Learns your habits' | t }}</p>
       </li>
 
       <li class="feature delay2">
         <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
-        <p>Helps you save smarter</p>
+        <p>{{ 'Helps you save smarter' | t }}</p>
       </li>
 
       <li class="feature delay3">
         <ion-icon name="flag-outline" aria-hidden="true"></ion-icon>
-        <p>Keeps you on track</p>
+        <p>{{ 'Keeps you on track' | t }}</p>
       </li>
     </ul>
 
-    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage | t }}</p>
 
   </div>
 
@@ -79,7 +78,7 @@
       class="continue-btn"
       [disabled]="loading"
       (click)="continue()">
-      {{ loading ? 'Preparing Jangora...' : 'Continue' }}
+      {{ loading ? ('Preparing Jangora...' | t) : ('Continue' | t) }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

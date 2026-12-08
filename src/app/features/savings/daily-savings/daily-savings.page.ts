@@ -17,11 +17,15 @@ import { addIcons } from 'ionicons';
 import { flameOutline } from 'ionicons/icons';
 
 import { DailySavingsResponse, SavingsService } from '../../../core/services/savings.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-daily-savings',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonBackButton,
@@ -41,6 +45,7 @@ export class DailySavingsPage implements OnInit {
   private readonly savingsService = inject(SavingsService);
   private readonly location = inject(Location);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   constructor() {
     addIcons({ flameOutline });
@@ -97,7 +102,7 @@ export class DailySavingsPage implements OnInit {
         reminderTime: this.form.reminderTime || null,
       });
       this.dailyState = this.dailyState ? { ...this.dailyState, plan } : this.dailyState;
-      await this.showToast('Daily savings settings saved.');
+      await this.showToast(this.i18n.t('Daily savings settings saved.'));
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not save daily savings settings.';
     } finally {
@@ -124,7 +129,7 @@ export class DailySavingsPage implements OnInit {
   }
 
   formatMoney(amount: string | number, currency = this.form.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   get todaySaved(): boolean {
@@ -162,7 +167,7 @@ export class DailySavingsPage implements OnInit {
       this.form.logAmount = '';
       this.form.catchUpAmount = '';
       await this.loadDailySavings(false);
-      await this.showToast('Daily savings logged.');
+      await this.showToast(this.i18n.t('Daily savings logged.'));
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not log daily savings.';
     } finally {

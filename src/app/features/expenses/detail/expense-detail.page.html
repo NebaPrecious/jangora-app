@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/expenses"></ion-back-button>
     </ion-buttons>
-    <ion-title>Expense Details</ion-title>
+    <ion-title>{{ 'Expense Details' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -14,62 +14,62 @@
   <main class="detail-container">
     <div class="state-card" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading expense...</p>
+      <p>{{ 'Loading expense...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage && !expense" aria-live="polite">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="loadExpense()">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="loadExpense()">{{ 'Try again' | t }}</button>
     </div>
 
     <ng-container *ngIf="!isLoading && expense">
       <section class="hero-card">
-        <p>{{ expense.category }}</p>
+        <p>{{ expense.category | t }}</p>
         <h1>{{ formatMoney(expense.amount, expense.currency) }}</h1>
         <span>{{ formatDateTime(expense.date) }}</span>
       </section>
 
       <div class="detail-grid">
         <div class="detail-card">
-          <span>Category</span>
-          <strong>{{ expense.category }}</strong>
+          <span>{{ 'Category' | t }}</span>
+          <strong>{{ expense.category | t }}</strong>
         </div>
         <div class="detail-card">
-          <span>Currency</span>
+          <span>{{ 'Currency' | t }}</span>
           <strong>{{ expense.currency }}</strong>
         </div>
         <div class="detail-card">
-          <span>Recurring</span>
-          <strong>{{ expense.isRecurring ? 'Yes' : 'No' }}</strong>
+          <span>{{ 'Recurring' | t }}</span>
+          <strong>{{ expense.isRecurring ? ('Yes' | t) : ('No' | t) }}</strong>
         </div>
         <div class="detail-card">
-          <span>Repeats</span>
-          <strong>{{ expense.recurrenceType || 'Not recurring' }}</strong>
+          <span>{{ 'Repeats' | t }}</span>
+          <strong>{{ expense.recurrenceType || ('Not recurring' | t) }}</strong>
         </div>
       </div>
 
       <div class="note-card">
-        <span>Note</span>
-        <p>{{ expense.note || 'No note added.' }}</p>
+        <span>{{ 'Note' | t }}</span>
+        <p>{{ expense.note || ('No note added.' | t) }}</p>
       </div>
 
       <div class="timeline-card">
         <div>
-          <span>Created</span>
+          <span>{{ 'Created' | t }}</span>
           <strong>{{ formatDateTime(expense.createdAt) }}</strong>
         </div>
         <div>
-          <span>Updated</span>
+          <span>{{ 'Updated' | t }}</span>
           <strong>{{ formatDateTime(expense.updatedAt) }}</strong>
         </div>
       </div>
 
-      <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage }}</p>
+      <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage | t }}</p>
 
       <div class="action-row">
         <button type="button" class="secondary-button" (click)="editExpense()" [disabled]="isDeleting">
           <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
-          Edit
+          {{ 'Edit' | t }}
         </button>
         <button
           type="button"
@@ -80,7 +80,7 @@
           [attr.aria-label]="isDeleting ? 'Deleting expense' : null">
           <ion-spinner *ngIf="isDeleting" name="crescent" aria-hidden="true"></ion-spinner>
           <ion-icon *ngIf="!isDeleting" name="trash-outline" aria-hidden="true"></ion-icon>
-          <span *ngIf="!isDeleting">Delete</span>
+          <span *ngIf="!isDeleting">{{ 'Delete' | t }}</span>
         </button>
       </div>
     </ng-container>

@@ -17,18 +17,17 @@
 
       <img
         src="assets/images/jangora-logo.png"
-        alt="Jangora Logo"
+        [alt]="'Jangora Logo' | t"
         class="logo">
 
     </div>
 
     <div class="heading">
 
-      <h1>Welcome</h1>
+      <h1>{{ 'Welcome' | t }}</h1>
 
       <p>
-        Build smarter money habits.
-        One decision at a time.
+        {{ 'Build smarter money habits. One decision at a time.' | t }}
       </p>
 
     </div>
@@ -39,7 +38,7 @@
 
         <div class="input-box">
 
-          <label>First Name</label>
+          <label>{{ 'First Name' | t }}</label>
 
           <ion-input
             [(ngModel)]="firstName"
@@ -50,7 +49,7 @@
 
         <div class="input-box">
 
-          <label>Last Name</label>
+          <label>{{ 'Last Name' | t }}</label>
 
           <ion-input
             [(ngModel)]="lastName"
@@ -63,7 +62,7 @@
 
       <div class="input-box">
 
-        <label>Email Address</label>
+        <label>{{ 'Email Address' | t }}</label>
 
         <ion-input
           [(ngModel)]="email"
@@ -74,7 +73,7 @@
 
       <div class="input-box">
 
-        <label>Password</label>
+        <label>{{ 'Password' | t }}</label>
 
         <div class="password-field">
 
@@ -94,7 +93,7 @@
 
       <div class="input-box">
 
-        <label>Confirm Password</label>
+        <label>{{ 'Confirm Password' | t }}</label>
 
         <div class="password-field">
 
@@ -115,7 +114,7 @@
     </div>
 
     <p *ngIf="errorMessage" style="margin: 12px 0 0; color: #ff8a80; font-size: 13px; text-align: center;">
-      {{ errorMessage }}
+      {{ errorMessage | t }}
     </p>
 
     <ion-button
@@ -130,7 +129,7 @@
       </ion-spinner>
 
       <span *ngIf="!loading">
-        Create Account
+        {{ 'Create Account' | t }}
       </span>
 
     </ion-button>
@@ -139,7 +138,7 @@
 
       <div></div>
 
-      <span>OR</span>
+      <span>{{ 'OR' | t }}</span>
 
       <div></div>
 
@@ -164,17 +163,17 @@
       </ion-spinner>
 
       <span *ngIf="!googleLoading">
-        Continue with Google
+        {{ 'Continue with Google' | t }}
       </span>
 
     </ion-button>
 
     <div class="footer">
 
-      Already have an account?
+      {{ 'Already have an account?' | t }}
 
       <span (click)="login()">
-        Sign In
+        {{ 'Sign In' | t }}
       </span>
 
     </div>

@@ -11,13 +11,13 @@
   <main class="expenses-container">
     <header class="page-header">
       <div>
-        <p class="eyebrow">Dashboard</p>
-        <h1>My Expenses</h1>
-        <p>Track where your money is going.</p>
+        <p class="eyebrow">{{ 'Dashboard' | t }}</p>
+        <h1>{{ 'My Expenses' | t }}</h1>
+        <p>{{ 'Track where your money is going.' | t }}</p>
       </div>
       <button type="button" class="analytics-link" (click)="openAnalytics()">
         <ion-icon name="analytics-outline" aria-hidden="true"></ion-icon>
-        <span>Analytics</span>
+        <span>{{ 'Analytics' | t }}</span>
       </button>
     </header>
 
@@ -25,20 +25,20 @@
       <div class="ring-wrap">
         <div class="ring" [class.empty]="!categoryShares.length" [style.background]="categoryShares.length ? categoryConicGradient : null"></div>
         <div class="ring-hole">
-          <span>Spent</span>
+          <span>{{ 'Spent' | t }}</span>
           <strong>{{ formatMoney(summary?.totalSpentThisMonth || 0, expenses[0]?.currency || 'XAF') }}</strong>
-          <span class="of">{{ summary?.transactionCountThisMonth || 0 }} transaction{{ summary?.transactionCountThisMonth === 1 ? '' : 's' }}</span>
+          <span class="of">{{ summary?.transactionCountThisMonth === 1 ? ('{0} transaction' | t:[1]) : ('{0} transactions' | t:[summary?.transactionCountThisMonth || 0]) }}</span>
         </div>
       </div>
       <div class="overview-meta">
-        <span class="status-badge">This month</span>
-        <p class="remaining">Tracked across {{ categoryShares.length }} categor{{ categoryShares.length === 1 ? 'y' : 'ies' }}</p>
+        <span class="status-badge">{{ 'This month' | t }}</span>
+        <p class="remaining">{{ categoryShares.length === 1 ? ('Tracked across {0} category' | t:[1]) : ('Tracked across {0} categories' | t:[categoryShares.length]) }}</p>
       </div>
     </section>
 
     <section class="list-section" *ngIf="categoryShares.length">
       <div class="section-title">
-        <h3>By Category</h3>
+        <h3>{{ 'By Category' | t }}</h3>
       </div>
 
       <ul class="plain-list">
@@ -48,7 +48,7 @@
           </span>
           <span class="row-body">
             <span class="row-top">
-              <h4>{{ share.category }}</h4>
+              <h4>{{ share.category | t }}</h4>
               <span class="status-pill">{{ share.percent }}%</span>
             </span>
             <span class="bar-track">
@@ -68,7 +68,7 @@
           name="search"
           [(ngModel)]="filters.search"
           (ngModelChange)="applyFilters()"
-          placeholder="Search note or category" />
+          [placeholder]="'Search note or category' | t" />
       </label>
     </div>
 
@@ -78,7 +78,7 @@
         class="chip-button"
         [class.active]="filters.view === ''"
         (click)="setView('')">
-        All
+        {{ 'All' | t }}
       </button>
 
       <div class="chip-field">
@@ -87,11 +87,11 @@
           class="chip-button"
           aria-haspopup="listbox"
           [attr.aria-expanded]="isCategoryOpen"
-          aria-label="Filter by category"
+          [attr.aria-label]="'Filter by category' | t"
           (click)="toggleCategoryOptions()">
-          {{ filters.category || 'Category' }}
+          {{ filters.category || ('Category' | t) }}
         </button>
-        <div class="option-list" role="listbox" aria-label="Category" *ngIf="isCategoryOpen">
+        <div class="option-list" role="listbox" [attr.aria-label]="'Category' | t" *ngIf="isCategoryOpen">
           <button
             type="button"
             role="option"
@@ -99,7 +99,7 @@
             [class.selected]="filters.category === category"
             [attr.aria-selected]="filters.category === category"
             (click)="selectCategory(category)">
-            {{ category || 'All' }}
+            {{ category || ('All' | t) }}
           </button>
         </div>
       </div>
@@ -108,9 +108,9 @@
         type="button"
         class="chip-button"
         [attr.aria-expanded]="isDateOpen"
-        aria-label="Filter by date"
+        [attr.aria-label]="'Filter by date' | t"
         (click)="toggleDateOptions()">
-        Date
+        {{ 'Date' | t }}
       </button>
 
       <button
@@ -119,41 +119,41 @@
         *ngFor="let view of views"
         [class.active]="filters.view === view"
         (click)="setView(view)">
-        {{ viewLabel(view) }}
+        {{ viewLabel(view) | t }}
       </button>
     </div>
 
     <div class="field-row" *ngIf="isDateOpen">
       <label class="field">
-        <span>From</span>
+        <span>{{ 'From' | t }}</span>
         <input type="date" name="dateFrom" [(ngModel)]="filters.dateFrom" (change)="applyFilters()" />
       </label>
 
       <label class="field">
-        <span>To</span>
+        <span>{{ 'To' | t }}</span>
         <input type="date" name="dateTo" [(ngModel)]="filters.dateTo" (change)="applyFilters()" />
       </label>
     </div>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your expenses...</p>
+      <p>{{ 'Loading your expenses...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="loadExpenses(false)">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="loadExpenses(false)">{{ 'Try again' | t }}</button>
     </div>
 
     <div class="state-card empty" *ngIf="!isLoading && !errorMessage && expenses.length === 0" aria-live="polite">
       <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
-      <h2>No expenses yet</h2>
-      <p>Add your first expense and it will appear here.</p>
-      <button type="button" (click)="addExpense()">Add Expense</button>
+      <h2>{{ 'No expenses yet' | t }}</h2>
+      <p>{{ 'Add your first expense and it will appear here.' | t }}</p>
+      <button type="button" (click)="addExpense()">{{ 'Add Expense' | t }}</button>
     </div>
 
     <p class="success-state" *ngIf="!isLoading && !errorMessage && expenses.length" aria-live="polite">
-      {{ expenses.length }} expense{{ expenses.length === 1 ? '' : 's' }} loaded
+      {{ expenses.length === 1 ? ('{0} expense loaded' | t:[1]) : ('{0} expenses loaded' | t:[expenses.length]) }}
     </p>
 
     <ul class="expense-list" *ngIf="!isLoading && !errorMessage && expenses.length">
@@ -163,7 +163,7 @@
             <ion-icon [name]="categoryIcon(expense.category)" aria-hidden="true"></ion-icon>
           </span>
           <span class="expense-info">
-            <h2>{{ expense.category }}</h2>
+            <h2>{{ expense.category | t }}</h2>
             <p>{{ formatDate(expense.date) }}<span *ngIf="expense.note"> · {{ expense.note }}</span></p>
           </span>
           <strong>-{{ formatMoney(expense.amount, expense.currency) }}</strong>
@@ -173,10 +173,10 @@
   </main>
 
   <div class="floating-actions">
-    <button type="button" class="fab-secondary" (click)="addSavings()" aria-label="Add savings">
+    <button type="button" class="fab-secondary" (click)="addSavings()" [attr.aria-label]="'Add savings' | t">
       <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
     </button>
-    <button type="button" class="fab-main" (click)="addExpense()" aria-label="Add expense">
+    <button type="button" class="fab-main" (click)="addExpense()" [attr.aria-label]="'Add expense' | t">
       <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
     </button>
   </div>

@@ -32,6 +32,9 @@ import {
   resolveCssColor,
 } from '../../../shared/charts/chart-theme';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 interface PeriodCopy {
   value: AnalyticsPeriod;
@@ -52,14 +55,15 @@ export const PERIODS: PeriodCopy[] = [
 export function trendLabel(key: string, period: AnalyticsPeriod): string {
   const date = parseDateKey(key);
   return period === 'month'
-    ? date.toLocaleDateString(undefined, { month: 'short' })
-    : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    ? date.toLocaleDateString(appLocale(), { month: 'short' })
+    : date.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' });
 }
 
 @Component({
   selector: 'app-expense-analytics',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     BaseChartDirective,
     IonBackButton,
@@ -82,6 +86,7 @@ export function trendLabel(key: string, period: AnalyticsPeriod): string {
 export class ExpenseAnalyticsPage implements OnInit, OnDestroy {
   private readonly analyticsService = inject(AnalyticsService);
   private readonly themeService = inject(ThemeService);
+  private readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private themeSubscription?: Subscription;
   private requestId = 0;
@@ -138,35 +143,38 @@ export class ExpenseAnalyticsPage implements OnInit, OnDestroy {
     const analytics = this.analytics;
     if (!analytics) return { text: '', direction: 'none' };
 
-    const previous = this.copy.previous;
+    const previous = this.i18n.t(this.copy.previous);
     if (analytics.previousTotal === 0) {
       return {
-        text: analytics.total === 0 ? `No spending ${this.copy.label.toLowerCase()} or ${previous}` : `Nothing spent ${previous} to compare with`,
+        text:
+          analytics.total === 0
+            ? this.i18n.t('No spending {0} or {1}', [this.i18n.t(this.copy.label).toLowerCase(), previous])
+            : this.i18n.t('Nothing spent {0} to compare with', [previous]),
         direction: 'none',
       };
     }
 
-    if (analytics.change === 0) return { text: `Same as ${previous}`, direction: 'same' };
+    if (analytics.change === 0) return { text: this.i18n.t('Same as {0}', [previous]), direction: 'same' };
 
     const percent = Math.abs(analytics.changePercent ?? 0);
     const amount = formatMoney(Math.abs(analytics.change), analytics.currency);
     return analytics.change > 0
-      ? { text: `${percent}% more than ${previous} (${amount} more)`, direction: 'up' }
-      : { text: `${percent}% less than ${previous} (${amount} less)`, direction: 'down' };
+      ? { text: this.i18n.t('{0}% more than {1} ({2} more)', [percent, previous, amount]), direction: 'up' }
+      : { text: this.i18n.t('{0}% less than {1} ({2} less)', [percent, previous, amount]), direction: 'down' };
   }
 
   get trendSummary(): string {
     const analytics = this.analytics;
     if (!analytics) return '';
     const points = analytics.trend.map((point) => `${trendLabel(point.key, analytics.period)}: ${formatMoney(point.total, analytics.currency)}`);
-    return `Bar chart of spending, ${this.copy.trendTitle.toLowerCase()}. ${points.join('; ')}.`;
+    return this.i18n.t('Bar chart of spending, {0}. {1}.', [this.i18n.t(this.copy.trendTitle).toLowerCase(), points.join('; ')]);
   }
 
   get categorySummary(): string {
     const analytics = this.analytics;
     if (!analytics?.categories.length) return '';
-    const parts = analytics.categories.map((item) => `${item.category} ${item.percent}%`);
-    return `Doughnut chart of spending by category. ${parts.join(', ')}.`;
+    const parts = analytics.categories.map((item) => `${this.i18n.t(item.category)} ${item.percent}%`);
+    return this.i18n.t('Doughnut chart of spending by category. {0}.', [parts.join(', ')]);
   }
 
   async selectPeriod(period: AnalyticsPeriod): Promise<void> {

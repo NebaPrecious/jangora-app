@@ -14,6 +14,7 @@ import {
   IonInput,
   IonSpinner
 } from '@ionic/angular/standalone';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-forgot-password',
@@ -21,6 +22,7 @@ import {
   templateUrl: './forgot-password.page.html',
   styleUrls: ['./forgot-password.page.scss'],
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonContent,

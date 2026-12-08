@@ -5,70 +5,175 @@
 .welcome-container {
   height: 100%;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.content {
-  width: 100%;
+  flex-direction: column;
   max-width: 500px;
-
-  animation: fadeUp 0.8s ease;
+  margin: 0 auto;
+  padding: 16px 24px 24px;
 }
 
-.title {
-  font-size: 2.3rem;
+.welcome-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+
+.brand {
+  margin: 0 auto 0 0;
+  font-size: 1.1rem;
   font-weight: 800;
+  letter-spacing: 0.12em;
   color: var(--app-text-heading);
-  margin-bottom: 12px;
 }
 
-.subtitle {
-  font-size: 1rem;
-  color: var(--app-text-body);
-  margin-bottom: 40px;
-  line-height: 1.6;
+.top-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ion-color-secondary);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.benefits {
-  list-style: none;
-  padding: 0;
-  margin-top: 0;
+.top-action:focus-visible,
+.track:focus-visible {
+  outline: none;
+  box-shadow: var(--app-focus-ring);
+  border-radius: var(--app-radius-sm);
+}
+
+.track {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.panel {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-bottom: 50px;
-}
-
-.benefit {
-  display: flex;
   align-items: center;
-  gap: 14px;
-  background: var(--app-glass-bg-strong);
-  border: 1px solid var(--app-glass-border);
-  padding: 18px;
-  border-radius: var(--app-radius-sm);
-  box-shadow: var(--app-shadow-card);
-  color: var(--app-text-heading);
-
-  animation: slideIn 0.8s ease;
+  justify-content: center;
+  padding: 0 8px;
+  text-align: center;
 }
 
-.benefit-icon {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+.slide-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 32px;
+  border-radius: 32px;
   background: rgba(var(--ion-color-primary-rgb), 0.14);
 }
 
-.benefit-icon ion-icon {
+.slide-icon ion-icon {
   color: var(--ion-color-primary);
-  font-size: 22px;
+  font-size: 56px;
+}
+
+.slide-title {
+  margin: 0 0 12px;
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--app-text-heading);
+}
+
+.slide-text {
+  margin: 0;
+  max-width: 340px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--app-text-body);
+}
+
+.language-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.language-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.language-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.language-label {
+  display: block;
+  padding: 16px;
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-glass-bg-strong);
+  box-shadow: var(--app-shadow-card);
+  color: var(--app-text-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.language-input:checked + .language-label {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+}
+
+.language-input:focus-visible + .language-label {
+  box-shadow: var(--app-focus-ring);
+}
+
+.welcome-bottom {
+  padding-top: 16px;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--app-glass-border);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.dot.active {
+  width: 24px;
+  border-radius: 4px;
+  background: var(--ion-color-primary);
 }
 
 .get-started-btn {
@@ -97,26 +202,17 @@
   text-decoration: underline;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(35px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-25px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
   }
 }

@@ -1,35 +1,35 @@
 <ion-header class="savings-header">
   <ion-toolbar>
     <ion-buttons slot="start"><ion-back-button defaultHref="/savings" text=""></ion-back-button></ion-buttons>
-    <ion-title>Add Savings</ion-title>
+    <ion-title>{{ 'Add Savings' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="savings-form-page">
   <form class="form-container" (ngSubmit)="save()">
     <div class="form-intro">
-      <p class="eyebrow">Savings</p>
-      <h1>Add money saved</h1>
-      <p>Record a deposit toward a goal or keep it as general savings.</p>
+      <p class="eyebrow">{{ 'Savings' | t }}</p>
+      <h1>{{ 'Add money saved' | t }}</h1>
+      <p>{{ 'Record a deposit toward a goal or keep it as general savings.' | t }}</p>
     </div>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading goals...</p>
+      <p>{{ 'Loading goals...' | t }}</p>
     </div>
 
     <div class="form-card" *ngIf="!isLoading">
       <div class="field option-field">
-        <span id="goal-picker-label">Goal</span>
+        <span id="goal-picker-label">{{ 'Goal' | t }}</span>
         <button
           type="button"
           class="option-trigger"
           aria-haspopup="listbox"
           aria-labelledby="goal-picker-label"
           [attr.aria-expanded]="expandedOptions === 'goal'"
-          (click)="toggleOptions('goal')">{{ selectedGoalName() }}</button>
+          (click)="toggleOptions('goal')">{{ selectedGoalName() | t }}</button>
         <div class="option-list" role="listbox" aria-labelledby="goal-picker-label" *ngIf="expandedOptions === 'goal'">
-          <button type="button" role="option" [class.selected]="form.goalId === ''" [attr.aria-selected]="form.goalId === ''" (click)="selectGoal('')">General Savings</button>
+          <button type="button" role="option" [class.selected]="form.goalId === ''" [attr.aria-selected]="form.goalId === ''" (click)="selectGoal('')">{{ 'General Savings' | t }}</button>
           <button
             type="button"
             role="option"
@@ -43,12 +43,12 @@
       </div>
 
       <label class="field">
-        <span>Amount</span>
+        <span>{{ 'Amount' | t }}</span>
         <input name="amount" type="number" inputmode="decimal" [(ngModel)]="form.amount" placeholder="5000" />
       </label>
 
       <div class="field option-field">
-        <span id="add-savings-currency-label">Currency</span>
+        <span id="add-savings-currency-label">{{ 'Currency' | t }}</span>
         <button
           type="button"
           class="option-trigger"
@@ -70,23 +70,23 @@
       </div>
 
       <label class="field">
-        <span>Date</span>
+        <span>{{ 'Date' | t }}</span>
         <input name="date" type="date" [(ngModel)]="form.date" />
       </label>
 
       <label class="field">
-        <span>Note</span>
-        <textarea name="note" rows="3" [(ngModel)]="form.note" placeholder="Optional note"></textarea>
+        <span>{{ 'Note' | t }}</span>
+        <textarea name="note" rows="3" [(ngModel)]="form.note" [placeholder]="'Optional note' | t"></textarea>
       </label>
     </div>
 
-    <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage }}</p>
+    <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage | t }}</p>
 
     <div class="actions" *ngIf="!isLoading">
-      <button type="button" class="secondary" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+      <button type="button" class="secondary" (click)="cancel()" [disabled]="isSaving">{{ 'Cancel' | t }}</button>
       <button type="submit" class="primary" [disabled]="isSaving">
         <ion-spinner name="crescent" *ngIf="isSaving" aria-hidden="true"></ion-spinner>
-        <span>{{ isSaving ? 'Saving...' : 'Add Savings' }}</span>
+        <span>{{ isSaving ? ('Saving...' | t) : ('Add Savings' | t) }}</span>
       </button>
     </div>
   </form>

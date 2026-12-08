@@ -11,43 +11,43 @@
   <main class="transactions-container">
     <header class="page-header">
       <div>
-        <p class="eyebrow">Dashboard</p>
-        <h1>Transactions</h1>
-        <p>Review spending, income and savings activity in one timeline.</p>
+        <p class="eyebrow">{{ 'Dashboard' | t }}</p>
+        <h1>{{ 'Transactions' | t }}</h1>
+        <p>{{ 'Review spending, income and savings activity in one timeline.' | t }}</p>
       </div>
     </header>
 
-    <div class="segmented" role="group" aria-label="Filter transactions">
+    <div class="segmented" role="group" [attr.aria-label]="'Filter transactions' | t">
       <button
         type="button"
         *ngFor="let filter of filters"
         [class.active]="activeFilter === filter"
         [attr.aria-pressed]="activeFilter === filter"
         (click)="setFilter(filter)">
-        {{ filterLabel(filter) }}
+        {{ filterLabel(filter) | t }}
       </button>
     </div>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your transaction history...</p>
+      <p>{{ 'Loading your transaction history...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="loadTransactions(false)">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="loadTransactions(false)">{{ 'Try again' | t }}</button>
     </div>
 
     <div class="state-card empty" *ngIf="!isLoading && !errorMessage && visibleTransactions.length === 0" aria-live="polite">
       <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
       <ng-container *ngIf="activeFilter === 'income'; else genericEmpty">
-        <h2>No income recorded yet</h2>
-        <p>Record money you receive, like a salary or a sale, and it will appear in this timeline.</p>
-        <button type="button" (click)="addIncome()">Add income</button>
+        <h2>{{ 'No income recorded yet' | t }}</h2>
+        <p>{{ 'Record money you receive, like a salary or a sale, and it will appear in this timeline.' | t }}</p>
+        <button type="button" (click)="addIncome()">{{ 'Add income' | t }}</button>
       </ng-container>
       <ng-template #genericEmpty>
-        <h2>No transactions here yet</h2>
-        <p>Add an expense, income or savings entry and it will appear in this timeline.</p>
+        <h2>{{ 'No transactions here yet' | t }}</h2>
+        <p>{{ 'Add an expense, income or savings entry and it will appear in this timeline.' | t }}</p>
       </ng-template>
     </div>
 
@@ -64,7 +64,7 @@
             <ion-icon [name]="transactionIcon(transaction)" aria-hidden="true"></ion-icon>
           </span>
           <span class="transaction-info">
-            <h2>{{ transaction.categoryOrGoal }}</h2>
+            <h2>{{ transaction.categoryOrGoal | t }}</h2>
             <p>{{ formatDateTime(transaction.date) }}<span *ngIf="transaction.note"> · {{ transaction.note }}</span></p>
           </span>
           <strong>{{ formatMoney(transaction) }}</strong>

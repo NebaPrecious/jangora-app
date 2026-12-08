@@ -5,12 +5,14 @@ import { addIcons } from 'ionicons';
 import { walletOutline } from 'ionicons/icons';
 
 import { CarryOverOffer } from '../../../core/services/budget.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 /** Offers to move last month's unused budget to savings. Nothing moves until the user taps "Move". */
 @Component({
   selector: 'app-carry-over-card',
   standalone: true,
-  imports: [CommonModule, IonIcon, IonSpinner],
+  imports: [TranslatePipe, CommonModule, IonIcon, IonSpinner],
   templateUrl: './carry-over-card.component.html',
   styleUrls: ['./carry-over-card.component.scss'],
 })
@@ -26,10 +28,10 @@ export class CarryOverCardComponent {
   }
 
   get monthName(): string {
-    return new Date(this.offer.year, this.offer.month - 1, 1).toLocaleDateString(undefined, { month: 'long' });
+    return new Date(this.offer.year, this.offer.month - 1, 1).toLocaleDateString(appLocale(), { month: 'long' });
   }
 
   get amountText(): string {
-    return `${this.offer.currency} ${Number(this.offer.amount).toLocaleString()}`;
+    return `${this.offer.currency} ${Number(this.offer.amount).toLocaleString(appLocale())}`;
   }
 }

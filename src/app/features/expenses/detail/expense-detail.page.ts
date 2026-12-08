@@ -17,11 +17,15 @@ import { addIcons } from 'ionicons';
 import { calendarOutline, createOutline, refreshOutline, repeatOutline, trashOutline } from 'ionicons/icons';
 
 import { Expense, ExpensesService } from '../../../core/services/expenses.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-expense-detail',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     IonBackButton,
     IonButtons,
@@ -42,6 +46,7 @@ export class ExpenseDetailPage implements OnInit {
   private readonly expensesService = inject(ExpensesService);
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   expense: Expense | null = null;
   isLoading = true;
@@ -93,12 +98,12 @@ export class ExpenseDetailPage implements OnInit {
     }
 
     const alert = await this.alertController.create({
-      header: 'Delete expense?',
-      message: 'This expense will be removed from your records.',
+      header: this.i18n.t('Delete expense?'),
+      message: this.i18n.t('This expense will be removed from your records.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
         {
-          text: 'Delete',
+          text: this.i18n.t('Delete'),
           role: 'destructive',
           handler: () => {
             void this.deleteExpense();
@@ -115,7 +120,7 @@ export class ExpenseDetailPage implements OnInit {
   }
 
   formatMoney(amount: string | number, currency = this.expense?.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDateTime(date: string | undefined): string {
@@ -123,7 +128,7 @@ export class ExpenseDetailPage implements OnInit {
       return 'Not available';
     }
 
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -142,7 +147,7 @@ export class ExpenseDetailPage implements OnInit {
 
     try {
       await this.expensesService.deleteExpense(this.expense.id);
-      await this.showToast('Expense deleted successfully.');
+      await this.showToast(this.i18n.t('Expense deleted successfully.'));
       await this.router.navigateByUrl('/expenses');
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not delete this expense. Please try again.';

@@ -18,6 +18,9 @@ import { BudgetReport, BudgetReportPeriod, BudgetService } from '../../../core/s
 import { categoryBackground, categoryColor, categoryIcon } from '../../../shared/category-meta';
 import { formatMoney, parseDateKey } from '../../../shared/charts/chart-theme';
 import { CurrencySwitchComponent } from '../../../shared/components/currency-switch/currency-switch.component';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 interface PeriodChoice {
   value: BudgetReportPeriod;
@@ -27,14 +30,14 @@ interface PeriodChoice {
 /** "November 2026" for a month key like "2026-11". */
 export function monthLabel(key: string): string {
   const [year, month] = key.split('-').map(Number);
-  return new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  return new Date(year, month - 1, 1).toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' });
 }
 
 /** "30 Nov – 6 Dec" for a week starting on the Monday `key` (YYYY-MM-DD). */
 export function weekLabel(key: string): string {
   const start = parseDateKey(key);
   const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
-  const format = (date: Date) => date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const format = (date: Date) => date.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' });
   return `${format(start)} – ${format(end)}`;
 }
 
@@ -42,6 +45,7 @@ export function weekLabel(key: string): string {
   selector: 'app-budget-reports',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     IonBackButton,
     IonButtons,
@@ -101,7 +105,7 @@ export class BudgetReportsPage implements OnInit {
   }
 
   get periodNoun(): string {
-    return this.period === 'month' ? 'month' : 'week';
+    return this.period === 'month' ? tr('month') : tr('week');
   }
 
   periodLabel(key: string): string {

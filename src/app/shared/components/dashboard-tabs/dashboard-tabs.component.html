@@ -1,4 +1,4 @@
-<nav class="bottom-nav" aria-label="Primary">
+<nav class="bottom-nav" [attr.aria-label]="'Primary' | t">
   <button
     type="button"
     class="nav-item"
@@ -9,6 +9,6 @@
     <span class="nav-icon">
       <ion-icon [name]="tab.icon" aria-hidden="true"></ion-icon>
     </span>
-    <span>{{ tab.label }}</span>
+    <span>{{ tab.label | t }}</span>
   </button>
 </nav>

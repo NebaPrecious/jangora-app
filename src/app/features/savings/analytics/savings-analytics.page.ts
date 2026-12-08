@@ -27,16 +27,20 @@ import {
   readChartPalette,
 } from '../../../shared/charts/chart-theme';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 /** "Dec" for the month starting on this date key. */
 export function monthLabel(key: string): string {
-  return parseDateKey(key).toLocaleDateString(undefined, { month: 'short' });
+  return parseDateKey(key).toLocaleDateString(appLocale(), { month: 'short' });
 }
 
 @Component({
   selector: 'app-savings-analytics',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     BaseChartDirective,
     IonBackButton,
@@ -60,6 +64,7 @@ export class SavingsAnalyticsPage implements OnInit, OnDestroy {
   private readonly analyticsService = inject(AnalyticsService);
   private readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
   private themeSubscription?: Subscription;
 
   analytics: SavingsAnalytics | null = null;
@@ -95,13 +100,15 @@ export class SavingsAnalyticsPage implements OnInit, OnDestroy {
     const analytics = this.analytics;
     if (!analytics) return '';
     const points = analytics.series.map((point) => `${monthLabel(point.key)}: ${formatMoney(point.cumulative, analytics.currency)}`);
-    return `Line chart of total saved over the last 6 months. ${points.join('; ')}.`;
+    return this.i18n.t('Line chart of total saved over the last 6 months. {0}.', [points.join('; ')]);
   }
 
   get goalSummary(): string {
     const goals = this.analytics?.goals;
-    if (!goals?.total) return 'No goals yet';
-    return `${goals.completed} of ${goals.total} goal${goals.total === 1 ? '' : 's'} completed`;
+    if (!goals?.total) return this.i18n.t('No goals yet');
+    return goals.total === 1
+      ? this.i18n.t('{0} of {1} goal completed', [goals.completed, goals.total])
+      : this.i18n.t('{0} of {1} goals completed', [goals.completed, goals.total]);
   }
 
   async load(showSpinner = true): Promise<void> {
@@ -155,8 +162,8 @@ export class SavingsAnalyticsPage implements OnInit, OnDestroy {
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: (context) => ` Total saved: ${money(Number(context.raw))}`,
-            afterLabel: (context) => ` Added this month: ${money(analytics.series[context.dataIndex]?.saved ?? 0)}`,
+            label: (context) => ` ${this.i18n.t('Total saved')}: ${money(Number(context.raw))}`,
+            afterLabel: (context) => ` ${this.i18n.t('Added this month')}: ${money(analytics.series[context.dataIndex]?.saved ?? 0)}`,
           },
         },
       },

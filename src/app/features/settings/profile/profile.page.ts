@@ -47,6 +47,10 @@ import {
   logOutOutline,
   trashOutline,
 } from 'ionicons/icons';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { CURRENCY_OPTIONS } from '../../../core/currency/currency-options';
+import { I18nService, LANGUAGE_OPTIONS } from '../../../core/i18n/i18n.service';
+import { AppLanguage } from '../../../core/i18n/locale';
 
 @Component({
   selector: 'app-profile',
@@ -54,6 +58,7 @@ import {
   styleUrls: ['./profile.page.scss'],
   standalone: true,
   imports: [
+    TranslatePipe,
     IonContent,
     IonHeader,
     IonTitle,
@@ -81,6 +86,7 @@ export class ProfilePage implements OnInit {
   private readonly themeService = inject(ThemeService);
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   userName = 'there';
   userEmail = '';
@@ -90,9 +96,19 @@ export class ProfilePage implements OnInit {
   goalsSummary = 'Not set';
   notificationsSummary = 'Not set';
   notificationSettings: NotificationSettings = allNotificationsOn();
+  private goalNames: string[] = [];
   notificationsMessage = '';
   notificationsError = '';
   private isSavingNotifications = false;
+
+  readonly languageOptions = LANGUAGE_OPTIONS;
+  language: AppLanguage = this.i18n.language;
+  languageError = '';
+
+  readonly currencyOptions = CURRENCY_OPTIONS;
+  currencyMessage = '';
+  currencyError = '';
+  isSavingCurrency = false;
 
   readonly themeOptions: { value: ThemePreference; label: string }[] = [
     { value: 'system', label: 'System' },
@@ -120,6 +136,13 @@ export class ProfilePage implements OnInit {
   newPassword = '';
   confirmNewPassword = '';
   changePasswordError = '';
+
+  /** Changing the email also needs the password, so it is for email/password accounts only. */
+  isChangeEmailOpen = false;
+  isChangingEmail = false;
+  emailPassword = '';
+  newEmail = '';
+  changeEmailError = '';
 
   constructor() {
     addIcons({
@@ -156,6 +179,29 @@ export class ProfilePage implements OnInit {
 
     this.applyUser(backendUser);
     this.applyPreferences(preferences);
+    void this.syncEmailIfChanged(backendUser);
+  }
+
+  /**
+   * After the user taps the link in the verification email, Firebase has the new address but our
+   * account still has the old one. Pick the change up here and tell the server.
+   */
+  private async syncEmailIfChanged(backendUser: BackendUser | null): Promise<void> {
+    if (!backendUser) return;
+
+    try {
+      const firebaseUser = await this.authService.reloadUser();
+      const firebaseEmail = firebaseUser?.email;
+
+      if (!firebaseEmail || firebaseEmail.toLowerCase() === backendUser.email.toLowerCase()) return;
+
+      await this.authService.refreshIdToken();
+      const synced = await this.apiAuthService.syncFirebaseUser();
+      this.userStateService.setUser(synced);
+      this.applyUser(synced);
+    } catch {
+      // Offline, or the session needs a fresh sign-in: the new address is picked up at the next sign-in.
+    }
   }
 
   private applyUser(backendUser: BackendUser | null): void {
@@ -180,7 +226,8 @@ export class ProfilePage implements OnInit {
   private applyPreferences(preferences: BackendUserPreferences | null): void {
     this.preferredCurrency = preferences?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
     this.incomeRange = preferences?.incomeRange || localStorage.getItem('incomeRange') || 'Not set';
-    this.goalsSummary = preferences?.primaryGoals?.length ? preferences.primaryGoals.join(', ') : 'Not set';
+    this.goalNames = preferences?.primaryGoals ?? [];
+    this.goalsSummary = this.goalNames.length ? this.goalNames.join(', ') : 'Not set';
     this.notificationSettings = toNotificationSettings(preferences?.notificationSettings);
     this.updateNotificationsSummary();
   }
@@ -212,6 +259,47 @@ export class ProfilePage implements OnInit {
     }
   }
 
+  /** The goals, in the current language. */
+  get goalsText(): string {
+    return this.goalNames.length ? this.goalNames.map((goal) => this.i18n.t(goal)).join(', ') : this.i18n.t('Not set');
+  }
+
+  get notificationsText(): string {
+    return this.i18n.t('{0} of {1} on', [countEnabled(this.notificationSettings), NOTIFICATION_TYPES.length]);
+  }
+
+  async onLanguageChange(language: AppLanguage): Promise<void> {
+    this.languageError = '';
+    this.language = language;
+    this.i18n.setLanguage(language);
+
+    try {
+      await this.userPreferencesService.saveLanguage(language);
+    } catch {
+      this.languageError = 'We could not save your language. Please try again.';
+    }
+  }
+
+  async onCurrencyChange(code: string): Promise<void> {
+    if (this.isSavingCurrency || code === this.preferredCurrency) return;
+
+    const previous = this.preferredCurrency;
+    this.currencyMessage = '';
+    this.currencyError = '';
+    this.isSavingCurrency = true;
+    this.preferredCurrency = code;
+
+    try {
+      await this.userPreferencesService.saveCurrency(code);
+      this.currencyMessage = 'Currency updated. Amounts you already saved are not converted.';
+    } catch {
+      this.preferredCurrency = previous;
+      this.currencyError = 'We could not save your currency. Please try again.';
+    } finally {
+      this.isSavingCurrency = false;
+    }
+  }
+
   private updateNotificationsSummary(): void {
     this.notificationsSummary = `${countEnabled(this.notificationSettings)} of ${NOTIFICATION_TYPES.length} on`;
   }
@@ -223,8 +311,10 @@ export class ProfilePage implements OnInit {
 
   get themeNote(): string {
     return this.themePreference === 'system'
-      ? 'Jangora follows your phone: dark at night if your phone does.'
-      : `Jangora stays ${this.themePreference} whatever your phone is set to.`;
+      ? this.i18n.t('Jangora follows your phone: dark at night if your phone does.')
+      : this.themePreference === 'light'
+        ? this.i18n.t('Jangora stays light whatever your phone is set to.')
+        : this.i18n.t('Jangora stays dark whatever your phone is set to.');
   }
 
   goBack(): void {
@@ -315,7 +405,7 @@ export class ProfilePage implements OnInit {
       await this.authService.changePassword(this.currentPassword, this.newPassword);
       this.closeChangePassword();
       const toast = await this.toastController.create({
-        message: 'Password changed.',
+        message: this.i18n.t('Password changed.'),
         duration: 1800,
         position: 'bottom',
         color: 'success',
@@ -325,6 +415,90 @@ export class ProfilePage implements OnInit {
       this.changePasswordError = this.getFriendlyPasswordError(error);
     } finally {
       this.isChangingPassword = false;
+    }
+  }
+
+  openChangeEmail(): void {
+    this.resetChangeEmailForm();
+    this.isChangeEmailOpen = true;
+  }
+
+  closeChangeEmail(): void {
+    this.isChangeEmailOpen = false;
+    this.resetChangeEmailForm();
+  }
+
+  validateChangeEmail(): string {
+    const email = this.newEmail.trim();
+
+    if (!this.emailPassword || !email) {
+      return 'Please complete all fields.';
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return 'Please enter a valid email address.';
+    }
+
+    if (email.toLowerCase() === this.userEmail.toLowerCase()) {
+      return 'That is already your email address.';
+    }
+
+    return '';
+  }
+
+  async submitChangeEmail(): Promise<void> {
+    if (this.isChangingEmail) {
+      return;
+    }
+
+    this.changeEmailError = this.validateChangeEmail();
+    if (this.changeEmailError) {
+      return;
+    }
+
+    this.isChangingEmail = true;
+    const email = this.newEmail.trim();
+
+    try {
+      await this.authService.changeEmail(this.emailPassword, email);
+      this.closeChangeEmail();
+      this.message = this.i18n.t('We sent a link to {0}. Your email changes once you tap it.', [email]);
+    } catch (error: unknown) {
+      this.changeEmailError = this.getFriendlyEmailError(error);
+    } finally {
+      this.isChangingEmail = false;
+    }
+  }
+
+  private resetChangeEmailForm(): void {
+    this.emailPassword = '';
+    this.newEmail = '';
+    this.changeEmailError = '';
+  }
+
+  private getFriendlyEmailError(error: unknown): string {
+    const code = typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+
+    switch (code) {
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+      case 'auth/invalid-login-credentials':
+        return 'Your current password is incorrect.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid email address.';
+      case 'auth/email-already-in-use':
+        return 'An account already exists with this email.';
+      case 'auth/too-many-requests':
+        return 'Too many attempts. Please wait a few minutes and try again.';
+      case 'auth/network-request-failed':
+        return 'Please check your internet connection.';
+      case 'auth/requires-recent-login':
+      case 'auth/user-token-expired':
+        return 'For your security, please sign out, sign in again, and then retry.';
+      default:
+        return 'We could not change your email. Please try again.';
     }
   }
 
@@ -372,12 +546,12 @@ export class ProfilePage implements OnInit {
     }
 
     const alert = await this.alertController.create({
-      header: 'Delete account?',
-      message: 'This permanently deletes your Jangora account and all synced data. This action cannot be undone.',
+      header: this.i18n.t('Delete account?'),
+      message: this.i18n.t('This permanently deletes your Jangora account and all synced data. This action cannot be undone.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
         {
-          text: 'Delete Account',
+          text: this.i18n.t('Delete Account'),
           role: 'destructive',
           handler: () => {
             void this.deleteAccount();

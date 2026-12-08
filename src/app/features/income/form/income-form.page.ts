@@ -37,6 +37,8 @@ import {
   IncomeSource,
 } from '../../../core/services/income.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 interface IncomeFormState {
   amount: string | number;
@@ -60,6 +62,7 @@ const DEFAULT_RETURN_URL = '/home';
   selector: 'app-income-form',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonBackButton,
@@ -80,6 +83,7 @@ export class IncomeFormPage implements OnInit {
   private readonly incomeService = inject(IncomeService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
   private readonly alertController = inject(AlertController);
 
   readonly sources = INCOME_SOURCES;
@@ -165,10 +169,10 @@ export class IncomeFormPage implements OnInit {
     try {
       if (this.isEditMode && this.incomeId) {
         await this.incomeService.updateIncome(this.incomeId, payload);
-        await this.showToast('Income updated successfully.');
+        await this.showToast(this.i18n.t('Income updated successfully.'));
       } else {
         await this.incomeService.createIncome(payload);
-        await this.showToast('Income saved successfully.');
+        await this.showToast(this.i18n.t('Income saved successfully.'));
       }
 
       await this.goBack();
@@ -185,12 +189,12 @@ export class IncomeFormPage implements OnInit {
     }
 
     const alert = await this.alertController.create({
-      header: 'Delete income?',
-      message: 'This income entry will be removed from your records.',
+      header: this.i18n.t('Delete income?'),
+      message: this.i18n.t('This income entry will be removed from your records.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
         {
-          text: 'Delete',
+          text: this.i18n.t('Delete'),
           role: 'destructive',
           handler: () => {
             void this.deleteIncome();
@@ -242,7 +246,7 @@ export class IncomeFormPage implements OnInit {
 
     try {
       await this.incomeService.deleteIncome(this.incomeId);
-      await this.showToast('Income deleted successfully.');
+      await this.showToast(this.i18n.t('Income deleted successfully.'));
       await this.goBack();
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not delete this income. Please try again.';

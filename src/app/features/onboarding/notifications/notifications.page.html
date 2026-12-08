@@ -17,7 +17,7 @@
 
     <div class="progress">
 
-      <span>Almost there...</span>
+      <span>{{ 'Almost there...' | t }}</span>
 
       <ion-progress-bar
         value="0.8"
@@ -27,11 +27,11 @@
     </div>
 
     <h1 class="title">
-      Stay in Control
+      {{ 'Stay in Control' | t }}
     </h1>
 
     <p class="subtitle">
-      Choose which messages Jangora sends to your inbox. You can change these any time in your profile.
+      {{ 'Choose which messages Jangora sends to your inbox. You can change these any time in your profile.' | t }}
     </p>
 
     <app-notification-switches
@@ -50,7 +50,7 @@
       expand="block"
       [disabled]="isNavigating"
       (click)="continue()">
-      Continue
+      {{ 'Continue' | t }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

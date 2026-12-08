@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/expenses"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ isEditMode ? 'Edit Expense' : 'Add Expense' }}</ion-title>
+    <ion-title>{{ isEditMode ? ('Edit Expense' | t) : ('Add Expense' | t) }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -13,18 +13,18 @@
 
   <main class="form-container">
     <div class="form-heading">
-      <p>{{ isEditMode ? 'Update spending' : (isReceiptMode ? 'From your receipt' : 'New spending') }}</p>
-      <h1>{{ isEditMode ? 'Refine this expense' : (isReceiptMode ? 'Check the details' : 'Track an expense') }}</h1>
+      <p>{{ isEditMode ? ('Update spending' | t) : (isReceiptMode ? ('From your receipt' | t) : ('New spending' | t)) }}</p>
+      <h1>{{ isEditMode ? ('Refine this expense' | t) : (isReceiptMode ? ('Check the details' | t) : ('Track an expense' | t)) }}</h1>
     </div>
 
     <div class="state-card" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading expense...</p>
+      <p>{{ 'Loading expense...' | t }}</p>
     </div>
 
     <form *ngIf="!isLoading" (ngSubmit)="save()" #expenseForm="ngForm" novalidate>
       <label class="field amount-field">
-        <span>Amount</span>
+        <span>{{ 'Amount' | t }}</span>
         <div>
           <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
           <input
@@ -41,7 +41,7 @@
 
       <div class="field-grid">
         <div class="field option-field">
-          <span id="currency-label">Currency</span>
+          <span id="currency-label">{{ 'Currency' | t }}</span>
           <button
             type="button"
             class="option-trigger"
@@ -65,7 +65,7 @@
         </div>
 
         <div class="field option-field">
-          <span id="category-label">Category</span>
+          <span id="category-label">{{ 'Category' | t }}</span>
           <button
             type="button"
             class="option-trigger"
@@ -73,7 +73,7 @@
             aria-labelledby="category-label"
             [attr.aria-expanded]="expandedOptions === 'category'"
             (click)="toggleOptions('category')">
-            {{ form.category }}
+            {{ form.category | t }}
           </button>
           <div class="option-list" role="listbox" aria-labelledby="category-label" *ngIf="expandedOptions === 'category'">
             <button
@@ -83,7 +83,7 @@
               [class.selected]="form.category === category"
               [attr.aria-selected]="form.category === category"
               (click)="selectCategory(category)">
-              {{ category }}
+              {{ category | t }}
             </button>
           </div>
         </div>
@@ -91,36 +91,36 @@
 
       <div class="field-grid">
         <label class="field">
-          <span>Date</span>
+          <span>{{ 'Date' | t }}</span>
           <input type="date" name="date" required [(ngModel)]="form.date" />
         </label>
 
         <label class="field">
-          <span>Time</span>
+          <span>{{ 'Time' | t }}</span>
           <input type="time" name="time" required [(ngModel)]="form.time" />
         </label>
       </div>
 
       <label class="field">
-        <span>Note</span>
+        <span>{{ 'Note' | t }}</span>
         <textarea
           name="note"
           maxlength="240"
           rows="4"
           [(ngModel)]="form.note"
-          placeholder="Optional note"></textarea>
+          [placeholder]="'Optional note' | t"></textarea>
       </label>
 
       <label class="toggle-row" *ngIf="!isReceiptMode">
         <div>
-          <span>Recurring expense</span>
-          <p>Repeat this expense in your records.</p>
+          <span>{{ 'Recurring expense' | t }}</span>
+          <p>{{ 'Repeat this expense in your records.' | t }}</p>
         </div>
         <input type="checkbox" name="isRecurring" [(ngModel)]="form.isRecurring" (change)="handleRecurringChange()" />
       </label>
 
       <div class="field option-field" *ngIf="form.isRecurring && !isReceiptMode">
-        <span id="recurrence-label">Repeats</span>
+        <span id="recurrence-label">{{ 'Repeats' | t }}</span>
         <button
           type="button"
           class="option-trigger"
@@ -128,7 +128,7 @@
           aria-labelledby="recurrence-label"
           [attr.aria-expanded]="expandedOptions === 'recurrence'"
           (click)="toggleOptions('recurrence')">
-          {{ form.recurrenceType }}
+          {{ form.recurrenceType | t }}
         </button>
         <div class="option-list" role="listbox" aria-labelledby="recurrence-label" *ngIf="expandedOptions === 'recurrence'">
           <button
@@ -138,18 +138,18 @@
             [class.selected]="form.recurrenceType === recurrenceType"
             [attr.aria-selected]="form.recurrenceType === recurrenceType"
             (click)="selectRecurrenceType(recurrenceType)">
-            {{ recurrenceType }}
+            {{ recurrenceType | t }}
           </button>
         </div>
       </div>
 
-      <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage }}</p>
+      <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage | t }}</p>
 
       <div class="button-row">
-        <button type="button" class="secondary-button" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+        <button type="button" class="secondary-button" (click)="cancel()" [disabled]="isSaving">{{ 'Cancel' | t }}</button>
         <button type="submit" class="primary-button" [disabled]="isSaving">
           <ion-spinner *ngIf="isSaving" name="crescent" aria-hidden="true"></ion-spinner>
-          <span>{{ isSaving ? 'Saving Expense...' : (isEditMode ? 'Save Changes' : 'Save Expense') }}</span>
+          <span>{{ isSaving ? ('Saving Expense...' | t) : (isEditMode ? ('Save Changes' | t) : ('Save Expense' | t)) }}</span>
         </button>
       </div>
     </form>

@@ -25,6 +25,8 @@ import {
   ExpensesService,
 } from '../../../core/services/expenses.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 interface ExpenseFormState {
   amount: string | number;
@@ -47,6 +49,7 @@ interface ReceiptContext {
   selector: 'app-expense-form',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonBackButton,
@@ -68,6 +71,7 @@ export class ExpenseFormPage implements OnInit {
   private readonly expensesService = inject(ExpensesService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
   private readonly chatService = inject(ChatService);
 
   readonly categories: ExpenseCategory[] = ['Food', 'Transport', 'Bills', 'Health', 'Entertainment', 'Shopping', 'Other'];
@@ -138,15 +142,15 @@ export class ExpenseFormPage implements OnInit {
           date: payload.date,
           note: payload.note,
         });
-        await this.showToast('Expense saved successfully.');
+        await this.showToast(this.i18n.t('Expense saved successfully.'));
         await this.router.navigateByUrl('/chat');
       } else if (this.isEditMode && this.expenseId) {
         await this.expensesService.updateExpense(this.expenseId, payload);
-        await this.showToast('Expense updated successfully.');
+        await this.showToast(this.i18n.t('Expense updated successfully.'));
         this.location.back();
       } else {
         await this.expensesService.createExpense(payload);
-        await this.showToast('Expense saved successfully.');
+        await this.showToast(this.i18n.t('Expense saved successfully.'));
         await this.router.navigateByUrl('/expenses');
       }
     } catch (error) {

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { I18nService } from '../i18n/i18n.service';
 import { UserPreferencesService } from './user-preferences.service';
 
 describe('UserPreferencesService', () => {
@@ -21,6 +22,82 @@ describe('UserPreferencesService', () => {
   afterEach(() => {
     httpMock.verify();
     localStorage.clear();
+    TestBed.inject(I18nService).setLanguage('en');
+    localStorage.clear();
+  });
+
+  const stored = (language: string, id: string | null = 'pref-id') => ({
+    id,
+    primaryGoals: [],
+    preferredCurrency: 'XAF',
+    language,
+    incomeRange: null,
+    notificationPreferences: [],
+    onboardingCompleted: true,
+  });
+
+  describe('language', () => {
+    it('adopts the account language on a device that has not picked one', async () => {
+      const promise = service.getMyPreferences();
+      httpMock.expectOne('http://localhost:3000/user-preferences/me').flush(stored('fr'));
+      await promise;
+
+      expect(TestBed.inject(I18nService).language).toBe('fr');
+      expect(localStorage.getItem('language')).toBe('fr');
+    });
+
+    it('keeps the language picked on this device and sends it to the account', async () => {
+      localStorage.setItem('language', 'fr');
+
+      const promise = service.getMyPreferences();
+      httpMock.expectOne('http://localhost:3000/user-preferences/me').flush(stored('en'));
+      await promise;
+
+      const save = httpMock.expectOne('http://localhost:3000/user-preferences/me');
+      expect(save.request.method).toBe('PUT');
+      expect(save.request.body).toEqual({ language: 'fr' });
+      save.flush(stored('fr'));
+    });
+
+    it('does not touch the language before the account has saved preferences', async () => {
+      localStorage.setItem('language', 'fr');
+      TestBed.inject(I18nService).setLanguage('fr');
+
+      const promise = service.getMyPreferences();
+      httpMock.expectOne('http://localhost:3000/user-preferences/me').flush(stored('en', null));
+      await promise;
+
+      expect(TestBed.inject(I18nService).language).toBe('fr');
+      httpMock.expectNone('http://localhost:3000/user-preferences/me');
+    });
+
+    it('saves only the language', async () => {
+      const promise = service.saveLanguage('fr');
+      const request = httpMock.expectOne('http://localhost:3000/user-preferences/me');
+      expect(request.request.method).toBe('PUT');
+      expect(request.request.body).toEqual({ language: 'fr' });
+      request.flush(stored('fr'));
+      await promise;
+    });
+
+    it('includes the language picked on this device when onboarding is saved', () => {
+      localStorage.setItem('language', 'fr');
+      expect(service.buildOnboardingPayload(true).language).toBe('fr');
+
+      localStorage.removeItem('language');
+      expect(service.buildOnboardingPayload(true).language).toBeUndefined();
+    });
+  });
+
+  it('should save only the preferred currency', async () => {
+    const promise = service.saveCurrency('USD');
+    const request = httpMock.expectOne('http://localhost:3000/user-preferences/me');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ preferredCurrency: 'USD' });
+    request.flush({ ...stored('en'), preferredCurrency: 'USD' });
+    await promise;
+
+    expect(localStorage.getItem('currency')).toBe('USD');
   });
 
   it('should load authenticated user preferences into state', async () => {

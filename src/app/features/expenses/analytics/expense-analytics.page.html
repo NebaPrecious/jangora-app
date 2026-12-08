@@ -10,13 +10,13 @@
 
   <main class="analytics-container">
     <header class="page-header">
-      <p class="eyebrow">Expenses</p>
-      <h1>Spending analytics</h1>
-      <p>See where your money goes and how it changes over time.</p>
+      <p class="eyebrow">{{ 'Expenses' | t }}</p>
+      <h1>{{ 'Spending analytics' | t }}</h1>
+      <p>{{ 'See where your money goes and how it changes over time.' | t }}</p>
     </header>
 
     <fieldset class="period-options">
-      <legend class="visually-hidden">Time period</legend>
+      <legend class="visually-hidden">{{ 'Time period' | t }}</legend>
       <label class="period-option" *ngFor="let item of periods" [attr.for]="'period-' + item.value">
         <input
           type="radio"
@@ -26,56 +26,56 @@
           [value]="item.value"
           [checked]="period === item.value"
           (change)="selectPeriod(item.value)" />
-        <span class="period-label">{{ item.label }}</span>
+        <span class="period-label">{{ item.label | t }}</span>
       </label>
     </fieldset>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your analytics...</p>
+      <p>{{ 'Loading your analytics...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" role="alert">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="load()">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="load()">{{ 'Try again' | t }}</button>
     </div>
 
     <ng-container *ngIf="!isLoading && !errorMessage && analytics as data">
       <div class="state-card empty" *ngIf="!hasSpending" aria-live="polite">
         <ion-icon name="analytics-outline" aria-hidden="true"></ion-icon>
-        <h2>No spending to chart yet</h2>
-        <p>Add your first expense and your charts will appear here.</p>
-        <button type="button" (click)="addExpense()">Add expense</button>
+        <h2>{{ 'No spending to chart yet' | t }}</h2>
+        <p>{{ 'Add your first expense and your charts will appear here.' | t }}</p>
+        <button type="button" (click)="addExpense()">{{ 'Add expense' | t }}</button>
       </div>
 
       <ng-container *ngIf="hasSpending">
         <section class="card summary" aria-labelledby="summary-heading">
-          <h2 id="summary-heading" class="label">{{ copy.spent }}</h2>
+          <h2 id="summary-heading" class="label">{{ copy.spent | t }}</h2>
           <strong class="amount">{{ money(data.total) }}</strong>
           <p class="compare" [class.up]="comparison.direction === 'up'" [class.down]="comparison.direction === 'down'">
             <ion-icon *ngIf="comparison.direction === 'up'" name="trending-up-outline" aria-hidden="true"></ion-icon>
             <ion-icon *ngIf="comparison.direction === 'down'" name="trending-down-outline" aria-hidden="true"></ion-icon>
             <span>{{ comparison.text }}</span>
           </p>
-          <p class="count">{{ data.transactionCount }} transaction{{ data.transactionCount === 1 ? '' : 's' }}</p>
+          <p class="count">{{ data.transactionCount === 1 ? ('{0} transaction' | t:[1]) : ('{0} transactions' | t:[data.transactionCount]) }}</p>
         </section>
 
         <section class="card top-category" *ngIf="data.topCategory as top" aria-labelledby="top-heading">
-          <h2 id="top-heading">Top spending category</h2>
+          <h2 id="top-heading">{{ 'Top spending category' | t }}</h2>
           <div class="top-row">
             <span class="row-icon" [style.color]="color(top.category)" [style.background]="background(top.category)">
               <ion-icon [name]="icon(top.category)" aria-hidden="true"></ion-icon>
             </span>
             <span class="top-text">
-              <strong>{{ top.category }}</strong>
-              <span>{{ money(top.total) }} · {{ top.percent }}% of your spending</span>
+              <strong>{{ top.category | t }}</strong>
+              <span>{{ '{0} · {1}% of your spending' | t:[money(top.total), top.percent] }}</span>
             </span>
           </div>
         </section>
 
         <section class="card" aria-labelledby="category-heading" *ngIf="data.categories.length">
-          <h2 id="category-heading">By category</h2>
-          <p class="hint">{{ copy.label }}</p>
+          <h2 id="category-heading">{{ 'By category' | t }}</h2>
+          <p class="hint">{{ copy.label | t }}</p>
           <div class="chart-box">
             <canvas
               baseChart
@@ -88,15 +88,15 @@
           <ul class="legend">
             <li *ngFor="let item of data.categories">
               <span class="swatch" [style.background]="color(item.category)" aria-hidden="true"></span>
-              <span class="legend-name">{{ item.category }}</span>
+              <span class="legend-name">{{ item.category | t }}</span>
               <span class="legend-value">{{ money(item.total) }} · {{ item.percent }}%</span>
             </li>
           </ul>
         </section>
 
         <section class="card" aria-labelledby="trend-heading">
-          <h2 id="trend-heading">Spending trend</h2>
-          <p class="hint">{{ copy.trendTitle }}</p>
+          <h2 id="trend-heading">{{ 'Spending trend' | t }}</h2>
+          <p class="hint">{{ copy.trendTitle | t }}</p>
           <div class="chart-box">
             <canvas
               baseChart
@@ -107,8 +107,8 @@
               [options]="barOptions"></canvas>
           </div>
           <table class="visually-hidden">
-            <caption>Spending, {{ copy.trendTitle.toLowerCase() }}</caption>
-            <thead><tr><th scope="col">Period starting</th><th scope="col">Spent</th></tr></thead>
+            <caption>{{ 'Spending, {0}' | t:[(copy.trendTitle | t).toLowerCase()] }}</caption>
+            <thead><tr><th scope="col">{{ 'Period starting' | t }}</th><th scope="col">{{ 'Spent' | t }}</th></tr></thead>
             <tbody>
               <tr *ngFor="let point of data.trend">
                 <th scope="row">{{ label(point.key) }}</th>
@@ -120,7 +120,7 @@
       </ng-container>
 
       <p class="note" *ngIf="data.otherCurrencies.length">
-        These charts show {{ data.currency }} only. You also have expenses in {{ data.otherCurrencies.join(', ') }}.
+        {{ 'These charts show {0} only. You also have expenses in {1}.' | t:[data.currency, data.otherCurrencies.join(', ')] }}
       </p>
     </ng-container>
   </main>

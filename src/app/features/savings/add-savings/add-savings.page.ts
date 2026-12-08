@@ -14,6 +14,8 @@ import {
 } from '@ionic/angular/standalone';
 
 import { DailySavingsPayload, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 interface AddSavingsFormState {
   goalId: string;
@@ -27,6 +29,7 @@ interface AddSavingsFormState {
   selector: 'app-add-savings',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonBackButton,
@@ -46,6 +49,7 @@ export class AddSavingsPage implements OnInit {
   private readonly location = inject(Location);
   private readonly savingsService = inject(SavingsService);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
 
@@ -90,7 +94,7 @@ export class AddSavingsPage implements OnInit {
         await this.savingsService.addDailySavings(payload);
       }
 
-      await this.showToast('Savings added successfully.');
+      await this.showToast(this.i18n.t('Savings added successfully.'));
       await this.router.navigateByUrl('/savings');
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not add these savings. Please try again.';

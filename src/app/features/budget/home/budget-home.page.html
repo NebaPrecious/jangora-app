@@ -11,30 +11,30 @@
   <main class="budget-container">
     <header class="page-header">
       <div>
-        <p class="eyebrow">Dashboard</p>
-        <h1>Budget</h1>
-        <p>This month's plan and spending status.</p>
+        <p class="eyebrow">{{ 'Dashboard' | t }}</p>
+        <h1>{{ 'Budget' | t }}</h1>
+        <p>{{ "This month's plan and spending status." | t }}</p>
       </div>
       <button type="button" class="reports-link" (click)="openReports()">
         <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
-        <span>Reports</span>
+        <span>{{ 'Reports' | t }}</span>
       </button>
     </header>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your budget...</p>
+      <p>{{ 'Loading your budget...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="loadEvaluation(false)">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="loadEvaluation(false)">{{ 'Try again' | t }}</button>
     </div>
 
     <ng-container *ngIf="!isLoading && !errorMessage && evaluation">
       <app-currency-switch
         *ngIf="currencies.length > 1"
-        legend="Budget currency"
+        [legend]="'Budget currency' | t"
         [currencies]="currencies"
         [value]="currency"
         (valueChange)="selectCurrency($event)"></app-currency-switch>
@@ -51,9 +51,9 @@
         <div class="empty-ring">
           <ion-icon name="pie-chart-outline" aria-hidden="true"></ion-icon>
         </div>
-        <h2>No budget set yet</h2>
-        <p>Set a monthly limit to track your spending in real time.</p>
-        <button type="button" class="primary-cta" (click)="editBudget()">Set a Budget</button>
+        <h2>{{ 'No budget set yet' | t }}</h2>
+        <p>{{ 'Set a monthly limit to track your spending in real time.' | t }}</p>
+        <button type="button" class="primary-cta" (click)="editBudget()">{{ 'Set a Budget' | t }}</button>
       </section>
 
       <ng-container *ngIf="hasBudget">
@@ -61,9 +61,9 @@
           <div class="ring-wrap">
             <div class="ring" [style.background]="ringGradient"></div>
             <div class="ring-hole">
-              <span>Spent</span>
+              <span>{{ 'Spent' | t }}</span>
               <strong>{{ formatMoney(evaluation.totalSpent) }}</strong>
-              <span class="of">of {{ formatMoney(evaluation.totalBudget) }}</span>
+              <span class="of">{{ 'of {0}' | t:[formatMoney(evaluation.totalBudget)] }}</span>
             </div>
           </div>
 
@@ -72,23 +72,23 @@
               class="status-badge"
               [class.warning]="evaluation.status === 'warning'"
               [class.over]="evaluation.status === 'over'">
-              {{ statusLabel(evaluation.status) }}
+              {{ statusLabel(evaluation.status) | t }}
             </span>
-            <p class="remaining" *ngIf="evaluation.totalRemaining >= 0">{{ formatMoney(evaluation.totalRemaining) }} left this month</p>
-            <p class="remaining over" *ngIf="evaluation.totalRemaining < 0">{{ formatMoney(-evaluation.totalRemaining) }} over budget</p>
+            <p class="remaining" *ngIf="evaluation.totalRemaining >= 0">{{ '{0} left this month' | t:[formatMoney(evaluation.totalRemaining)] }}</p>
+            <p class="remaining over" *ngIf="evaluation.totalRemaining < 0">{{ '{0} over budget' | t:[formatMoney(-evaluation.totalRemaining)] }}</p>
           </div>
         </section>
 
         <section class="tips" *ngIf="evaluation.suggestions.length">
           <div class="tip" *ngFor="let tip of evaluation.suggestions">
             <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
-            <p>{{ tip }}</p>
+            <p>{{ tip | t }}</p>
           </div>
         </section>
 
         <section class="list-section" *ngIf="evaluation.categories.length">
           <div class="section-title">
-            <h3>By Category</h3>
+            <h3>{{ 'By Category' | t }}</h3>
           </div>
 
           <ul class="plain-list">
@@ -100,7 +100,7 @@
               </span>
               <span class="row-body">
                 <span class="row-top">
-                  <h4>{{ category.category }}</h4>
+                  <h4>{{ category.category | t }}</h4>
                   <span
                     class="status-pill"
                     [class.warning]="category.status === 'warning'"
@@ -115,7 +115,7 @@
                     [class.over]="category.status === 'over'"
                     [style.width.%]="category.percentUsed > 100 ? 100 : category.percentUsed"></span>
                 </span>
-                <p>{{ formatMoney(category.spent) }} of {{ formatMoney(category.budget) }}</p>
+                <p>{{ '{0} of {1}' | t:[formatMoney(category.spent), formatMoney(category.budget)] }}</p>
               </span>
             </li>
           </ul>
@@ -129,7 +129,7 @@
 <div class="floating-actions">
   <button type="button" class="fab-edit-budget" (click)="editBudget()">
     <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
-    <span>{{ hasBudget ? 'Edit Budget' : 'Add Budget' }}</span>
+    <span>{{ hasBudget ? ('Edit Budget' | t) : ('Add Budget' | t) }}</span>
   </button>
 </div>
 

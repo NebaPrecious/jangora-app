@@ -29,6 +29,9 @@ import { Expense, ExpensesService } from '../../../core/services/expenses.servic
 import { INCOME_SOURCE_ICONS, Income, IncomeService } from '../../../core/services/income.service';
 import { DailySavings, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 type TransactionFilter = 'all' | 'expenses' | 'income' | 'savings';
 
@@ -50,6 +53,7 @@ interface TransactionItem {
   selector: 'app-transactions-history',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     IonBackButton,
     IonButtons,
@@ -203,16 +207,16 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
   }
 
   filterLabel(filter: TransactionFilter): string {
-    return filter === 'all' ? 'All' : filter[0].toUpperCase() + filter.slice(1);
+    return { all: tr('All'), expenses: tr('Expenses'), income: tr('Income'), savings: tr('Savings') }[filter];
   }
 
   formatMoney(transaction: TransactionItem): string {
     const sign = transaction.type === 'expense' ? '-' : '+';
-    return `${sign}${transaction.currency} ${Number(transaction.amount || 0).toLocaleString()}`;
+    return `${sign}${transaction.currency} ${Number(transaction.amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDateTime(date: string): string {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

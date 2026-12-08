@@ -10,11 +10,12 @@ import {
   receiptOutline,
   walletOutline,
 } from 'ionicons/icons';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-dashboard-tabs',
   standalone: true,
-  imports: [CommonModule, IonIcon],
+  imports: [TranslatePipe, CommonModule, IonIcon],
   templateUrl: './dashboard-tabs.component.html',
   styleUrls: ['./dashboard-tabs.component.scss'],
 })

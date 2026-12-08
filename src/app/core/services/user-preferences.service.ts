@@ -1,13 +1,17 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom, timeout } from 'rxjs';
 import { API_BASE_URL } from '../api/api.config';
+import { AppLanguage } from '../i18n/locale';
+import { I18nService, LANGUAGE_STORAGE_KEY, isAppLanguage } from '../i18n/i18n.service';
 import { retryTransient, toFriendlyNetworkError } from '../errors/network-error.util';
 import { NotificationSettings, toNotificationSettings } from '../notifications/notification-types';
 
 export interface UserPreferencesPayload {
   primaryGoals: string[];
   preferredCurrency: string;
+  /** Language of the app, and of the texts the server writes (chat replies, daily tip, notifications). */
+  language?: AppLanguage;
   incomeRange: string | null;
   notificationPreferences: string[];
   /** On/off per notification type; types left out keep their current value. */
@@ -30,6 +34,8 @@ export class UserPreferencesService {
   private readonly preferencesSubject = new BehaviorSubject<BackendUserPreferences | null>(null);
   readonly preferences$ = this.preferencesSubject.asObservable();
 
+  private readonly i18n = inject(I18nService);
+
   constructor(private readonly http: HttpClient) {}
 
   getPreferences(): BackendUserPreferences | null {
@@ -44,6 +50,7 @@ export class UserPreferencesService {
         ),
       );
       this.setPreferences(preferences);
+      this.reconcileLanguage(preferences);
       return preferences;
     } catch (error) {
       throw toFriendlyNetworkError(error, 'We could not load your preferences. Please try again.');
@@ -64,6 +71,40 @@ export class UserPreferencesService {
       return preferences;
     } catch (error) {
       throw toFriendlyNetworkError(error, 'We could not save your preferences. Please try again.');
+    }
+  }
+
+  /** Saves just the language, leaving every other preference alone. */
+  async saveLanguage(language: AppLanguage): Promise<BackendUserPreferences> {
+    try {
+      const preferences = await retryTransient(() =>
+        firstValueFrom(
+          this.http
+            .put<BackendUserPreferences>(`${this.apiBaseUrl}/user-preferences/me`, { language })
+            .pipe(timeout(this.requestTimeoutMs)),
+        ),
+      );
+      this.setPreferences(preferences);
+      return preferences;
+    } catch (error) {
+      throw toFriendlyNetworkError(error, 'We could not save your language. Please try again.');
+    }
+  }
+
+  /** Saves just the preferred currency. Existing amounts are not converted. */
+  async saveCurrency(preferredCurrency: string): Promise<BackendUserPreferences> {
+    try {
+      const preferences = await retryTransient(() =>
+        firstValueFrom(
+          this.http
+            .put<BackendUserPreferences>(`${this.apiBaseUrl}/user-preferences/me`, { preferredCurrency })
+            .pipe(timeout(this.requestTimeoutMs)),
+        ),
+      );
+      this.setPreferences(preferences);
+      return preferences;
+    } catch (error) {
+      throw toFriendlyNetworkError(error, 'We could not save your currency. Please try again.');
     }
   }
 
@@ -91,6 +132,7 @@ export class UserPreferencesService {
       return this.saveMyPreferences({
         primaryGoals: preferences.primaryGoals,
         preferredCurrency: preferences.preferredCurrency,
+        ...this.languagePayload(),
         incomeRange: preferences.incomeRange,
         notificationPreferences: preferences.notificationPreferences,
         onboardingCompleted: preferences.onboardingCompleted,
@@ -113,11 +155,45 @@ export class UserPreferencesService {
     return {
       primaryGoals: this.readStringArray('primaryGoals'),
       preferredCurrency: localStorage.getItem('currency') || 'XAF',
+      ...this.languagePayload(),
       incomeRange: localStorage.getItem('incomeRange'),
       notificationPreferences: this.readStringArray('notifications'),
       ...this.onboardingNotificationSettings(),
       onboardingCompleted,
     };
+  }
+
+  /** The language picked on this device, if any; the server keeps its default otherwise. */
+  private languagePayload(): Pick<UserPreferencesPayload, 'language'> {
+    const language = this.readSavedLanguage();
+    return language ? { language } : {};
+  }
+
+  private readSavedLanguage(): AppLanguage | null {
+    try {
+      const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      return isAppLanguage(saved) ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * A language picked on this device wins and is sent to the server; a device with no pick yet takes
+   * the language saved on the account. Does nothing before the account has saved preferences, so a
+   * language chosen before sign-up is not overwritten by the server default.
+   */
+  private reconcileLanguage(preferences: BackendUserPreferences): void {
+    if (!preferences.id) return;
+
+    const local = this.readSavedLanguage();
+    const server = isAppLanguage(preferences.language) ? preferences.language : null;
+
+    if (local && local !== server) {
+      void this.saveLanguage(local).catch(() => undefined);
+    } else if (!local && server) {
+      this.i18n.setLanguage(server);
+    }
   }
 
   private onboardingNotificationSettings(): Pick<UserPreferencesPayload, 'notificationSettings'> {

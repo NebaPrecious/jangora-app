@@ -1,13 +1,13 @@
 <ion-header class="chat-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <button type="button" class="back-button" aria-label="Back" (click)="goBack()">
+      <button type="button" class="back-button" [attr.aria-label]="'Back' | t" (click)="goBack()">
         <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
       </button>
     </ion-buttons>
-    <ion-title>Jangora AI</ion-title>
+    <ion-title>{{ 'Jangora AI' | t }}</ion-title>
     <ion-buttons slot="end">
-      <button type="button" class="header-icon-button" aria-label="Open menu" (click)="openMenu()">
+      <button type="button" class="header-icon-button" [attr.aria-label]="'Open menu' | t" (click)="openMenu()">
         <ion-icon name="menu-outline" aria-hidden="true"></ion-icon>
       </button>
     </ion-buttons>
@@ -21,12 +21,12 @@
   <main class="chat-container">
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Connecting to your assistant...</p>
+      <p>{{ 'Connecting to your assistant...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="loadInitialData()">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="loadInitialData()">{{ 'Try again' | t }}</button>
     </div>
 
     <ng-container *ngIf="!isLoading && !errorMessage">
@@ -34,12 +34,12 @@
         <div class="welcome-ring">
           <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
         </div>
-        <h2>Hi, I'm Jangora AI</h2>
-        <p>Ask me about your spending, savings or budgeting — I can also explain financial concepts and share tips to help you save more.</p>
+        <h2>{{ "Hi, I'm Jangora AI" | t }}</h2>
+        <p>{{ 'Ask me about your spending, savings or budgeting — I can also explain financial concepts and share tips to help you save more.' | t }}</p>
 
         <div class="suggestions">
           <button type="button" class="suggestion-chip" *ngFor="let suggestion of suggestedPrompts" (click)="useSuggestion(suggestion)">
-            {{ suggestion.label }}
+            {{ suggestion.label | t }}
           </button>
         </div>
       </section>
@@ -52,9 +52,9 @@
             </span>
 
             <div class="bubble" [class.has-receipt]="!!message.receipt">
-              <p>{{ message.content }}</p>
+              <p>{{ message.content | t }}</p>
 
-              <article class="receipt-card" *ngIf="message.receipt as receipt" aria-label="Receipt details">
+              <article class="receipt-card" *ngIf="message.receipt as receipt" [attr.aria-label]="'Receipt details' | t">
                 <header class="receipt-summary">
                   <span
                     class="category-badge"
@@ -65,25 +65,25 @@
                   </span>
                   <div>
                     <strong class="receipt-amount">{{ formatMoney(receipt.amount, receipt.currency) }}</strong>
-                    <span class="receipt-category" [style.color]="receiptColor(receipt)">{{ receipt.category }}</span>
+                    <span class="receipt-category" [style.color]="receiptColor(receipt)">{{ receipt.category | t }}</span>
                   </div>
                 </header>
 
                 <dl class="receipt-details">
                   <div>
-                    <dt>Date</dt>
+                    <dt>{{ 'Date' | t }}</dt>
                     <dd>{{ formatReceiptDate(receipt.date) }}</dd>
                   </div>
                   <div *ngIf="receipt.note">
-                    <dt>Note</dt>
+                    <dt>{{ 'Note' | t }}</dt>
                     <dd>{{ receipt.note }}</dd>
                   </div>
                 </dl>
 
                 <footer class="receipt-saved" *ngIf="message.receiptExpenseId; else receiptActions" aria-live="polite">
                   <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
-                  <span>Saved as an expense</span>
-                  <a [routerLink]="['/expenses', message.receiptExpenseId]">View</a>
+                  <span>{{ 'Saved as an expense' | t }}</span>
+                  <a [routerLink]="['/expenses', message.receiptExpenseId]">{{ 'View' | t }}</a>
                 </footer>
 
                 <ng-template #receiptActions>
@@ -93,7 +93,7 @@
                       class="receipt-button secondary"
                       [disabled]="isSavingReceipt(message.id)"
                       (click)="editReceipt(message)">
-                      Edit
+                      {{ 'Edit' | t }}
                     </button>
                     <button
                       type="button"
@@ -102,7 +102,7 @@
                       [attr.aria-busy]="isSavingReceipt(message.id)"
                       (click)="saveReceipt(message)">
                       <ion-spinner *ngIf="isSavingReceipt(message.id)" name="crescent" aria-hidden="true"></ion-spinner>
-                      <span>{{ isSavingReceipt(message.id) ? 'Saving...' : 'Save expense' }}</span>
+                      <span>{{ isSavingReceipt(message.id) ? ('Saving...' | t) : ('Save expense' | t) }}</span>
                     </button>
                   </footer>
                 </ng-template>
@@ -124,7 +124,7 @@
               <span class="dot" aria-hidden="true"></span>
               <span class="dot" aria-hidden="true"></span>
               <span class="dot" aria-hidden="true"></span>
-              <span class="typing-label" *ngIf="isReadingReceipt">Reading your receipt…</span>
+              <span class="typing-label" *ngIf="isReadingReceipt">{{ 'Reading your receipt…' | t }}</span>
             </div>
           </li>
         </ul>
@@ -137,7 +137,7 @@
   <button
     type="button"
     class="attach-button"
-    aria-label="Scan a receipt"
+    [attr.aria-label]="'Scan a receipt' | t"
     [disabled]="isTyping"
     (click)="openAttachmentOptions()">
     <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
@@ -147,10 +147,10 @@
     type="text"
     name="message"
     autocomplete="off"
-    aria-label="Message"
-    placeholder="Ask about your money..."
+    [attr.aria-label]="'Message' | t"
+    [placeholder]="'Ask about your money...' | t"
     [(ngModel)]="draft" />
-  <button type="submit" class="send-button" [disabled]="!draft.trim() || isTyping" aria-label="Send message">
+  <button type="submit" class="send-button" [disabled]="!draft.trim() || isTyping" [attr.aria-label]="'Send message' | t">
     <ion-icon name="send-outline" aria-hidden="true"></ion-icon>
   </button>
 </form>
@@ -162,30 +162,30 @@
 
 <aside class="side-menu" [class.open]="isMenuOpen">
   <div class="side-menu-header">
-    <h2>Menu</h2>
-    <button type="button" class="header-icon-button" aria-label="Close menu" (click)="closeMenu()">
+    <h2>{{ 'Menu' | t }}</h2>
+    <button type="button" class="header-icon-button" [attr.aria-label]="'Close menu' | t" (click)="closeMenu()">
       <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
     </button>
   </div>
 
   <button type="button" class="new-chat-row" (click)="startNewChat()">
     <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
-    <span>New Chat</span>
+    <span>{{ 'New Chat' | t }}</span>
   </button>
 
-  <h3 class="menu-section-title">Chat History</h3>
+  <h3 class="menu-section-title">{{ 'Chat History' | t }}</h3>
 
   <ul class="history-list">
     <li *ngFor="let session of visibleSessions">
       <button type="button" class="history-row" [class.active]="session.id === activeSessionId" (click)="openSession(session.id)">
-        <span class="history-title">{{ session.title }}</span>
+        <span class="history-title">{{ session.title | t }}</span>
         <span class="history-date">{{ formatSessionDate(session.createdAt) }}</span>
       </button>
-      <button type="button" class="delete-button" aria-label="Delete chat" (click)="deleteSession(session.id)">
+      <button type="button" class="delete-button" [attr.aria-label]="'Delete chat' | t" (click)="deleteSession(session.id)">
         <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
       </button>
     </li>
   </ul>
 
-  <button type="button" class="show-more-button" *ngIf="hasMoreSessions" (click)="showMoreSessions()">Show more</button>
+  <button type="button" class="show-more-button" *ngIf="hasMoreSessions" (click)="showMoreSessions()">{{ 'Show more' | t }}</button>
 </aside>

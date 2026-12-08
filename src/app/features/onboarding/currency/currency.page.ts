@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { CURRENCY_OPTIONS } from '../../../core/currency/currency-options';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { NavigationFocusService } from '../../../core/services/navigation-focus.service';
 
 import {
@@ -15,6 +17,7 @@ import {
   IonHeader,
   IonFooter
 } from '@ionic/angular/standalone';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-currency',
@@ -22,6 +25,7 @@ import {
   styleUrls: ['./currency.page.scss'],
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonContent,
@@ -41,23 +45,9 @@ export class CurrencyPage {
   currencySearch = '';
   isNavigating = false;
 
-  currencies = [
-    { code: 'XAF', name: 'Central African CFA Franc' },
-    { code: 'USD', name: 'US Dollar' },
-    { code: 'EUR', name: 'Euro' },
-    { code: 'GBP', name: 'British Pound' },
-    { code: 'NGN', name: 'Nigerian Naira' },
-    { code: 'KES', name: 'Kenyan Shilling' },
-    { code: 'GHS', name: 'Ghanaian Cedi' },
-    { code: 'ZAR', name: 'South African Rand' },
-    { code: 'UGX', name: 'Ugandan Shilling' },
-    { code: 'TZS', name: 'Tanzanian Shilling' },
-    { code: 'RWF', name: 'Rwandan Franc' },
-    { code: 'INR', name: 'Indian Rupee' },
-    { code: 'CAD', name: 'Canadian Dollar' },
-    { code: 'AUD', name: 'Australian Dollar' },
-    { code: 'JPY', name: 'Japanese Yen' }
-  ];
+  private readonly i18n = inject(I18nService);
+
+  currencies = [...CURRENCY_OPTIONS];
 
   filteredCurrencies = [...this.currencies];
 
@@ -71,7 +61,8 @@ export class CurrencyPage {
 
     this.filteredCurrencies = this.currencies.filter(currency =>
       currency.code.toLowerCase().includes(search) ||
-      currency.name.toLowerCase().includes(search)
+      currency.name.toLowerCase().includes(search) ||
+      this.i18n.t(currency.name).toLowerCase().includes(search)
     );
   }
 

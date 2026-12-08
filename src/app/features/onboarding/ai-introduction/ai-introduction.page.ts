@@ -20,6 +20,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { flagOutline, sparklesOutline, walletOutline } from 'ionicons/icons';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-ai-introduction',
@@ -27,6 +28,7 @@ import { flagOutline, sparklesOutline, walletOutline } from 'ionicons/icons';
   styleUrls: ['./ai-introduction.page.scss'],
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     IonContent,
     IonHeader,

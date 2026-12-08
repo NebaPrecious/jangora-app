@@ -27,31 +27,40 @@ import {
 import { notificationIcon } from '../../../core/notifications/notification-types';
 import { AppNotification, NotificationsService } from '../../../core/services/notifications.service';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
+import { I18nService, TranslateParams } from '../../../core/i18n/i18n.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 const PAGE_SIZE = 30;
 
+type Translate = (text: string, params?: TranslateParams) => string;
+
+const asIs: Translate = (text, params) =>
+  Array.isArray(params) ? text.replace(/\{(\d+)\}/g, (_m, i) => String(params[Number(i)])) : text;
+
 /** "Just now", "5 min ago", "3 h ago", "Yesterday", or the date. */
-export function timeAgo(isoDate: string, now = new Date()): string {
+export function timeAgo(isoDate: string, now = new Date(), translate: Translate = asIs): string {
   const date = new Date(isoDate);
   const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
 
-  if (Number.isNaN(minutes) || minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes} min ago`;
+  if (Number.isNaN(minutes) || minutes < 1) return translate('Just now');
+  if (minutes < 60) return translate('{0} min ago', [minutes]);
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
+  if (hours < 24) return translate('{0} h ago', [hours]);
 
   const days = Math.floor(hours / 24);
-  if (days === 1) return 'Yesterday';
-  if (days < 7) return `${days} days ago`;
+  if (days === 1) return translate('Yesterday');
+  if (days < 7) return translate('{0} days ago', [days]);
 
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  return date.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short', year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
 }
 
 @Component({
   selector: 'app-notifications-inbox',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     IonBackButton,
     IonButtons,
@@ -68,6 +77,7 @@ export function timeAgo(isoDate: string, now = new Date()): string {
 export class NotificationsInboxPage {
   private readonly notificationsService = inject(NotificationsService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   notifications: AppNotification[] = [];
   isLoading = true;
@@ -171,7 +181,7 @@ export class NotificationsInboxPage {
   }
 
   timeAgo(notification: AppNotification): string {
-    return timeAgo(notification.createdAt);
+    return timeAgo(notification.createdAt, new Date(), (text, params) => this.i18n.t(text, params));
   }
 
   trackById(_index: number, notification: AppNotification): string {

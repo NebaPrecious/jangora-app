@@ -2,42 +2,94 @@
 
   <main class="welcome-container">
 
-    <section class="content" aria-labelledby="welcome-title">
+    <header class="welcome-top">
+      <h1 class="brand">JANGORA</h1>
 
-      <h1 id="welcome-title" class="title">
-        Welcome to JANGORA
-      </h1>
+      <button
+        *ngIf="!isLastPanel"
+        type="button"
+        class="top-action language-toggle"
+        [attr.lang]="otherLanguage.code"
+        (click)="setLanguage(otherLanguage.code)">
+        <ion-icon name="language-outline" aria-hidden="true"></ion-icon>
+        <span>{{ otherLanguage.label }}</span>
+      </button>
 
-      <p class="subtitle">
-        Your personal financial growth companion.
-      </p>
+      <button *ngIf="!isLastPanel" type="button" class="top-action skip-btn" (click)="skip()">
+        {{ 'Skip' | t }}
+      </button>
+    </header>
 
-      <ul class="benefits">
-        <li class="benefit" *ngFor="let benefit of benefits">
-          <span class="benefit-icon">
-            <ion-icon [name]="benefit.icon" aria-hidden="true"></ion-icon>
-          </span>
-          <span>{{ benefit.label }}</span>
-        </li>
-      </ul>
+    <div
+      #track
+      class="track"
+      tabindex="0"
+      role="group"
+      aria-roledescription="carousel"
+      [attr.aria-label]="'Welcome tour' | t"
+      (scroll)="onScroll()">
 
-      <ion-button
-        expand="block"
-        class="get-started-btn"
-        (click)="goToGoal()"
-      >
-        Get Started
+      <section
+        class="panel"
+        *ngFor="let slide of slides; let i = index"
+        role="group"
+        aria-roledescription="slide"
+        [attr.aria-label]="'{0} of {1}' | t:[i + 1, panelCount]">
+        <span class="slide-icon">
+          <ion-icon [name]="slide.icon" aria-hidden="true"></ion-icon>
+        </span>
+        <h2 class="slide-title">{{ slide.title | t }}</h2>
+        <p class="slide-text">{{ slide.text | t }}</p>
+      </section>
+
+      <section
+        class="panel language-panel"
+        role="group"
+        aria-roledescription="slide"
+        aria-labelledby="language-title">
+        <span class="slide-icon">
+          <ion-icon name="language-outline" aria-hidden="true"></ion-icon>
+        </span>
+        <h2 id="language-title" class="slide-title">{{ 'Choose your language' | t }}</h2>
+        <p class="slide-text">{{ 'You can change it later in your profile.' | t }}</p>
+
+        <fieldset class="language-options">
+          <legend class="visually-hidden">{{ 'Language' | t }}</legend>
+          <label class="language-option" *ngFor="let option of languageOptions" [attr.for]="'welcome-language-' + option.code">
+            <input
+              type="radio"
+              name="welcome-language"
+              class="language-input"
+              [id]="'welcome-language-' + option.code"
+              [value]="option.code"
+              [checked]="language === option.code"
+              (change)="setLanguage(option.code)" />
+            <span class="language-label" [attr.lang]="option.code">{{ option.label }}</span>
+          </label>
+        </fieldset>
+      </section>
+
+    </div>
+
+    <footer class="welcome-bottom">
+      <ol class="dots" aria-hidden="true">
+        <li class="dot" *ngFor="let i of dots" [class.active]="i === index"></li>
+      </ol>
+
+      <ion-button *ngIf="!isLastPanel" expand="block" class="get-started-btn" (click)="next()">
+        {{ 'Next' | t }}
       </ion-button>
 
-      <a
-        href="/login"
-        class="sign-in-link"
-        (click)="goToLogin($event)"
-      >
-        I already have an account
-      </a>
+      <ng-container *ngIf="isLastPanel">
+        <ion-button expand="block" class="get-started-btn" (click)="goToGoal()">
+          {{ 'Get Started' | t }}
+        </ion-button>
 
-    </section>
+        <a href="/login" class="sign-in-link" (click)="goToLogin($event)">
+          {{ 'I already have an account' | t }}
+        </a>
+      </ng-container>
+    </footer>
 
   </main>
 

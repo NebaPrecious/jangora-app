@@ -47,6 +47,9 @@ import {
   validateReceiptFile,
 } from '../../core/services/chat.service';
 import { categoryBackground, categoryColor, categoryIcon } from '../../shared/category-meta';
+import { appLocale } from '../../core/i18n/locale';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { I18nService } from '../../core/i18n/i18n.service';
 
 const INITIAL_HISTORY_LIMIT = 6;
 
@@ -54,6 +57,7 @@ const INITIAL_HISTORY_LIMIT = 6;
   selector: 'app-chat',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonButtons,
@@ -74,6 +78,7 @@ export class ChatPage implements OnInit, OnDestroy {
   private readonly actionSheetController = inject(ActionSheetController);
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
   @ViewChild(IonContent) private ionContent?: IonContent;
@@ -224,11 +229,11 @@ export class ChatPage implements OnInit, OnDestroy {
 
   async deleteSession(sessionId: string): Promise<void> {
     const alert = await this.alertController.create({
-      header: 'Delete this chat?',
-      message: 'This cannot be undone.',
+      header: this.i18n.t('Delete this chat?'),
+      message: this.i18n.t('This cannot be undone.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
-        { text: 'Delete', role: 'destructive', handler: () => void this.confirmDeleteSession(sessionId) },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
+        { text: this.i18n.t('Delete'), role: 'destructive', handler: () => void this.confirmDeleteSession(sessionId) },
       ],
     });
     await alert.present();
@@ -259,11 +264,11 @@ export class ChatPage implements OnInit, OnDestroy {
     if (this.isTyping) return;
 
     const sheet = await this.actionSheetController.create({
-      header: 'Scan a receipt',
+      header: this.i18n.t('Scan a receipt'),
       buttons: [
-        { text: 'Take a photo', icon: 'camera-outline', handler: () => this.cameraInput?.nativeElement.click() },
-        { text: 'Choose a photo', icon: 'image-outline', handler: () => this.photoInput?.nativeElement.click() },
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('Take a photo'), icon: 'camera-outline', handler: () => this.cameraInput?.nativeElement.click() },
+        { text: this.i18n.t('Choose a photo'), icon: 'image-outline', handler: () => this.photoInput?.nativeElement.click() },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
       ],
     });
     await sheet.present();
@@ -278,14 +283,16 @@ export class ChatPage implements OnInit, OnDestroy {
 
     const invalidReason = validateReceiptFile(file);
     if (invalidReason) {
-      await this.showToast(invalidReason);
+      await this.showToast(this.i18n.t(invalidReason));
       return;
     }
 
     try {
       await this.chatService.scanReceipt(file);
     } catch (error) {
-      await this.showToast(error instanceof Error ? error.message : 'We could not read your receipt right now. Please try again.');
+      await this.showToast(
+        this.i18n.t(error instanceof Error ? error.message : 'We could not read your receipt right now. Please try again.'),
+      );
     }
   }
 
@@ -301,7 +308,9 @@ export class ChatPage implements OnInit, OnDestroy {
     try {
       await this.chatService.saveReceipt(message.sessionId, message.id);
     } catch (error) {
-      await this.showToast(error instanceof Error ? error.message : 'We could not save this expense. Please try again.');
+      await this.showToast(
+        this.i18n.t(error instanceof Error ? error.message : 'We could not save this expense. Please try again.'),
+      );
     } finally {
       this.savingReceiptIds.delete(message.id);
     }
@@ -328,7 +337,7 @@ export class ChatPage implements OnInit, OnDestroy {
   }
 
   formatMoney(amount: string | number, currency: string): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   /** Formats a receipt's YYYY-MM-DD date as that calendar day in the user's own time zone. */
@@ -337,7 +346,7 @@ export class ChatPage implements OnInit, OnDestroy {
     if (!match) return date || 'Not available';
 
     const localDate = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(localDate);
+    return new Intl.DateTimeFormat(appLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(localDate);
   }
 
   receiptIcon(receipt: ChatReceipt): string {
@@ -353,11 +362,11 @@ export class ChatPage implements OnInit, OnDestroy {
   }
 
   formatTime(timestamp: string): string {
-    return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(timestamp));
+    return new Intl.DateTimeFormat(appLocale(), { hour: 'numeric', minute: '2-digit' }).format(new Date(timestamp));
   }
 
   formatSessionDate(timestamp: string): string {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       month: 'short',
       day: 'numeric',
       hour: 'numeric',

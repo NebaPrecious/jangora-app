@@ -18,6 +18,7 @@ import {
   NotificationSettings,
   NotificationType,
 } from '../../../core/notifications/notification-types';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 export interface NotificationSwitchChange {
   type: NotificationType;
@@ -28,7 +29,7 @@ export interface NotificationSwitchChange {
 @Component({
   selector: 'app-notification-switches',
   standalone: true,
-  imports: [CommonModule, IonIcon],
+  imports: [TranslatePipe, CommonModule, IonIcon],
   templateUrl: './notification-switches.component.html',
   styleUrls: ['./notification-switches.component.scss'],
 })

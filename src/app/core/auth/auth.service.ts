@@ -13,6 +13,7 @@ import {
   reauthenticateWithCredential,
   updatePassword,
   updateProfile,
+  verifyBeforeUpdateEmail,
 } from 'firebase/auth';
 import { BehaviorSubject } from 'rxjs';
 import { auth } from '../firebase/firebase.config';
@@ -120,6 +121,29 @@ export class AuthService {
     const credential = EmailAuthProvider.credential(user.email, currentPassword);
     await reauthenticateWithCredential(user, credential);
     await updatePassword(user, newPassword);
+  }
+
+  /**
+   * Re-authenticates with the current password, then asks Firebase to send a verification link to the
+   * new address. The email only changes once the link is tapped. Firebase errors are rethrown unchanged.
+   */
+  async changeEmail(currentPassword: string, newEmail: string): Promise<void> {
+    const user = auth.currentUser;
+    if (!user?.email) {
+      throw new Error('No authenticated user found.');
+    }
+
+    const credential = EmailAuthProvider.credential(user.email, currentPassword);
+    await reauthenticateWithCredential(user, credential);
+    await verifyBeforeUpdateEmail(user, newEmail.trim());
+  }
+
+  /** Gets a new ID token so it carries the account's latest email (after a verified email change). */
+  async refreshIdToken(): Promise<void> {
+    const user = auth.currentUser;
+    if (user) {
+      await user.getIdToken(true);
+    }
   }
 
   getCurrentUser(): User | null {

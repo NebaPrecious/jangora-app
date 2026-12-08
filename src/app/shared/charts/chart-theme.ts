@@ -1,4 +1,5 @@
 import { ChartOptions } from 'chart.js';
+import { appLocale } from '../../core/i18n/locale';
 
 /** Chart.js paints on a canvas, so it cannot read CSS variables itself: resolve them to real colors. */
 export function cssVar(name: string, fallback = '#888888', root: Element = document.documentElement): string {
@@ -64,9 +65,9 @@ export function parseDateKey(key: string): Date {
 
 export function formatCompact(amount: number): string {
   // `notation` is newer than this project's TypeScript lib, but every supported browser has it.
-  return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 } as Intl.NumberFormatOptions).format(amount);
+  return new Intl.NumberFormat(appLocale(), { notation: 'compact', maximumFractionDigits: 1 } as Intl.NumberFormatOptions).format(amount);
 }
 
 export function formatMoney(amount: number, currency: string): string {
-  return `${currency} ${Number(amount || 0).toLocaleString()}`;
+  return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
 }

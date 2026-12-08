@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/budget" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>Set Budget</ion-title>
+    <ion-title>{{ 'Set Budget' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -13,24 +13,24 @@
 
   <form class="form-container" (ngSubmit)="save()">
     <div class="form-intro">
-      <p class="eyebrow">Budget</p>
-      <h1>Plan this month's spending</h1>
-      <p>Set an overall limit and, if you like, a limit per category. Each currency has its own budget.</p>
+      <p class="eyebrow">{{ 'Budget' | t }}</p>
+      <h1>{{ "Plan this month's spending" | t }}</h1>
+      <p>{{ 'Set an overall limit and, if you like, a limit per category. Each currency has its own budget.' | t }}</p>
     </div>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your budget...</p>
+      <p>{{ 'Loading your budget...' | t }}</p>
     </div>
 
     <div class="form-card" *ngIf="!isLoading">
       <label class="field">
-        <span>Monthly budget</span>
+        <span>{{ 'Monthly budget' | t }}</span>
         <input name="totalBudget" type="number" inputmode="decimal" [(ngModel)]="totalBudget" placeholder="0" />
       </label>
 
       <div class="field option-field">
-        <span id="budget-currency-label">Currency</span>
+        <span id="budget-currency-label">{{ 'Currency' | t }}</span>
         <button
           type="button"
           class="option-trigger"
@@ -55,10 +55,10 @@
     </div>
 
     <div class="form-card categories" *ngIf="!isLoading">
-      <p class="section-label">Category budgets <span>(optional)</span></p>
+      <p class="section-label">{{ 'Category budgets' | t }} <span>{{ '(optional)' | t }}</span></p>
 
       <label class="field" *ngFor="let category of categories">
-        <span>{{ category }}</span>
+        <span>{{ category | t }}</span>
         <input
           [name]="category"
           type="number"
@@ -71,8 +71,8 @@
     <div class="form-card" *ngIf="!isLoading">
       <label class="switch-row" for="budget-carry-over">
         <span class="switch-text">
-          <strong>Offer unused budget to savings</strong>
-          <small>On the 1st, you'll be asked whether to move what's left of last month's budget to savings. Nothing moves unless you say so.</small>
+          <strong>{{ 'Offer unused budget to savings' | t }}</strong>
+          <small>{{ "On the 1st, you'll be asked whether to move what's left of last month's budget to savings. Nothing moves unless you say so." | t }}</small>
         </span>
         <input
           id="budget-carry-over"
@@ -84,13 +84,13 @@
       </label>
     </div>
 
-    <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage }}</p>
+    <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage | t }}</p>
 
     <div class="actions" *ngIf="!isLoading">
-      <button type="button" class="secondary" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+      <button type="button" class="secondary" (click)="cancel()" [disabled]="isSaving">{{ 'Cancel' | t }}</button>
       <button type="submit" class="primary" [disabled]="isSaving">
         <ion-spinner name="crescent" *ngIf="isSaving" aria-hidden="true"></ion-spinner>
-        <span>{{ isSaving ? 'Saving Budget...' : 'Save Budget' }}</span>
+        <span>{{ isSaving ? ('Saving Budget...' | t) : ('Save Budget' | t) }}</span>
       </button>
     </div>
   </form>

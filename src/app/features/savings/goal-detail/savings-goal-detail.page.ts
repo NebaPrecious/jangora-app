@@ -18,11 +18,15 @@ import { addIcons } from 'ionicons';
 import { addOutline, checkmarkCircleOutline, createOutline, trashOutline, walletOutline } from 'ionicons/icons';
 
 import { DailySavings, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-savings-goal-detail',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     IonBackButton,
     IonButtons,
@@ -43,6 +47,7 @@ export class SavingsGoalDetailPage implements OnInit {
   private readonly savingsService = inject(SavingsService);
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   goalId = '';
   goal: SavingsGoal | null = null;
@@ -104,7 +109,7 @@ export class SavingsGoalDetailPage implements OnInit {
 
     try {
       this.goal = await this.savingsService.completeGoal(this.goal.id);
-      await this.showToast('Savings goal marked complete.');
+      await this.showToast(this.i18n.t('Savings goal marked complete.'));
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not complete this goal.';
     } finally {
@@ -116,11 +121,11 @@ export class SavingsGoalDetailPage implements OnInit {
     if (!this.goal || this.isDeleting) return;
 
     const alert = await this.alertController.create({
-      header: 'Delete savings goal?',
-      message: 'Your linked savings history will stay safe, but this goal will be removed.',
+      header: this.i18n.t('Delete savings goal?'),
+      message: this.i18n.t('Your linked savings history will stay safe, but this goal will be removed.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
-        { text: 'Delete', role: 'destructive', handler: () => void this.deleteGoal() },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
+        { text: this.i18n.t('Delete'), role: 'destructive', handler: () => void this.deleteGoal() },
       ],
     });
     await alert.present();
@@ -143,12 +148,12 @@ export class SavingsGoalDetailPage implements OnInit {
   }
 
   formatMoney(amount: string | number, currency = this.goal?.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDate(date: string | null): string {
     if (!date) return 'No target date';
-    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
+    return new Intl.DateTimeFormat(appLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
   }
 
   trackByEntryId(_: number, entry: DailySavings): string {
@@ -162,7 +167,7 @@ export class SavingsGoalDetailPage implements OnInit {
 
     try {
       await this.savingsService.deleteGoal(this.goal.id);
-      await this.showToast('Savings goal deleted.');
+      await this.showToast(this.i18n.t('Savings goal deleted.'));
       await this.router.navigateByUrl('/savings');
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not delete this goal.';

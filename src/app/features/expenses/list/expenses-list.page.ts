@@ -40,6 +40,8 @@ import {
 } from '../../../core/services/expenses.service';
 import { categoryBackground, categoryColor, categoryIcon } from '../../../shared/category-meta';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 interface CategoryShare {
   category: string;
@@ -53,6 +55,7 @@ interface CategoryShare {
   selector: 'app-expenses-list',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonBackButton,
@@ -246,11 +249,11 @@ export class ExpensesListPage implements OnInit, OnDestroy {
   }
 
   formatMoney(amount: string | number, currency = this.expenses[0]?.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDate(date: string): string {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

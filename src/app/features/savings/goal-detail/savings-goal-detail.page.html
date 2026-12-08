@@ -1,7 +1,7 @@
 <ion-header class="savings-header">
   <ion-toolbar>
     <ion-buttons slot="start"><ion-back-button defaultHref="/savings" text=""></ion-back-button></ion-buttons>
-    <ion-title>Savings Goal</ion-title>
+    <ion-title>{{ 'Savings Goal' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -12,33 +12,33 @@
   <main class="detail-container">
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading savings goal...</p>
+      <p>{{ 'Loading savings goal...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="loadGoal(false)">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="loadGoal(false)">{{ 'Try again' | t }}</button>
     </div>
 
     <ng-container *ngIf="!isLoading && !errorMessage && goal">
       <section class="hero-card">
-        <p>{{ goal.isCompleted ? 'Completed goal' : 'Active goal' }}</p>
+        <p>{{ goal.isCompleted ? ('Completed goal' | t) : ('Active goal' | t) }}</p>
         <h1>{{ goal.name }}</h1>
         <strong>{{ formatMoney(goal.currentAmount) }}</strong>
-        <span>{{ progressPercent() }}% saved · {{ formatMoney(remaining()) }} remaining</span>
+        <span>{{ '{0}% saved · {1} remaining' | t:[progressPercent(), formatMoney(remaining())] }}</span>
         <ion-progress-bar [value]="progress()" color="success"></ion-progress-bar>
       </section>
 
       <section class="info-grid">
-        <div><span>Target</span><strong>{{ formatMoney(goal.targetAmount) }}</strong></div>
-        <div><span>Target date</span><strong>{{ formatDate(goal.targetDate) }}</strong></div>
-        <div><span>Status</span><strong>{{ goal.isCompleted ? 'Complete' : 'In progress' }}</strong></div>
-        <div><span>Updated</span><strong>{{ formatDate(goal.updatedAt) }}</strong></div>
+        <div><span>{{ 'Target' | t }}</span><strong>{{ formatMoney(goal.targetAmount) }}</strong></div>
+        <div><span>{{ 'Target date' | t }}</span><strong>{{ formatDate(goal.targetDate) }}</strong></div>
+        <div><span>{{ 'Status' | t }}</span><strong>{{ goal.isCompleted ? ('Complete' | t) : ('In progress' | t) }}</strong></div>
+        <div><span>{{ 'Updated' | t }}</span><strong>{{ formatDate(goal.updatedAt) }}</strong></div>
       </section>
 
       <div class="actions">
-        <button type="button" class="primary" (click)="addSavings()"><ion-icon name="add-outline" aria-hidden="true"></ion-icon>Add Savings</button>
-        <button type="button" class="secondary" (click)="editGoal()"><ion-icon name="create-outline" aria-hidden="true"></ion-icon>Edit</button>
+        <button type="button" class="primary" (click)="addSavings()"><ion-icon name="add-outline" aria-hidden="true"></ion-icon>{{ 'Add Savings' | t }}</button>
+        <button type="button" class="secondary" (click)="editGoal()"><ion-icon name="create-outline" aria-hidden="true"></ion-icon>{{ 'Edit' | t }}</button>
         <button
           type="button"
           class="secondary"
@@ -47,7 +47,7 @@
           [attr.aria-busy]="isCompleting">
           <ion-spinner name="crescent" *ngIf="isCompleting" aria-hidden="true"></ion-spinner>
           <ion-icon name="checkmark-circle-outline" *ngIf="!isCompleting" aria-hidden="true"></ion-icon>
-          Complete
+          {{ 'Complete' | t }}
         </button>
         <button
           type="button"
@@ -58,18 +58,18 @@
           [attr.aria-label]="isDeleting ? 'Deleting goal' : null">
           <ion-spinner name="crescent" *ngIf="isDeleting" aria-hidden="true"></ion-spinner>
           <ion-icon name="trash-outline" *ngIf="!isDeleting" aria-hidden="true"></ion-icon>
-          <span *ngIf="!isDeleting">Delete</span>
+          <span *ngIf="!isDeleting">{{ 'Delete' | t }}</span>
         </button>
       </div>
 
       <section class="activity-card">
-        <h2>Recent deposits</h2>
+        <h2>{{ 'Recent deposits' | t }}</h2>
         <ul class="activity-list">
           <li class="activity-row muted" *ngIf="deposits.length === 0">
             <span class="activity-icon"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon></span>
             <div>
-              <h3>No deposits yet</h3>
-              <p>Add savings and they will appear here.</p>
+              <h3>{{ 'No deposits yet' | t }}</h3>
+              <p>{{ 'Add savings and they will appear here.' | t }}</p>
             </div>
           </li>
           <li class="activity-row" *ngFor="let deposit of deposits; trackBy: trackByEntryId">

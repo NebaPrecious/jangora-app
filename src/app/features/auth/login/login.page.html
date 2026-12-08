@@ -17,18 +17,17 @@
 
       <img
         src="assets/images/jangora-logo.png"
-        alt="Jangora Logo"
+        [alt]="'Jangora Logo' | t"
         class="logo">
 
     </div>
 
     <div class="heading">
 
-      <h1>Welcome Back</h1>
+      <h1>{{ 'Welcome Back' | t }}</h1>
 
       <p>
-        Sign in and continue building
-        healthier financial habits.
+        {{ 'Sign in and continue building healthier financial habits.' | t }}
       </p>
 
     </div>
@@ -37,7 +36,7 @@
 
       <div class="input-box">
 
-        <label>Email Address</label>
+        <label>{{ 'Email Address' | t }}</label>
 
         <ion-input
           [(ngModel)]="email"
@@ -48,7 +47,7 @@
 
       <div class="input-box">
 
-        <label>Password</label>
+        <label>{{ 'Password' | t }}</label>
 
         <div class="password-field">
 
@@ -69,13 +68,13 @@
       <div
         class="forgot-password"
         (click)="forgotPassword()">
-        Forgot Password?
+        {{ 'Forgot Password?' | t }}
       </div>
 
     </div>
 
     <p *ngIf="errorMessage" style="margin: 12px 0 0; color: #ff8a80; font-size: 13px; text-align: center;">
-      {{ errorMessage }}
+      {{ errorMessage | t }}
     </p>
 
     <ion-button
@@ -90,7 +89,7 @@
       </ion-spinner>
 
       <span *ngIf="!loading">
-        Sign In
+        {{ 'Sign In' | t }}
       </span>
 
     </ion-button>
@@ -99,7 +98,7 @@
 
       <div></div>
 
-      <span>OR</span>
+      <span>{{ 'OR' | t }}</span>
 
       <div></div>
 
@@ -124,17 +123,17 @@
       </ion-spinner>
 
       <span *ngIf="!googleLoading">
-        Continue with Google
+        {{ 'Continue with Google' | t }}
       </span>
 
     </ion-button>
 
     <div class="footer">
 
-      Don't have an account?
+      {{ "Don't have an account?" | t }}
 
       <span (click)="register()">
-        Create Account
+        {{ 'Create Account' | t }}
       </span>
 
     </div>

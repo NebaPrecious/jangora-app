@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/savings" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ isEditMode ? 'Edit Goal' : 'Create Goal' }}</ion-title>
+    <ion-title>{{ isEditMode ? ('Edit Goal' | t) : ('Create Goal' | t) }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -13,29 +13,29 @@
 
   <form class="form-container" (ngSubmit)="save()">
     <div class="form-intro">
-      <p class="eyebrow">Savings</p>
-      <h1>{{ isEditMode ? 'Update your goal' : 'Create a savings goal' }}</h1>
-      <p>Make the target clear so progress feels easy to follow.</p>
+      <p class="eyebrow">{{ 'Savings' | t }}</p>
+      <h1>{{ isEditMode ? ('Update your goal' | t) : ('Create a savings goal' | t) }}</h1>
+      <p>{{ 'Make the target clear so progress feels easy to follow.' | t }}</p>
     </div>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading savings goal...</p>
+      <p>{{ 'Loading savings goal...' | t }}</p>
     </div>
 
     <div class="form-card" *ngIf="!isLoading">
       <label class="field">
-        <span>Goal name</span>
-        <input name="name" type="text" [(ngModel)]="form.name" placeholder="Emergency fund" />
+        <span>{{ 'Goal name' | t }}</span>
+        <input name="name" type="text" [(ngModel)]="form.name" [placeholder]="'Emergency fund' | t" />
       </label>
 
       <label class="field">
-        <span>Target amount</span>
+        <span>{{ 'Target amount' | t }}</span>
         <input name="targetAmount" type="number" inputmode="decimal" [(ngModel)]="form.targetAmount" placeholder="100000" />
       </label>
 
       <div class="field option-field">
-        <span id="goal-currency-label">Currency</span>
+        <span id="goal-currency-label">{{ 'Currency' | t }}</span>
         <button
           type="button"
           class="option-trigger"
@@ -59,18 +59,18 @@
       </div>
 
       <label class="field">
-        <span>Target date</span>
+        <span>{{ 'Target date' | t }}</span>
         <input name="targetDate" type="date" [(ngModel)]="form.targetDate" />
       </label>
     </div>
 
-    <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage }}</p>
+    <p class="error-message" *ngIf="errorMessage" aria-live="polite">{{ errorMessage | t }}</p>
 
     <div class="actions" *ngIf="!isLoading">
-      <button type="button" class="secondary" (click)="cancel()" [disabled]="isSaving">Cancel</button>
+      <button type="button" class="secondary" (click)="cancel()" [disabled]="isSaving">{{ 'Cancel' | t }}</button>
       <button type="submit" class="primary" [disabled]="isSaving">
         <ion-spinner name="crescent" *ngIf="isSaving" aria-hidden="true"></ion-spinner>
-        <span>{{ isSaving ? 'Saving Goal...' : isEditMode ? 'Save Changes' : 'Create Goal' }}</span>
+        <span>{{ isSaving ? ('Saving Goal...' | t) : isEditMode ? ('Save Changes' | t) : ('Create Goal' | t) }}</span>
       </button>
     </div>
   </form>

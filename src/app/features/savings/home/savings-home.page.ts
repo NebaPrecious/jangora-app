@@ -26,11 +26,14 @@ import { Subscription } from 'rxjs';
 
 import { DailySavings, SavingsGoal, SavingsService, SavingsSummary } from '../../../core/services/savings.service';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-savings-home',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     IonBackButton,
     IonButtons,
@@ -137,12 +140,12 @@ export class SavingsHomePage implements OnInit, OnDestroy {
   }
 
   formatMoney(amount: string | number, currency = this.goals[0]?.currency || this.summary?.plan?.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDate(date: string | null): string {
     if (!date) return 'No target date';
-    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
+    return new Intl.DateTimeFormat(appLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
   }
 
   formatEntry(entry: DailySavings): string {

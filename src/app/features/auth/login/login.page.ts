@@ -28,6 +28,7 @@ import {
   eyeOffOutline,
   logoGoogle
 } from 'ionicons/icons';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-login',
@@ -35,6 +36,7 @@ import {
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonContent,

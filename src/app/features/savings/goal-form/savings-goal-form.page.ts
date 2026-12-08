@@ -14,6 +14,8 @@ import {
 } from '@ionic/angular/standalone';
 
 import { CreateSavingsGoalPayload, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 interface SavingsGoalFormState {
   name: string;
@@ -26,6 +28,7 @@ interface SavingsGoalFormState {
   selector: 'app-savings-goal-form',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonBackButton,
@@ -45,6 +48,7 @@ export class SavingsGoalFormPage implements OnInit {
   private readonly location = inject(Location);
   private readonly savingsService = inject(SavingsService);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
 
@@ -85,11 +89,11 @@ export class SavingsGoalFormPage implements OnInit {
     try {
       if (this.isEditMode && this.goalId) {
         await this.savingsService.updateGoal(this.goalId, payload);
-        await this.showToast('Savings goal updated.');
+        await this.showToast(this.i18n.t('Savings goal updated.'));
         this.location.back();
       } else {
         const goal = await this.savingsService.createGoal(payload);
-        await this.showToast('Savings goal created.');
+        await this.showToast(this.i18n.t('Savings goal created.'));
         await this.router.navigateByUrl(`/savings/goals/${goal.id}`);
       }
     } catch (error) {

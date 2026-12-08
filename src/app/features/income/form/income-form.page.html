@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button [defaultHref]="returnUrl"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ isEditMode ? 'Edit Income' : 'Add Income' }}</ion-title>
+    <ion-title>{{ isEditMode ? ('Edit Income' | t) : ('Add Income' | t) }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -13,28 +13,28 @@
 
   <main class="form-container">
     <header class="form-heading">
-      <p>{{ isEditMode ? 'Update income' : 'New income' }}</p>
-      <h1>{{ isEditMode ? 'Refine this income' : 'Record money in' }}</h1>
+      <p>{{ isEditMode ? ('Update income' | t) : ('New income' | t) }}</p>
+      <h1>{{ isEditMode ? ('Refine this income' | t) : ('Record money in' | t) }}</h1>
     </header>
 
     <section class="state-card" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading income...</p>
+      <p>{{ 'Loading income...' | t }}</p>
     </section>
 
     <section class="state-card error" *ngIf="!isLoading && loadErrorMessage" aria-live="polite">
       <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
-      <h2>We could not open this income</h2>
-      <p>{{ loadErrorMessage }}</p>
+      <h2>{{ 'We could not open this income' | t }}</h2>
+      <p>{{ loadErrorMessage | t }}</p>
       <div class="state-actions">
-        <button type="button" class="secondary-button" (click)="cancel()">Go back</button>
-        <button type="button" class="primary-button" (click)="retryLoad()">Try again</button>
+        <button type="button" class="secondary-button" (click)="cancel()">{{ 'Go back' | t }}</button>
+        <button type="button" class="primary-button" (click)="retryLoad()">{{ 'Try again' | t }}</button>
       </div>
     </section>
 
     <form *ngIf="!isLoading && !loadErrorMessage" (ngSubmit)="save()" #incomeForm="ngForm" novalidate>
       <label class="field amount-field">
-        <span class="field-label">Amount</span>
+        <span class="field-label">{{ 'Amount' | t }}</span>
         <span class="amount-input">
           <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
           <input
@@ -50,7 +50,7 @@
       </label>
 
       <div class="field option-field">
-        <span class="field-label" id="income-currency-label">Currency</span>
+        <span class="field-label" id="income-currency-label">{{ 'Currency' | t }}</span>
         <button
           type="button"
           class="option-trigger"
@@ -74,7 +74,7 @@
       </div>
 
       <fieldset class="field source-field">
-        <legend class="field-label">Source</legend>
+        <legend class="field-label">{{ 'Source' | t }}</legend>
         <ul class="source-list">
           <li *ngFor="let source of sources">
             <label class="source-option" [class.selected]="form.source === source">
@@ -87,37 +87,37 @@
               <span class="source-icon">
                 <ion-icon [name]="sourceIcons[source]" aria-hidden="true"></ion-icon>
               </span>
-              <span class="source-name">{{ source }}</span>
+              <span class="source-name">{{ source | t }}</span>
             </label>
           </li>
         </ul>
       </fieldset>
 
       <label class="field">
-        <span class="field-label">Date</span>
+        <span class="field-label">{{ 'Date' | t }}</span>
         <input type="date" name="date" required [(ngModel)]="form.date" />
       </label>
 
       <label class="field">
-        <span class="field-label">Note</span>
+        <span class="field-label">{{ 'Note' | t }}</span>
         <textarea
           name="note"
           maxlength="240"
           rows="4"
           [(ngModel)]="form.note"
-          placeholder="Optional note"></textarea>
+          [placeholder]="'Optional note' | t"></textarea>
       </label>
 
       <label class="toggle-row">
         <span class="toggle-text">
-          <span class="field-label">Recurring income</span>
-          <span class="toggle-hint">A label for your records. Nothing is added automatically.</span>
+          <span class="field-label">{{ 'Recurring income' | t }}</span>
+          <span class="toggle-hint">{{ 'A label for your records. Nothing is added automatically.' | t }}</span>
         </span>
         <input type="checkbox" name="isRecurring" [(ngModel)]="form.isRecurring" (change)="handleRecurringChange()" />
       </label>
 
       <div class="field option-field" *ngIf="form.isRecurring">
-        <span class="field-label" id="income-recurrence-label">Repeats</span>
+        <span class="field-label" id="income-recurrence-label">{{ 'Repeats' | t }}</span>
         <button
           type="button"
           class="option-trigger"
@@ -125,7 +125,7 @@
           aria-labelledby="income-recurrence-label"
           [attr.aria-expanded]="expandedOptions === 'recurrence'"
           (click)="toggleOptions('recurrence')">
-          {{ form.recurrenceType }}
+          {{ form.recurrenceType | t }}
         </button>
         <div class="option-list" role="listbox" aria-labelledby="income-recurrence-label" *ngIf="expandedOptions === 'recurrence'">
           <button
@@ -135,18 +135,18 @@
             [class.selected]="form.recurrenceType === recurrenceType"
             [attr.aria-selected]="form.recurrenceType === recurrenceType"
             (click)="selectRecurrenceType(recurrenceType)">
-            {{ recurrenceType }}
+            {{ recurrenceType | t }}
           </button>
         </div>
       </div>
 
-      <p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+      <p class="error-message" *ngIf="errorMessage" role="alert">{{ errorMessage | t }}</p>
 
       <div class="button-row">
-        <button type="button" class="secondary-button" (click)="cancel()" [disabled]="isBusy">Cancel</button>
+        <button type="button" class="secondary-button" (click)="cancel()" [disabled]="isBusy">{{ 'Cancel' | t }}</button>
         <button type="submit" class="primary-button" [disabled]="isBusy">
           <ion-spinner *ngIf="isSaving" name="crescent" aria-hidden="true"></ion-spinner>
-          <span>{{ isSaving ? 'Saving Income...' : (isEditMode ? 'Save Changes' : 'Save Income') }}</span>
+          <span>{{ isSaving ? ('Saving Income...' | t) : (isEditMode ? ('Save Changes' | t) : ('Save Income' | t)) }}</span>
         </button>
       </div>
 
@@ -158,7 +158,7 @@
         (click)="confirmDelete()">
         <ion-spinner *ngIf="isDeleting" name="crescent" aria-hidden="true"></ion-spinner>
         <ion-icon *ngIf="!isDeleting" name="trash-outline" aria-hidden="true"></ion-icon>
-        <span>{{ isDeleting ? 'Deleting Income...' : 'Delete Income' }}</span>
+        <span>{{ isDeleting ? ('Deleting Income...' | t) : ('Delete Income' | t) }}</span>
       </button>
     </form>
   </main>

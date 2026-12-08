@@ -36,11 +36,15 @@ import { categoryBackground, categoryColor, categoryIcon } from '../../../shared
 import { CurrencySwitchComponent } from '../../../shared/components/currency-switch/currency-switch.component';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
 import { CarryOverCardComponent } from '../carry-over-card/carry-over-card.component';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-budget-home',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     IonBackButton,
     IonButtons,
@@ -62,6 +66,7 @@ export class BudgetHomePage implements OnInit, OnDestroy {
   private readonly expensesService = inject(ExpensesService);
   private readonly savingsService = inject(SavingsService);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   evaluation: BudgetEvaluation | null = null;
   carryOver: CarryOverOffer | null = null;
@@ -154,7 +159,9 @@ export class BudgetHomePage implements OnInit, OnDestroy {
       const moved = await this.budgetService.moveCarryOverToSavings(this.carryOver.currency);
       this.carryOver = null;
       this.savingsService.requestRefresh();
-      await this.showToast(`${moved.currency} ${Number(moved.amount).toLocaleString()} added to your savings.`);
+      await this.showToast(
+        this.i18n.t('{0} {1} added to your savings.', [moved.currency, Number(moved.amount).toLocaleString(appLocale())]),
+      );
     } catch (error) {
       this.carryOverError = error instanceof Error ? error.message : 'We could not move your unused budget.';
     } finally {
@@ -204,7 +211,7 @@ export class BudgetHomePage implements OnInit, OnDestroy {
 
   formatMoney(amount: number): string {
     const currency = this.evaluation?.currency || 'XAF';
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   async loadEvaluation(showLoading = true): Promise<void> {

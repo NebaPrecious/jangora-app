@@ -14,6 +14,7 @@ import {
   IonProgressBar,
   IonFooter
 } from '@ionic/angular/standalone';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-income',
@@ -21,6 +22,7 @@ import {
   styleUrls: ['./income.page.scss'],
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonContent,

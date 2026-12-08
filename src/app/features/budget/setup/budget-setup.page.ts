@@ -14,11 +14,14 @@ import {
 
 import { Budget, BudgetService, BudgetSettingsPayload, CategoryBudgets } from '../../../core/services/budget.service';
 import { ExpenseCategory } from '../../../core/services/expenses.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 @Component({
   selector: 'app-budget-setup',
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonBackButton,
@@ -36,6 +39,7 @@ export class BudgetSetupPage implements OnInit {
   private readonly location = inject(Location);
   private readonly budgetService = inject(BudgetService);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   private readonly commonCurrencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
   readonly categories: ExpenseCategory[] = ['Food', 'Transport', 'Bills', 'Health', 'Entertainment', 'Shopping', 'Other'];
@@ -84,7 +88,7 @@ export class BudgetSetupPage implements OnInit {
     try {
       await this.budgetService.saveBudget(payload);
       this.budgetService.viewedCurrency = payload.currency ?? null;
-      await this.showToast('Budget saved.');
+      await this.showToast(this.i18n.t('Budget saved.'));
       this.location.back();
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not save your budget. Please try again.';
@@ -148,7 +152,7 @@ export class BudgetSetupPage implements OnInit {
 
       const normalized = this.normalizeAmount(rawAmount);
       if (normalized === null) {
-        this.errorMessage = `Please enter a valid budget for ${category} (0 or more).`;
+        this.errorMessage = this.i18n.t('Please enter a valid budget for {0} (0 or more).', [this.i18n.t(category)]);
         return null;
       }
 

@@ -24,6 +24,7 @@ import {
   trendingUpOutline,
   walletOutline,
 } from 'ionicons/icons';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 /** Plain labels: these exact strings are what get saved as primaryGoals. */
 export const ONBOARDING_GOALS = [
@@ -53,6 +54,7 @@ export const ONBOARDING_GOAL_ICONS: Record<OnboardingGoal, string> = {
   styleUrls: ['./goal.page.scss'],
   standalone: true,
   imports: [
+    TranslatePipe,
     CommonModule,
     FormsModule,
     IonContent,

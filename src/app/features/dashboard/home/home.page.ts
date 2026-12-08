@@ -44,6 +44,9 @@ import {
   ellipsisHorizontalOutline,
   notificationsOutline
 } from 'ionicons/icons';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 interface CategoryShare {
   category: string;
@@ -59,6 +62,7 @@ interface CategoryShare {
   templateUrl: './home.page.html',
   styleUrls: ['./home.page.scss'],
   imports: [
+    TranslatePipe,
     CommonModule,
     IonContent,
     IonIcon,
@@ -69,6 +73,7 @@ interface CategoryShare {
 })
 export class HomePage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
   private readonly authService = inject(AuthService);
   private readonly userStateService = inject(UserStateService);
   private readonly userPreferencesService = inject(UserPreferencesService);
@@ -321,8 +326,8 @@ export class HomePage implements OnInit, OnDestroy {
   /** What the bell announces and shows: "Notifications, 3 unread". */
   get bellLabel(): string {
     return this.unreadNotifications > 0
-      ? `Notifications, ${this.unreadNotifications} unread`
-      : 'Notifications';
+      ? this.i18n.t('Notifications, {0} unread', [this.unreadNotifications])
+      : this.i18n.t('Notifications');
   }
 
   get bellBadge(): string {
@@ -355,7 +360,7 @@ export class HomePage implements OnInit, OnDestroy {
   formatMoney(amount: number, currency: string = this.currency || 'XAF'): string {
     const value = Number(amount || 0);
     const digits = this.currencyFractionDigits(currency);
-    const formatted = Math.abs(value).toLocaleString(undefined, {
+    const formatted = Math.abs(value).toLocaleString(appLocale(), {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     });
@@ -367,7 +372,7 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   formatExpenseDate(date: string): string {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       month: 'short',
       day: 'numeric',
     }).format(new Date(date));
@@ -375,7 +380,7 @@ export class HomePage implements OnInit, OnDestroy {
 
   private currencyFractionDigits(currency: string): number {
     try {
-      return new Intl.NumberFormat(undefined, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+      return new Intl.NumberFormat(appLocale(), { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
     } catch {
       return 2;
     }

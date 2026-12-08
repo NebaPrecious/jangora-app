@@ -10,53 +10,53 @@
 
   <main class="analytics-container">
     <header class="page-header">
-      <p class="eyebrow">Savings</p>
-      <h1>Savings analytics</h1>
-      <p>Watch your savings grow and see how your goals are going.</p>
+      <p class="eyebrow">{{ 'Savings' | t }}</p>
+      <h1>{{ 'Savings analytics' | t }}</h1>
+      <p>{{ 'Watch your savings grow and see how your goals are going.' | t }}</p>
     </header>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your analytics...</p>
+      <p>{{ 'Loading your analytics...' | t }}</p>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" role="alert">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="load()">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="load()">{{ 'Try again' | t }}</button>
     </div>
 
     <ng-container *ngIf="!isLoading && !errorMessage && analytics as data">
       <div class="state-card empty" *ngIf="!hasSavings" aria-live="polite">
         <ion-icon name="analytics-outline" aria-hidden="true"></ion-icon>
-        <h2>No savings to chart yet</h2>
-        <p>Save something, or create a goal, and your charts will appear here.</p>
-        <button type="button" (click)="addSavings()">Add savings</button>
+        <h2>{{ 'No savings to chart yet' | t }}</h2>
+        <p>{{ 'Save something, or create a goal, and your charts will appear here.' | t }}</p>
+        <button type="button" (click)="addSavings()">{{ 'Add savings' | t }}</button>
       </div>
 
       <ng-container *ngIf="hasSavings">
         <section class="card summary" aria-labelledby="total-heading">
-          <h2 id="total-heading" class="label">Total saved</h2>
+          <h2 id="total-heading" class="label">{{ 'Total saved' | t }}</h2>
           <strong class="amount">{{ money(data.totalSaved) }}</strong>
-          <p class="compare">Across your goals and savings without a goal</p>
+          <p class="compare">{{ 'Across your goals and savings without a goal' | t }}</p>
         </section>
 
         <section class="card" aria-labelledby="goals-heading">
-          <h2 id="goals-heading">Goal completion rate</h2>
+          <h2 id="goals-heading">{{ 'Goal completion rate' | t }}</h2>
           <p class="rate">
             <strong>{{ data.goals.completionRate }}%</strong>
-            <span>{{ goalSummary }}</span>
+            <span>{{ goalSummary | t }}</span>
           </p>
           <progress
             class="rate-bar"
             max="100"
             [value]="data.goals.completionRate"
             [attr.aria-label]="'Goal completion rate: ' + data.goals.completionRate + ' percent'"></progress>
-          <p class="hint goal-split">{{ data.goals.active }} active · {{ data.goals.completed }} completed</p>
+          <p class="hint goal-split">{{ '{0} active · {1} completed' | t:[data.goals.active, data.goals.completed] }}</p>
         </section>
 
         <section class="card" aria-labelledby="over-time-heading">
-          <h2 id="over-time-heading">Savings over time</h2>
-          <p class="hint">Total saved, last 6 months</p>
+          <h2 id="over-time-heading">{{ 'Savings over time' | t }}</h2>
+          <p class="hint">{{ 'Total saved, last 6 months' | t }}</p>
           <div class="chart-box">
             <canvas
               baseChart
@@ -67,8 +67,8 @@
               [options]="lineOptions"></canvas>
           </div>
           <table class="visually-hidden">
-            <caption>Savings by month</caption>
-            <thead><tr><th scope="col">Month</th><th scope="col">Added</th><th scope="col">Total saved</th></tr></thead>
+            <caption>{{ 'Savings by month' | t }}</caption>
+            <thead><tr><th scope="col">{{ 'Month' | t }}</th><th scope="col">{{ 'Added' | t }}</th><th scope="col">{{ 'Total saved' | t }}</th></tr></thead>
             <tbody>
               <tr *ngFor="let point of data.series">
                 <th scope="row">{{ label(point.key) }}</th>
@@ -81,7 +81,7 @@
       </ng-container>
 
       <p class="note" *ngIf="data.otherCurrencies.length">
-        These figures show {{ data.currency }} only. You also have savings in {{ data.otherCurrencies.join(', ') }}.
+        {{ 'These figures show {0} only. You also have savings in {1}.' | t:[data.currency, data.otherCurrencies.join(', ')] }}
       </p>
     </ng-container>
   </main>
