@@ -1,0 +1,365 @@
+.hero {
+  position: relative;
+  padding: 24px 20px 20px;
+  border-radius: var(--app-radius-xl);
+  text-align: center;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 214, 102, 0.45), transparent 55%),
+    linear-gradient(160deg, #ff9f43, #ee5a24 55%, #c0392b);
+  box-shadow: 0 18px 36px rgba(238, 90, 36, 0.32);
+
+  &.cold {
+    background: linear-gradient(160deg, #8d99ae, #5c677d);
+    box-shadow: 0 18px 36px rgba(92, 103, 125, 0.3);
+  }
+}
+
+.flame {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 50px;
+  animation: flame-flicker 2.4s ease-in-out infinite;
+}
+
+.cold .flame {
+  animation: none;
+}
+
+.count {
+  strong {
+    display: block;
+    font-size: 54px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  span {
+    font-size: 17px;
+    font-weight: 800;
+    opacity: 0.95;
+  }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px auto 0;
+  max-width: 320px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 12px;
+  font-size: 14px;
+
+  .freeze {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #d6f1ff;
+    font-weight: 800;
+  }
+}
+
+.save-now {
+  margin-top: 14px;
+  height: 50px;
+  --background: #ffffff;
+  --color: #c2410c;
+  --border-radius: 16px;
+  font-weight: 900;
+  text-transform: none;
+}
+
+.calendar {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 16px 12px;
+}
+
+.period {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  small {
+    color: var(--app-text-caption);
+    font-size: 11px;
+    font-weight: 700;
+  }
+}
+
+.dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: var(--app-surface-muted);
+  color: var(--app-text-muted);
+}
+
+.saved .dot {
+  background: linear-gradient(160deg, #ffb347, #ee5a24);
+  color: #ffffff;
+}
+
+.frozen .dot {
+  background: linear-gradient(160deg, #a8e6ff, #4aa3df);
+  color: #ffffff;
+}
+
+.current .dot {
+  border: 2.5px dashed #ee5a24;
+  background: transparent;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  margin: 8px 4px 14px;
+  color: var(--app-text-caption);
+  font-size: 12px;
+  font-weight: 700;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .l {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .saved {
+    background: #ee5a24;
+  }
+
+  .frozen {
+    background: #4aa3df;
+  }
+
+  .missed {
+    background: var(--app-text-muted);
+  }
+}
+
+.milestone {
+  --status-color: #ee5a24;
+
+  .milestone-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-weight: 800;
+
+    ion-icon {
+      color: #c9971c;
+      font-size: 22px;
+    }
+  }
+
+  .app-progress span {
+    background: linear-gradient(90deg, #ffb347, #ee5a24);
+  }
+}
+
+.plan {
+  .hint {
+    margin: 0 0 12px;
+    color: var(--app-text-body);
+    font-size: 14px;
+  }
+
+  .target {
+    display: block;
+    margin-bottom: 12px;
+
+    span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--app-text-caption);
+      font-size: 13px;
+      font-weight: 800;
+    }
+  }
+
+  .money {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 50px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--app-glass-border);
+    background: var(--app-surface-muted);
+
+    b {
+      color: var(--app-text-caption);
+      font-size: 13px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--app-text-heading);
+      font: inherit;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: right;
+    }
+  }
+
+  .warn {
+    margin: 0 0 12px;
+    color: #a35d1c;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+.badge-count {
+  color: var(--app-text-caption);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 10px;
+  border-radius: var(--app-radius-lg);
+  background: var(--app-glass-bg-strong);
+  border: 1px solid var(--app-glass-border);
+  text-align: center;
+
+  strong {
+    font-size: 14px;
+  }
+
+  small {
+    color: var(--app-text-body);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .mini {
+    width: 80%;
+    height: 6px;
+    margin-top: 6px;
+    --status-color: #c9971c;
+  }
+}
+
+.medal {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 28px;
+}
+
+.bronze .medal {
+  background: linear-gradient(145deg, #e8a87c, #b06a3b);
+}
+
+.silver .medal {
+  background: linear-gradient(145deg, #d9e2ec, #8d99ae);
+}
+
+.gold .medal {
+  background: linear-gradient(145deg, #f2d27a, #c9971c);
+}
+
+.badge.locked .medal {
+  background: var(--app-surface-muted);
+  color: var(--app-text-muted);
+}
+
+.lock {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-glass-bg-strong);
+  color: var(--app-text-caption);
+  font-size: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.freeze-info {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+
+  p {
+    margin: 0;
+    color: var(--app-text-body);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}
+
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07) rotate(-2deg);
+  }
+}

@@ -1,0 +1,75 @@
+<ion-header class="ion-no-border app-toolbar">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>App settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <main class="app-page-container no-tabs">
+    <div class="app-section-title"><h2>Appearance</h2></div>
+    <section class="app-card">
+      <div class="theme-grid" role="radiogroup" aria-label="Theme">
+        <button
+          type="button"
+          role="radio"
+          *ngFor="let item of themes"
+          class="theme-option"
+          [class.selected]="theme === item.id"
+          [attr.aria-checked]="theme === item.id"
+          (click)="setTheme(item.id)">
+          <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
+          <span>{{ item.label }}</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="app-section-title"><h2>Money</h2></div>
+    <section class="app-card list">
+      <div class="item">
+        <span class="app-icon-tile"><ion-icon name="cash-outline" aria-hidden="true"></ion-icon></span>
+        <div class="item-text">
+          <strong>Preferred currency</strong>
+          <span>Used for new expenses, savings and budgets</span>
+        </div>
+        <ion-select
+          aria-label="Preferred currency"
+          interface="action-sheet"
+          [ngModel]="currency"
+          [disabled]="savingCurrency"
+          (ionChange)="changeCurrency($event.detail.value)">
+          <ion-select-option *ngFor="let item of currencies" [value]="item.code">{{ item.code }} · {{ item.name }}</ion-select-option>
+        </ion-select>
+      </div>
+    </section>
+
+    <div class="app-section-title"><h2>General</h2></div>
+    <section class="app-card list">
+      <button type="button" class="item" (click)="open('/settings/notifications')">
+        <span class="app-icon-tile"><ion-icon name="notifications-outline" aria-hidden="true"></ion-icon></span>
+        <span class="item-text"><strong>Notifications</strong><span>Reminders, alerts and quiet hours</span></span>
+        <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
+      <button type="button" class="item" (click)="open('/settings/password')">
+        <span class="app-icon-tile"><ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon></span>
+        <span class="item-text"><strong>Change password</strong><span>Update your account security</span></span>
+        <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
+      <div class="item">
+        <span class="app-icon-tile"><ion-icon name="language-outline" aria-hidden="true"></ion-icon></span>
+        <span class="item-text"><strong>Language</strong><span>English · French coming soon</span></span>
+      </div>
+      <div class="item disabled">
+        <span class="app-icon-tile"><ion-icon name="download-outline" aria-hidden="true"></ion-icon></span>
+        <span class="item-text"><strong>Export data</strong><span>CSV and PDF reports - coming in a later release</span></span>
+      </div>
+    </section>
+
+    <p class="version">
+      <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+      Jangora · version 0.2
+    </p>
+  </main>
+</ion-content>

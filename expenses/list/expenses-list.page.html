@@ -1,0 +1,150 @@
+<ion-content [fullscreen]="true" class="expenses-page">
+  <ion-refresher slot="fixed" (ionRefresh)="pullToRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="glow glow-one" aria-hidden="true"></div>
+  <div class="glow glow-two" aria-hidden="true"></div>
+
+  <main class="expenses-container">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Expenses</h1>
+        <p>Track everyday spending with clear, current data.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="add-expense-btn" (click)="openQuickAdd()">
+          <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+          <span>Add expense</span>
+        </button>
+        <button type="button" class="app-refresh-btn" [class.spinning]="isRetrying" aria-label="Refresh expenses" (click)="loadExpenses(false)" [disabled]="isRetrying">
+          <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="summary-card">
+      <span>This month</span>
+      <strong>{{ formatMoney(summary?.totalSpentThisMonth || 0, expenses[0]?.currency || 'XAF') }}</strong>
+      <p>{{ summary?.transactionCountThisMonth || 0 }} tracked transactions</p>
+      <button type="button" class="analytics-link" (click)="openAnalytics()">
+        <ion-icon name="bar-chart-outline" aria-hidden="true"></ion-icon>
+        See analytics
+        <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </section>
+
+    <ul class="category-breakdown" *ngIf="summary?.spendingByCategory?.length">
+      <li class="category-row" *ngFor="let item of summary?.spendingByCategory">
+        <span>{{ item.category }}</span>
+        <span class="bar">
+          <span [style.width.%]="summary?.totalSpentThisMonth ? (item.total / (summary?.totalSpentThisMonth || 1)) * 100 : 0"></span>
+        </span>
+        <strong>{{ formatMoney(item.total, expenses[0]?.currency || 'XAF') }}</strong>
+      </li>
+    </ul>
+
+    <div class="filters">
+      <label class="field search-field">
+        <ion-icon name="search-outline"></ion-icon>
+        <input
+          type="search"
+          name="search"
+          [(ngModel)]="filters.search"
+          (ngModelChange)="applyFilters()"
+          placeholder="Search note or category" />
+      </label>
+
+      <div class="field-row">
+        <div class="field option-field">
+          <span id="category-filter-label">Category</span>
+          <button
+            type="button"
+            class="option-trigger"
+            aria-haspopup="listbox"
+            [attr.aria-expanded]="isCategoryOpen"
+            aria-labelledby="category-filter-label"
+            (click)="toggleCategoryOptions()">
+            {{ filters.category || 'All' }}
+          </button>
+          <div class="option-list" role="listbox" aria-labelledby="category-filter-label" *ngIf="isCategoryOpen">
+            <button
+              type="button"
+              role="option"
+              *ngFor="let category of categories"
+              [class.selected]="filters.category === category"
+              [attr.aria-selected]="filters.category === category"
+              (click)="selectCategory(category)">
+              {{ category || 'All' }}
+            </button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>From</span>
+          <input type="date" name="dateFrom" [(ngModel)]="filters.dateFrom" (change)="applyFilters()" />
+        </label>
+
+        <label class="field">
+          <span>To</span>
+          <input type="date" name="dateTo" [(ngModel)]="filters.dateTo" (change)="applyFilters()" />
+        </label>
+      </div>
+
+      <div class="segmented">
+        <button
+          type="button"
+          *ngFor="let view of views"
+          [class.active]="filters.view === view"
+          (click)="setView(view)">
+          {{ viewLabel(view) }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" aria-live="polite" aria-busy="true" aria-label="Loading your expenses">
+      <div class="app-skeleton-card skeleton-row" *ngFor="let row of [1, 2, 3, 4]">
+        <ion-skeleton-text [animated]="true" class="sk-icon"></ion-skeleton-text>
+        <div class="sk-lines">
+          <ion-skeleton-text [animated]="true" style="width: 45%; height: 14px"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 30%; height: 12px"></ion-skeleton-text>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
+      <p>{{ errorMessage }}</p>
+      <button type="button" (click)="loadExpenses(false)">Try again</button>
+    </div>
+
+    <div class="state-card empty" *ngIf="!isLoading && !errorMessage && expenses.length === 0" aria-live="polite">
+      <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
+      <h2>No expenses yet</h2>
+      <p>Add your first expense and it will appear here.</p>
+      <button type="button" (click)="addExpense()">Add Expense</button>
+    </div>
+
+    <p class="success-state" *ngIf="!isLoading && !errorMessage && expenses.length" aria-live="polite">
+      {{ expenses.length }} expense{{ expenses.length === 1 ? '' : 's' }} loaded
+    </p>
+
+    <ul class="expense-list" *ngIf="!isLoading && !errorMessage && expenses.length">
+      <li *ngFor="let expense of expenses; let i = index; trackBy: trackByExpenseId">
+        <button type="button" class="expense-row" [style.animationDelay.ms]="i * 35" (click)="openExpense(expense)">
+          <span class="app-icon-tile">
+            <ion-icon [name]="categoryInfo(expense.category).icon" aria-hidden="true"></ion-icon>
+          </span>
+          <span class="expense-info">
+            <h2>{{ expense.category }}</h2>
+            <p>{{ formatDate(expense.date) }}<span *ngIf="expense.note"> · {{ expense.note }}</span></p>
+            <span *ngIf="paymentMethod(expense.paymentMethod) as method" class="pm-badge" [ngClass]="method.tone">{{ method.shortLabel }}</span>
+          </span>
+          <strong>-{{ formatMoney(expense.amount, expense.currency) }}</strong>
+        </button>
+      </li>
+    </ul>
+  </main>
+
+  <app-dashboard-tabs></app-dashboard-tabs>
+</ion-content>

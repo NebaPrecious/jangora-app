@@ -1,0 +1,196 @@
+@use '../../../../theme/app-surfaces' as surfaces;
+
+.jangora-header {
+  --background: transparent;
+}
+
+.jangora-header ion-toolbar {
+  --background: rgba(var(--app-surface-rgb), 0.88);
+  --color: var(--app-text-heading);
+  --border-width: 0;
+  backdrop-filter: blur(14px);
+}
+
+.jangora-header ion-back-button {
+  --color: var(--ion-color-primary);
+}
+
+.expense-detail-page {
+  --background: var(--app-background);
+  color: var(--app-text-heading);
+  position: relative;
+  overflow: hidden;
+}
+
+.glow {
+  @include surfaces.app-glow-blob;
+}
+
+.glow-one {
+  width: 240px;
+  height: 240px;
+  background: var(--ion-color-primary);
+  top: -100px;
+  right: -90px;
+}
+
+.glow-two {
+  width: 210px;
+  height: 210px;
+  background: var(--ion-color-secondary);
+  bottom: 80px;
+  left: -100px;
+}
+
+.detail-container {
+  position: relative;
+  z-index: 2;
+  padding: var(--app-space-lg) var(--app-space-sm) 56px;
+  max-width: 720px;
+  margin: auto;
+  animation: app-fade-up 340ms ease both;
+}
+
+.hero-card,
+.detail-card,
+.note-card,
+.timeline-card,
+.state-card {
+  background: var(--app-glass-bg);
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-lg);
+  backdrop-filter: blur(var(--app-glass-blur));
+  animation: app-card-enter 220ms ease-out both;
+}
+
+.hero-card {
+  padding: var(--app-space-md);
+  margin-bottom: var(--app-space-sm);
+  background:
+    radial-gradient(circle at top right, rgba(var(--app-color-gold-rgb), calc(0.18 * var(--app-tint))), transparent 44%),
+    linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), calc(0.24 * var(--app-tint))), rgba(var(--app-surface-rgb), 0.07));
+  box-shadow: var(--app-shadow-card);
+}
+
+.hero-card p,
+.hero-card span,
+.detail-card span,
+.note-card span,
+.timeline-card span {
+  color: var(--app-text-body);
+}
+
+.hero-card p {
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+
+.hero-card h1 {
+  margin: 0 0 10px;
+  color: var(--app-text-heading);
+  font-size: 36px;
+  font-weight: 900;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: var(--app-space-sm);
+}
+
+.detail-card,
+.note-card,
+.timeline-card {
+  padding: var(--app-space-sm);
+}
+
+.detail-card strong,
+.timeline-card strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--app-text-heading);
+  font-weight: 800;
+}
+
+.note-card {
+  margin-bottom: var(--app-space-sm);
+}
+
+.note-card p {
+  margin: 8px 0 0;
+  color: var(--app-text-heading);
+  opacity: 0.84;
+  line-height: 1.5;
+}
+
+.timeline-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: var(--app-space-sm);
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.secondary-button,
+.danger-button,
+.state-card button {
+  min-height: 56px;
+  border-radius: var(--app-radius-md);
+  border: none;
+  font-weight: 900;
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.secondary-button,
+.state-card button {
+  background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
+  color: var(--app-text-heading);
+  box-shadow: 0 10px 30px rgba(var(--ion-color-primary-rgb), 0.25);
+}
+
+.danger-button {
+  background: rgba(var(--ion-color-danger-rgb), 0.16);
+  color: var(--app-text-heading);
+  border: 1px solid rgba(var(--ion-color-danger-rgb), 0.32);
+}
+
+button ion-icon {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.state-card {
+  padding: var(--app-space-md);
+  text-align: center;
+  color: var(--app-text-body);
+}
+
+.state-card.error {
+  border-color: rgba(var(--ion-color-danger-rgb), 0.3);
+  background: rgba(var(--ion-color-danger-rgb), 0.12);
+}
+
+.error-message {
+  color: var(--ion-color-danger);
+  font-weight: 700;
+}
+
+.secondary-button:active,
+.danger-button:active,
+.state-card button:active,
+.hero-card:active,
+.detail-card:active {
+  transform: scale(0.98);
+}
+
+@media (min-width: 620px) {
+  .timeline-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
