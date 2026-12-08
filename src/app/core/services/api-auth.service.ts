@@ -93,6 +93,30 @@ export class ApiAuthService {
     );
   }
 
+  /**
+   * Profile photo endpoints:
+   *   PUT    /users/me/photo  { image: "data:image/jpeg;base64,..." } -> BackendUser (profileImageUrl set)
+   *   DELETE /users/me/photo                                         -> BackendUser (profileImageUrl null)
+   * The backend stores the file (e.g. Firebase Storage / S3) and saves its URL.
+   */
+  async uploadProfilePhoto(imageDataUrl: string): Promise<BackendUser> {
+    try {
+      return await firstValueFrom(
+        this.http.put<BackendUser>(`${this.apiBaseUrl}/users/me/photo`, { image: imageDataUrl }).pipe(timeout(30000)),
+      );
+    } catch (error) {
+      throw toFriendlyNetworkError(error, 'We could not upload your photo. Please try again.');
+    }
+  }
+
+  async removeProfilePhoto(): Promise<BackendUser> {
+    try {
+      return await firstValueFrom(this.http.delete<BackendUser>(`${this.apiBaseUrl}/users/me/photo`).pipe(timeout(this.requestTimeoutMs)));
+    } catch (error) {
+      throw toFriendlyNetworkError(error, 'We could not remove your photo. Please try again.');
+    }
+  }
+
   async deleteCurrentUser(): Promise<void> {
     try {
       await retryTransient(() =>

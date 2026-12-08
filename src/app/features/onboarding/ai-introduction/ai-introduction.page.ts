@@ -15,8 +15,11 @@ import {
   IonBackButton,
   IonButton,
   IonProgressBar,
-  IonFooter
+  IonFooter,
+  IonIcon
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { analyticsOutline, bulbOutline, compassOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-ai-introduction',
@@ -32,13 +35,20 @@ import {
     IonBackButton,
     IonButton,
     IonProgressBar,
-    IonFooter
+    IonFooter,
+    IonIcon
   ]
 })
 export class AiIntroductionPage {
 
   loading = false;
   errorMessage = '';
+
+  readonly features = [
+    { icon: 'analytics-outline', title: 'Learns your habits', description: 'Spots patterns in how you spend' },
+    { icon: 'bulb-outline', title: 'Helps you save smarter', description: 'Personal tips based on your data' },
+    { icon: 'compass-outline', title: 'Keeps you on track', description: 'Gentle nudges before you overspend' },
+  ];
 
   constructor(
     private router: Router,
@@ -47,7 +57,9 @@ export class AiIntroductionPage {
     private readonly userStateService: UserStateService,
     private readonly userPreferencesService: UserPreferencesService,
     private readonly navigationFocusService: NavigationFocusService,
-  ) {}
+  ) {
+    addIcons({ analyticsOutline, bulbOutline, compassOutline });
+  }
 
   async continue() {
     if (this.loading) {

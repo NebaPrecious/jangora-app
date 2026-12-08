@@ -35,18 +35,20 @@
 
     <div class="currency-list">
 
-      <div
+      <button
+        type="button"
         class="currency-card"
+        [attr.aria-pressed]="selectedCurrency === currency.code"
         *ngFor="let currency of filteredCurrencies"
         [class.selected]="selectedCurrency === currency.code"
         (click)="selectCurrency(currency.code)">
 
-        <div class="currency-info">
+        <span class="currency-info">
           <strong>{{ currency.code }}</strong>
           <span>{{ currency.name }}</span>
-        </div>
+        </span>
 
-      </div>
+      </button>
 
     </div>
 

@@ -121,7 +121,10 @@ export class UserPreferencesService {
   setPreferences(preferences: BackendUserPreferences | null): void {
     this.preferencesSubject.next(preferences);
 
-    if (preferences) {
+    // Only mirror preferences that were actually saved. A brand-new account gets
+    // empty defaults (id: null) from the API, and copying those would wipe the
+    // goals/notification choices made during onboarding before they are saved.
+    if (preferences && (preferences.id || preferences.onboardingCompleted)) {
       this.preserveOfflineDisplayValues(preferences);
     }
   }

@@ -1,3 +1,4 @@
+import { previewServiceProviders } from '../../../testing/test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NavController, ToastController } from '@ionic/angular/standalone';
@@ -27,6 +28,7 @@ describe('ExpenseFormPage', () => {
     await TestBed.configureTestingModule({
       imports: [ExpenseFormPage],
       providers: [
+        ...previewServiceProviders,
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => null } } } },
         { provide: Router, useValue: router },
         { provide: ExpensesService, useValue: expensesService },

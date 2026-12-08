@@ -5,6 +5,9 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="savings-page">
+  <ion-refresher slot="fixed" (ionRefresh)="pullToRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
   <div class="glow glow-one" aria-hidden="true"></div>
   <div class="glow glow-two" aria-hidden="true"></div>
 
@@ -13,8 +16,9 @@
       <div>
         <h1>Saving dashboard</h1>
       </div>
-      <button type="button" class="icon-button" (click)="loadSavings(false)" [disabled]="isRetrying" aria-label="Refresh savings">
+      <button type="button" class="app-refresh-btn" [class.spinning]="isRetrying" (click)="loadSavings(false)" [disabled]="isRetrying" aria-label="Refresh savings">
         <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+        <span>Refresh</span>
       </button>
     </header>
 
@@ -35,12 +39,16 @@
       </button>
     </div>
 
-    <button type="button" class="daily-card" (click)="openDailySavings()">
+    <button type="button" class="daily-card streak-card" (click)="openStreak()">
+      <span class="streak-flame" [class.cold]="!streak?.currentStreak" aria-hidden="true">
+        <ion-icon [name]="streak?.currentStreak ? 'flame' : 'flame-outline'"></ion-icon>
+      </span>
       <div>
-        <p>Daily Savings Mode</p>
-        <h2>{{ summary?.plan?.isEnabled ? 'Active' : 'Ready when you are' }}</h2>
-        <span class="streak">{{ summary?.plan?.currentStreak || 0 }} day current streak · {{ summary?.plan?.longestStreak || 0 }} best</span>
+        <p>{{ streakPlanLabel }} savings streak</p>
+        <h2>{{ streak?.currentStreak || 0 }} {{ streakUnit }}</h2>
+        <span class="streak">{{ streakHint }}</span>
       </div>
+      <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
     </button>
 
     <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">

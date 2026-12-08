@@ -1,0 +1,128 @@
+<ion-content [fullscreen]="true" class="app-page">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <main class="app-page-container">
+    <header class="app-page-header">
+      <div>
+        <p class="eyebrow">Budget</p>
+        <h1>Budget evaluation</h1>
+        <p class="subtitle">See how your spending compares with your plan.</p>
+      </div>
+      <div class="actions" *ngIf="hasBudget && !loading">
+        <button type="button" class="app-icon-button" aria-label="Edit budget" (click)="editBudget()">
+          <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-segment" role="tablist" aria-label="Evaluation period" *ngIf="hasBudget">
+      <button type="button" role="tab" [class.active]="period === 'month'" [attr.aria-selected]="period === 'month'" (click)="setPeriod('month')">
+        This month
+      </button>
+      <button type="button" role="tab" [class.active]="period === 'week'" [attr.aria-selected]="period === 'week'" (click)="setPeriod('week')">
+        This week
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <ng-container *ngIf="loading">
+      <div class="app-skeleton-card skeleton-overview">
+        <ion-skeleton-text [animated]="true" class="sk-ring"></ion-skeleton-text>
+        <div class="sk-lines">
+          <ion-skeleton-text [animated]="true" style="width: 70%; height: 18px"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 50%; height: 14px"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 60%; height: 14px"></ion-skeleton-text>
+        </div>
+      </div>
+      <div class="app-skeleton-card" *ngFor="let row of [1, 2, 3]">
+        <ion-skeleton-text [animated]="true" style="width: 45%; height: 16px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 100%; height: 8px"></ion-skeleton-text>
+      </div>
+    </ng-container>
+
+    <!-- Error -->
+    <section class="app-card app-empty-state" *ngIf="!loading && errorMessage">
+      <span class="app-icon-tile tile-lg tile-danger"><ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon></span>
+      <h2>Budget unavailable</h2>
+      <p>{{ errorMessage }}</p>
+      <ion-button class="app-cta-outline" fill="outline" (click)="refresh()">Try again</ion-button>
+    </section>
+
+    <!-- No budget yet -->
+    <section class="app-card app-empty-state" *ngIf="!loading && !errorMessage && !hasBudget">
+      <span class="app-icon-tile tile-lg"><ion-icon name="pie-chart-outline" aria-hidden="true"></ion-icon></span>
+      <h2>Set your first budget</h2>
+      <p>Choose a monthly amount and split it across categories. Jangora will warn you at 70% and 90%, and tell you when you go over.</p>
+      <ion-button class="app-cta" expand="block" (click)="editBudget()">Set up budget</ion-button>
+    </section>
+
+    <ng-container *ngIf="!loading && !errorMessage && evaluation as ev">
+      <!-- Overview -->
+      <section class="app-card overview" [ngClass]="'status-' + ev.status">
+        <app-budget-ring [percent]="ev.percentUsed" [status]="ev.status" [size]="132"></app-budget-ring>
+        <div class="overview-text">
+          <span class="app-status-pill">{{ statusLabel(ev.status) }}</span>
+          <h2>{{ money(ev.totalSpent) }}</h2>
+          <p class="of">spent of {{ money(ev.totalBudget) }}</p>
+          <p class="left" [class.negative]="ev.remaining < 0">
+            {{ ev.remaining >= 0 ? money(ev.remaining) + ' left' : money(-ev.remaining) + ' over' }}
+          </p>
+        </div>
+      </section>
+
+      <div class="stats">
+        <div class="app-card stat">
+          <span>Days left</span>
+          <strong>{{ ev.daysLeft }}</strong>
+        </div>
+        <div class="app-card stat">
+          <span>Safe to spend / day</span>
+          <strong>{{ money(ev.dailyAllowance) }}</strong>
+        </div>
+      </div>
+
+      <!-- Suggestions -->
+      <div class="app-section-title">
+        <h2>Suggestions</h2>
+        <button type="button" class="app-link-button" (click)="refresh()">
+          <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+          Re-evaluate
+        </button>
+      </div>
+      <ul class="app-card suggestions">
+        <li *ngFor="let tip of ev.suggestions">
+          <ion-icon name="bulb-outline" aria-hidden="true"></ion-icon>
+          <span>{{ tip }}</span>
+        </li>
+      </ul>
+
+      <!-- Categories -->
+      <div class="app-section-title">
+        <h2>By category</h2>
+      </div>
+      <ul class="categories">
+        <li class="app-card category" *ngFor="let item of ev.categories" [ngClass]="'status-' + item.status">
+          <div class="category-top">
+            <span class="app-icon-tile">
+              <ion-icon [name]="categoryInfo(item.category).icon" aria-hidden="true"></ion-icon>
+            </span>
+            <div class="category-name">
+              <strong>{{ item.category }}</strong>
+              <span>{{ money(item.spent) }} of {{ money(item.budget) }}</span>
+            </div>
+            <span class="app-status-pill">{{ item.percentUsed }}%</span>
+          </div>
+          <div class="app-progress" role="progressbar" [attr.aria-valuenow]="item.percentUsed" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="item.category + ' budget used'">
+            <span [style.width.%]="barWidth(item.percentUsed)"></span>
+          </div>
+        </li>
+      </ul>
+
+      <p class="evaluated" *ngIf="evaluatedAt">Evaluated at {{ evaluatedAt | date: 'shortTime' }}</p>
+    </ng-container>
+  </main>
+
+  <app-dashboard-tabs></app-dashboard-tabs>
+</ion-content>

@@ -1,0 +1,89 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+
+  &.divider {
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--app-glass-border);
+  }
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    display: block;
+    font-size: 15px;
+  }
+
+  span {
+    color: var(--app-text-body);
+    font-size: 13px;
+  }
+}
+
+.time-row,
+.quiet-times label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 0 0 0 56px;
+  color: var(--app-text-body);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+input[type='time'] {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--app-glass-border);
+  background: var(--app-surface-muted);
+  color: var(--app-text-heading);
+  font: inherit;
+  font-weight: 800;
+}
+
+.quiet-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-left: 56px;
+
+  label {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    gap: 6px;
+  }
+}
+
+.hint {
+  display: flex;
+  gap: 8px;
+  margin: 8px 2px 0;
+  color: var(--app-text-body);
+  font-size: 13px;
+  line-height: 1.4;
+
+  ion-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 16px;
+  }
+
+  &.warn {
+    color: #a35d1c;
+    padding-left: 56px;
+  }
+}
+
+.save {
+  margin-top: 18px;
+}

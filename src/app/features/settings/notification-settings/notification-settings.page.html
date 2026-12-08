@@ -1,0 +1,106 @@
+<ion-header class="ion-no-border app-toolbar">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Notifications</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <main class="app-page-container no-tabs">
+    <ng-container *ngIf="loading">
+      <div class="app-skeleton-card" *ngFor="let row of [1, 2, 3]">
+        <ion-skeleton-text [animated]="true" style="width: 60%; height: 16px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 90%; height: 12px"></ion-skeleton-text>
+      </div>
+    </ng-container>
+
+    <form *ngIf="!loading" (ngSubmit)="save()">
+      <div class="app-section-title"><h2>Daily reminders</h2></div>
+      <section class="app-card">
+        <div class="row">
+          <span class="app-icon-tile"><ion-icon name="receipt-outline" aria-hidden="true"></ion-icon></span>
+          <div class="row-text">
+            <strong>Daily spending reminder</strong>
+            <span>Nudge to log today's expenses</span>
+          </div>
+          <ion-toggle name="dailySpending" [(ngModel)]="settings.enabled['daily-spending']" aria-label="Daily spending reminder"></ion-toggle>
+        </div>
+        <label class="time-row" *ngIf="settings.enabled['daily-spending']">
+          <span>Remind me at</span>
+          <input type="time" name="dailySpendingTime" [(ngModel)]="settings.dailySpendingTime" />
+        </label>
+        <p class="hint warn" *ngIf="spendingInQuietHours">
+          <ion-icon name="moon-outline" aria-hidden="true"></ion-icon>
+          This is inside your quiet hours, so it will arrive at {{ settings.quietHoursEnd }} instead.
+        </p>
+
+        <div class="row divider">
+          <span class="app-icon-tile"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon></span>
+          <div class="row-text">
+            <strong>Daily savings nudge</strong>
+            <span>Reminder to add to a savings goal</span>
+          </div>
+          <ion-toggle name="dailySavings" [(ngModel)]="settings.enabled['daily-savings']" aria-label="Daily savings nudge"></ion-toggle>
+        </div>
+        <label class="time-row" *ngIf="settings.enabled['daily-savings']">
+          <span>Remind me at</span>
+          <input type="time" name="dailySavingsTime" [(ngModel)]="settings.dailySavingsTime" />
+        </label>
+        <p class="hint warn" *ngIf="savingsInQuietHours">
+          <ion-icon name="moon-outline" aria-hidden="true"></ion-icon>
+          This is inside your quiet hours, so it will arrive at {{ settings.quietHoursEnd }} instead.
+        </p>
+      </section>
+
+      <p class="hint" *ngIf="!remindersOnDevice">
+        <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+        Daily reminders are delivered by the Jangora mobile app. Your choices are saved and apply on your phone.
+      </p>
+
+      <div class="app-section-title"><h2>Alerts</h2></div>
+      <section class="app-card">
+        <ng-container *ngFor="let kind of kinds.slice(2); let first = first">
+          <div class="row" [class.divider]="!first">
+            <span class="app-icon-tile"><ion-icon [name]="kind.icon" aria-hidden="true"></ion-icon></span>
+            <div class="row-text">
+              <strong>{{ kind.label }}</strong>
+              <span>{{ kind.description }}</span>
+            </div>
+            <ion-toggle [name]="kind.kind" [(ngModel)]="settings.enabled[kind.kind]" [attr.aria-label]="kind.label"></ion-toggle>
+          </div>
+        </ng-container>
+      </section>
+
+      <div class="app-section-title"><h2>Quiet hours</h2></div>
+      <section class="app-card">
+        <div class="row">
+          <span class="app-icon-tile"><ion-icon name="moon-outline" aria-hidden="true"></ion-icon></span>
+          <div class="row-text">
+            <strong>Pause notifications</strong>
+            <span>No notifications during these hours</span>
+          </div>
+          <ion-toggle name="quietHours" [(ngModel)]="settings.quietHoursEnabled" aria-label="Quiet hours"></ion-toggle>
+        </div>
+        <div class="quiet-times" *ngIf="settings.quietHoursEnabled">
+          <label>
+            <span>From</span>
+            <input type="time" name="quietStart" [(ngModel)]="settings.quietHoursStart" />
+          </label>
+          <label>
+            <span>To</span>
+            <input type="time" name="quietEnd" [(ngModel)]="settings.quietHoursEnd" />
+          </label>
+        </div>
+      </section>
+
+      <p *ngIf="errorMessage" class="app-form-error" role="alert">{{ errorMessage }}</p>
+
+      <ion-button type="submit" class="app-cta save" expand="block" [disabled]="saving">
+        <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+        <span *ngIf="!saving">Save settings</span>
+      </ion-button>
+    </form>
+  </main>
+</ion-content>

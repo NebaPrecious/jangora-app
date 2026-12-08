@@ -79,4 +79,23 @@ describe('UserPreferencesService', () => {
 
     await expectAsync(promise).toBeResolvedTo(jasmine.objectContaining({ onboardingCompleted: true }));
   });
+
+  it('keeps onboarding choices on the device when the API returns unsaved defaults', async () => {
+    localStorage.setItem('primaryGoals', JSON.stringify(['Save More']));
+    localStorage.setItem('notifications', JSON.stringify(['Smart Reminders']));
+
+    const promise = service.getMyPreferences();
+    httpMock.expectOne('http://localhost:3000/user-preferences/me').flush({
+      id: null,
+      primaryGoals: [],
+      preferredCurrency: 'XAF',
+      incomeRange: null,
+      notificationPreferences: [],
+      onboardingCompleted: false,
+    });
+    await promise;
+
+    expect(service.buildOnboardingPayload(true).primaryGoals).toEqual(['Save More']);
+    expect(service.buildOnboardingPayload(true).notificationPreferences).toEqual(['Smart Reminders']);
+  });
 });

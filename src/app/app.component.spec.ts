@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideIonicAngular } from '@ionic/angular/standalone';
 
 import { AppComponent } from './app.component';
 import { UserPreferencesService } from './core/services/user-preferences.service';
@@ -22,6 +24,8 @@ describe('AppComponent', () => {
       imports: [AppComponent],
       providers: [
         provideRouter([]),
+        provideHttpClient(),
+        provideIonicAngular(),
         { provide: SessionRestoreService, useValue: sessionRestoreService },
         { provide: UserPreferencesService, useValue: userPreferencesService },
       ]

@@ -1,0 +1,94 @@
+.hero {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background:
+    radial-gradient(circle at top right, rgba(var(--app-color-gold-rgb), calc(0.25 * var(--app-tint))), transparent 55%),
+    linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), calc(0.28 * var(--app-tint))), rgba(var(--ion-color-primary-rgb), calc(0.06 * var(--app-tint))));
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  p {
+    margin: 0;
+    color: var(--app-text-body);
+    line-height: 1.45;
+  }
+}
+
+.list {
+  padding: 4px 14px;
+}
+
+.row {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  & + .row {
+    border-top: 1px solid var(--app-glass-border);
+  }
+
+  &.link {
+    cursor: pointer;
+  }
+
+  &.column {
+    flex-direction: column;
+    align-items: stretch;
+
+    .app-segment {
+      margin: 10px 0 0;
+    }
+  }
+}
+
+.row-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    display: block;
+    font-size: 15px;
+  }
+
+  span {
+    color: var(--app-text-body);
+    font-size: 13px;
+  }
+}
+
+.chevron {
+  color: var(--app-text-caption);
+}
+
+.note {
+  display: flex;
+  gap: 8px;
+  margin: 12px 4px;
+  color: var(--app-text-body);
+  font-size: 13px;
+  line-height: 1.45;
+
+  ion-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+}

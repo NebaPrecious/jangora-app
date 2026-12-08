@@ -39,6 +39,10 @@
           <strong>{{ expense.currency }}</strong>
         </div>
         <div class="detail-card">
+          <span>Paid with</span>
+          <strong>{{ paymentLabel(expense.paymentMethod) }}</strong>
+        </div>
+        <div class="detail-card">
           <span>Recurring</span>
           <strong>{{ expense.isRecurring ? 'Yes' : 'No' }}</strong>
         </div>

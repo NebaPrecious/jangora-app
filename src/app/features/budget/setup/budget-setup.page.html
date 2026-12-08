@@ -1,0 +1,87 @@
+<ion-header class="ion-no-border app-toolbar">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/budget"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isEditing ? 'Edit budget' : 'Set up budget' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="app-page">
+  <main class="app-page-container no-tabs">
+    <ng-container *ngIf="loading">
+      <div class="app-skeleton-card" *ngFor="let row of [1, 2, 3]">
+        <ion-skeleton-text [animated]="true" style="width: 40%; height: 14px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 100%; height: 44px"></ion-skeleton-text>
+      </div>
+    </ng-container>
+
+    <form *ngIf="!loading" (ngSubmit)="save()">
+      <section class="app-card total-card">
+        <label for="total-budget">Monthly budget · {{ monthLabel }}</label>
+        <div class="money-input big">
+          <span>{{ currency }}</span>
+          <input
+            id="total-budget"
+            name="total"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            placeholder="0"
+            [(ngModel)]="total" />
+        </div>
+      </section>
+
+      <div class="app-section-title">
+        <h2>Category budgets</h2>
+        <button type="button" class="app-link-button" (click)="suggestSplit()">
+          <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+          Suggest a split
+        </button>
+      </div>
+
+      <div class="allocation" [class.over]="unallocated < 0">
+        <div class="app-progress"><span [style.width.%]="allocatedPercent"></span></div>
+        <p>
+          {{ money(allocated) }} allocated ·
+          <strong>{{ unallocated >= 0 ? money(unallocated) + ' unallocated' : money(-unallocated) + ' over' }}</strong>
+        </p>
+      </div>
+
+      <section class="app-card categories">
+        <div class="category-row" *ngFor="let item of categories">
+          <span class="app-icon-tile">
+            <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
+          </span>
+          <label [for]="'cat-' + item.id">{{ item.id }}</label>
+          <div class="money-input">
+            <span>{{ currency }}</span>
+            <input
+              [id]="'cat-' + item.id"
+              [name]="'cat-' + item.id"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              placeholder="0"
+              [(ngModel)]="categoryAmounts[item.id]" />
+          </div>
+        </div>
+      </section>
+
+      <section class="app-card toggle-card">
+        <div>
+          <strong>Carry over to savings</strong>
+          <p>Move unused budget to your savings at the end of the month.</p>
+        </div>
+        <ion-toggle name="carryOver" [(ngModel)]="carryOverToSavings" aria-label="Carry over to savings"></ion-toggle>
+      </section>
+
+      <p *ngIf="errorMessage" class="app-form-error" role="alert">{{ errorMessage }}</p>
+
+      <ion-button type="submit" class="app-cta save" expand="block" [disabled]="saving">
+        <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+        <span *ngIf="!saving">{{ isEditing ? 'Save changes' : 'Save budget' }}</span>
+      </ion-button>
+    </form>
+  </main>
+</ion-content>

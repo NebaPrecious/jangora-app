@@ -1,4 +1,7 @@
 <ion-content [fullscreen]="true" class="expenses-page">
+  <ion-refresher slot="fixed" (ionRefresh)="pullToRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
   <div class="glow glow-one" aria-hidden="true"></div>
   <div class="glow glow-two" aria-hidden="true"></div>
 
@@ -9,15 +12,27 @@
         <h1>Expenses</h1>
         <p>Track everyday spending with clear, current data.</p>
       </div>
-      <button type="button" class="icon-button" aria-label="Refresh expenses" (click)="loadExpenses(false)" [disabled]="isRetrying">
-        <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
-      </button>
+      <div class="header-actions">
+        <button type="button" class="add-expense-btn" (click)="openQuickAdd()">
+          <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
+          <span>Add expense</span>
+        </button>
+        <button type="button" class="app-refresh-btn" [class.spinning]="isRetrying" aria-label="Refresh expenses" (click)="loadExpenses(false)" [disabled]="isRetrying">
+          <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+          <span>Refresh</span>
+        </button>
+      </div>
     </header>
 
     <section class="summary-card">
       <span>This month</span>
       <strong>{{ formatMoney(summary?.totalSpentThisMonth || 0, expenses[0]?.currency || 'XAF') }}</strong>
       <p>{{ summary?.transactionCountThisMonth || 0 }} tracked transactions</p>
+      <button type="button" class="analytics-link" (click)="openAnalytics()">
+        <ion-icon name="bar-chart-outline" aria-hidden="true"></ion-icon>
+        See analytics
+        <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
     </section>
 
     <ul class="category-breakdown" *ngIf="summary?.spendingByCategory?.length">
@@ -88,9 +103,14 @@
       </div>
     </div>
 
-    <div class="state-card loading" *ngIf="isLoading" aria-live="polite" aria-busy="true">
-      <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your expenses...</p>
+    <div *ngIf="isLoading" aria-live="polite" aria-busy="true" aria-label="Loading your expenses">
+      <div class="app-skeleton-card skeleton-row" *ngFor="let row of [1, 2, 3, 4]">
+        <ion-skeleton-text [animated]="true" class="sk-icon"></ion-skeleton-text>
+        <div class="sk-lines">
+          <ion-skeleton-text [animated]="true" style="width: 45%; height: 14px"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 30%; height: 12px"></ion-skeleton-text>
+        </div>
+      </div>
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
@@ -112,27 +132,19 @@
     <ul class="expense-list" *ngIf="!isLoading && !errorMessage && expenses.length">
       <li *ngFor="let expense of expenses; let i = index; trackBy: trackByExpenseId">
         <button type="button" class="expense-row" [style.animationDelay.ms]="i * 35" (click)="openExpense(expense)">
-          <span class="expense-icon">
-            <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
+          <span class="app-icon-tile">
+            <ion-icon [name]="categoryInfo(expense.category).icon" aria-hidden="true"></ion-icon>
           </span>
           <span class="expense-info">
             <h2>{{ expense.category }}</h2>
             <p>{{ formatDate(expense.date) }}<span *ngIf="expense.note"> · {{ expense.note }}</span></p>
+            <span *ngIf="paymentMethod(expense.paymentMethod) as method" class="pm-badge" [ngClass]="method.tone">{{ method.shortLabel }}</span>
           </span>
           <strong>-{{ formatMoney(expense.amount, expense.currency) }}</strong>
         </button>
       </li>
     </ul>
   </main>
-
-  <div class="floating-actions">
-    <button type="button" class="fab-secondary" (click)="addSavings()" aria-label="Add savings">
-      <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
-    </button>
-    <button type="button" class="fab-main" (click)="addExpense()" aria-label="Add expense">
-      <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
-    </button>
-  </div>
 
   <app-dashboard-tabs></app-dashboard-tabs>
 </ion-content>

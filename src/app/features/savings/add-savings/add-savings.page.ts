@@ -23,6 +23,8 @@ interface AddSavingsFormState {
   note: string;
 }
 
+import { CelebrationService } from '../../../core/services/celebration.service';
+
 @Component({
   selector: 'app-add-savings',
   standalone: true,
@@ -46,6 +48,7 @@ export class AddSavingsPage implements OnInit {
   private readonly location = inject(Location);
   private readonly savingsService = inject(SavingsService);
   private readonly toastController = inject(ToastController);
+  private readonly celebrationService = inject(CelebrationService);
 
   readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
 
@@ -75,23 +78,62 @@ export class AddSavingsPage implements OnInit {
     const payload = this.buildPayload();
     if (!payload) return;
 
+    if (this.creatingGoal) {
+      if (this.newGoalName.trim().length < 2) {
+        this.errorMessage = 'Tell us what you are saving for.';
+        return;
+      }
+      if (!this.newGoalTarget || Number(this.newGoalTarget) < Number(payload.amount)) {
+        this.errorMessage = 'Enter a goal target at least as big as this deposit.';
+        return;
+      }
+    }
+
     this.isSaving = true;
     this.errorMessage = '';
 
     try {
-      if (payload.goalId) {
-        await this.savingsService.addGoalDeposit(payload.goalId, {
+      if (this.creatingGoal) {
+        const goal = await this.savingsService.createGoal({
+          name: this.newGoalName.trim(),
+          targetAmount: Number(this.newGoalTarget).toFixed(2),
+          currency: payload.currency,
+          targetDate: null,
+        });
+        const response = await this.savingsService.addGoalDeposit(goal.id, {
           amount: payload.amount,
           currency: payload.currency,
           date: payload.date,
           note: payload.note,
         });
+        await this.router.navigateByUrl('/savings');
+        if (response.goal.isCompleted) {
+          await this.celebrationService.goalAchieved(response.goal);
+        } else {
+          await this.showToast(`Goal "${goal.name}" created and savings added.`);
+        }
+        return;
+      }
+
+      if (payload.goalId) {
+        const wasCompleted = this.goals.find((goal) => goal.id === payload.goalId)?.isCompleted ?? false;
+        const response = await this.savingsService.addGoalDeposit(payload.goalId, {
+          amount: payload.amount,
+          currency: payload.currency,
+          date: payload.date,
+          note: payload.note,
+        });
+        await this.router.navigateByUrl('/savings');
+        if (response.goal.isCompleted && !wasCompleted) {
+          await this.celebrationService.goalAchieved(response.goal);
+          return;
+        }
       } else {
         await this.savingsService.addDailySavings(payload);
+        await this.router.navigateByUrl('/savings');
       }
 
       await this.showToast('Savings added successfully.');
-      await this.router.navigateByUrl('/savings');
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not add these savings. Please try again.';
     } finally {
@@ -107,7 +149,19 @@ export class AddSavingsPage implements OnInit {
     this.expandedOptions = this.expandedOptions === field ? null : field;
   }
 
+  /** "+ New goal": the user types the reason they are saving for. */
+  creatingGoal = false;
+  newGoalName = '';
+  newGoalTarget: number | null = null;
+
+  startNewGoal(): void {
+    this.creatingGoal = true;
+    this.form.goalId = '';
+    this.expandedOptions = null;
+  }
+
   selectGoal(goalId: string): void {
+    this.creatingGoal = false;
     this.form.goalId = goalId;
     const goal = this.goals.find((item) => item.id === goalId);
     if (goal) this.form.currency = goal.currency;
@@ -120,6 +174,7 @@ export class AddSavingsPage implements OnInit {
   }
 
   selectedGoalName(): string {
+    if (this.creatingGoal) return this.newGoalName.trim() || 'New goal';
     return this.goals.find((goal) => goal.id === this.form.goalId)?.name || 'General Savings';
   }
 

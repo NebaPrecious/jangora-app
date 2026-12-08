@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   arrowDownCircleOutline,
@@ -34,7 +34,7 @@ interface TransactionItem {
 @Component({
   selector: 'app-transactions-history',
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner, DashboardTabsComponent],
+  imports: [CommonModule, IonContent, IonRefresher, IonRefresherContent, IonIcon, IonSpinner, DashboardTabsComponent],
   templateUrl: './transactions-history.page.html',
   styleUrls: ['./transactions-history.page.scss'],
 })
@@ -97,6 +97,11 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
     }
 
     return this.transactions;
+  }
+
+  async pullToRefresh(event: CustomEvent): Promise<void> {
+    await this.loadTransactions(false);
+    (event.target as HTMLIonRefresherElement).complete();
   }
 
   async loadTransactions(showLoading = true): Promise<void> {

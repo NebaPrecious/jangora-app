@@ -1,0 +1,115 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="auth-card-page">
+  <div class="auth-card" [ngSwitch]="state">
+
+    <!-- Checking the link -->
+    <ng-container *ngSwitchCase="'loading'">
+      <div class="auth-icon is-loading" aria-hidden="true">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+      <h1>Checking your link…</h1>
+      <p class="subtitle">This only takes a moment.</p>
+    </ng-container>
+
+    <!-- Email verified -->
+    <ng-container *ngSwitchCase="'verified'">
+      <div class="auth-icon success-pop" aria-hidden="true">
+        <ion-icon name="checkmark-circle"></ion-icon>
+      </div>
+      <h1>Email verified</h1>
+      <p class="subtitle" *ngIf="isSignedInHere">Your email is confirmed. Let's finish setting up your account.</p>
+      <p class="subtitle" *ngIf="!isSignedInHere">
+        Your email is confirmed. Go back to Jangora on the device where you signed up and tap
+        <strong>Verify &amp; continue</strong> - or sign in here.
+      </p>
+      <ion-button expand="block" class="auth-primary" (click)="continueAfterVerify()">
+        {{ isSignedInHere ? 'Continue to Jangora' : 'Sign in' }}
+      </ion-button>
+    </ng-container>
+
+    <!-- Choose a new password -->
+    <ng-container *ngSwitchCase="'reset-form'">
+      <div class="auth-icon" aria-hidden="true">
+        <ion-icon name="lock-closed-outline"></ion-icon>
+      </div>
+      <h1>Choose a new password</h1>
+      <p class="subtitle">For <strong>{{ accountEmail }}</strong></p>
+
+      <form class="auth-form" (ngSubmit)="savePassword()">
+        <ion-input
+          name="newPassword"
+          [type]="showPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          label="New password"
+          labelPlacement="floating"
+          fill="outline"
+          [(ngModel)]="newPassword">
+          <ion-button
+            fill="clear"
+            slot="end"
+            type="button"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            (click)="showPassword = !showPassword">
+            <ion-icon slot="icon-only" [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
+          </ion-button>
+        </ion-input>
+
+        <div class="strength" *ngIf="newPassword" aria-live="polite">
+          <div class="bars" aria-hidden="true">
+            <span class="bar" *ngFor="let step of [1, 2, 3, 4]" [class.on]="passwordStrength >= step" [ngClass]="strengthClass"></span>
+          </div>
+          <span>{{ strengthLabel }}</span>
+        </div>
+
+        <ion-input
+          name="confirmPassword"
+          [type]="showPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+          label="Confirm new password"
+          labelPlacement="floating"
+          fill="outline"
+          [(ngModel)]="confirmPassword">
+        </ion-input>
+
+        <p *ngIf="formError" class="app-form-error" role="alert">
+          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+          {{ formError }}
+        </p>
+
+        <ion-button type="submit" expand="block" class="auth-primary" [disabled]="saving || !newPassword || !confirmPassword">
+          <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+          <span *ngIf="!saving">Save new password</span>
+        </ion-button>
+      </form>
+    </ng-container>
+
+    <!-- Password changed -->
+    <ng-container *ngSwitchCase="'reset-done'">
+      <div class="auth-icon success-pop" aria-hidden="true">
+        <ion-icon name="checkmark-circle"></ion-icon>
+      </div>
+      <h1>Password updated</h1>
+      <p class="subtitle">You can now sign in with your new password.</p>
+      <ion-button expand="block" class="auth-primary" (click)="goToLogin()">Sign in</ion-button>
+    </ng-container>
+
+    <!-- Something went wrong -->
+    <ng-container *ngSwitchCase="'error'">
+      <div class="auth-icon is-error" aria-hidden="true">
+        <ion-icon name="close-circle"></ion-icon>
+      </div>
+      <h1>{{ errorTitle }}</h1>
+      <p class="subtitle">{{ errorMessage }}</p>
+      <ion-button expand="block" class="auth-primary" (click)="requestNewLink()">Get a new link</ion-button>
+      <button type="button" class="app-link-button auth-secondary" (click)="goToLogin()">Back to sign in</button>
+    </ng-container>
+
+  </div>
+</ion-content>

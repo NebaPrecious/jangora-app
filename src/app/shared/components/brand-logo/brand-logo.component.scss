@@ -1,99 +1,121 @@
-.brand-logo{
-
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-
-    animation:fadeDown .8s ease;
-
-    margin-bottom:30px;
-
+:host {
+  display: block;
 }
 
-.brand-logo img{
-
-    width:115px;
-    height:115px;
-
-    object-fit:contain;
-
-    animation:
-        breathe 4s ease-in-out infinite;
-
-    filter:
-        drop-shadow(0 0 25px rgba(82,183,136,.35));
-
+.brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  animation: brand-fade-down 0.8s ease;
 }
 
-.brand-logo h2{
-
-    margin-top:18px;
-
-    color:white;
-
-    font-size:34px;
-
-    font-weight:800;
-
-    letter-spacing:4px;
-
-    margin-bottom:6px;
-
+.layout-stack {
+  flex-direction: column;
+  text-align: center;
+  gap: 18px;
 }
 
-.brand-logo p{
-
-    color:rgba(255,255,255,.72);
-
-    letter-spacing:3px;
-
-    font-size:13px;
-
-    text-transform:uppercase;
-
+.mark {
+  width: 76px;
+  height: 76px;
+  border-radius: 18px;
+  box-shadow: 0 12px 26px rgba(15, 31, 46, 0.28);
+  flex-shrink: 0;
 }
 
-/* ===================== */
-
-@keyframes breathe{
-
-    0%{
-
-        transform:scale(1);
-
-    }
-
-    50%{
-
-        transform:scale(1.05);
-
-    }
-
-    100%{
-
-        transform:scale(1);
-
-    }
-
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-@keyframes fadeDown{
+.layout-stack .wordmark {
+  align-items: center;
+}
 
-    from{
+.name {
+  color: var(--app-text-heading);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
 
-        opacity:0;
+.rule {
+  width: 100%;
+  height: 3px;
+  margin: 7px 0 7px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--app-color-gold), rgba(var(--app-color-gold-rgb), 0.35));
+}
 
-        transform:translateY(-25px);
+.descriptor {
+  color: var(--app-text-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
 
-    }
+.tagline {
+  margin-top: 5px;
+  color: var(--ion-color-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
 
-    to{
+/* Sizes */
+.size-sm .mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+}
 
-        opacity:1;
+.size-sm .name {
+  font-size: 22px;
+}
 
-        transform:translateY(0);
+.size-sm .descriptor {
+  font-size: 10px;
+}
 
-    }
+.size-sm .tagline {
+  font-size: 12px;
+}
 
+.size-lg .mark {
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+}
+
+.size-lg .name {
+  font-size: 40px;
+}
+
+.size-lg .descriptor {
+  font-size: 13px;
+}
+
+.size-lg .tagline {
+  font-size: 15px;
+}
+
+@keyframes brand-fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo {
+    animation: none;
+  }
 }

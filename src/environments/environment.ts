@@ -5,6 +5,8 @@
 export const environment = {
   production: false,
   apiBaseUrl: 'http://localhost:3000',
+  /** Turn on when the backend accepts `paymentMethod` on expenses and savings. */
+  backendAcceptsPaymentMethod: false,
 };
 
 /*

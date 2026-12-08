@@ -1,165 +1,155 @@
 <ion-content [fullscreen]="true" class="home-page">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
   <div class="glow glow-one" aria-hidden="true"></div>
   <div class="glow glow-two" aria-hidden="true"></div>
 
   <main class="home-container">
-
     <header class="top-bar">
+      <button type="button" class="app-icon-button menu-btn" aria-label="Open menu" (click)="openMenu()">
+        <ion-icon name="menu-outline" aria-hidden="true"></ion-icon>
+      </button>
 
-      <div>
-        <p class="hello">Good morning</p>
+      <div class="greeting">
+        <p class="hello">{{ greeting }}</p>
         <h1>{{ userName }}</h1>
       </div>
 
-      <div class="top-actions">
-        <button type="button" class="profile-btn" aria-label="Open profile" (click)="goToProfile()">
-          <span aria-hidden="true">P</span>
-        </button>
-
-        <button type="button" class="notification-btn" aria-label="Notifications">
-          <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
-        </button>
-      </div>
-
+      <button
+        type="button"
+        class="app-icon-button"
+        [attr.aria-label]="unreadCount ? 'Notifications, ' + unreadCount + ' unread' : 'Notifications'"
+        (click)="openAlerts()">
+        <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+        <span class="badge" *ngIf="unreadCount" aria-hidden="true">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+      </button>
     </header>
 
     <section class="balance-card">
-
       <div class="balance-top">
         <p>Total Balance</p>
+        <button
+          type="button"
+          class="eye"
+          [attr.aria-label]="balancesHidden ? 'Show balances' : 'Hide balances'"
+          [attr.aria-pressed]="balancesHidden"
+          (click)="toggleBalances()">
+          <ion-icon [name]="balancesHidden ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
+        </button>
         <span>Net Worth</span>
       </div>
-
       <h2>{{ formatMoney(totalBalance) }}</h2>
-
-      <p class="balance-note">
-        Balance starts at zero until income, savings, or an opening balance is added.
-      </p>
-
+      <p class="balance-note">Balance starts at zero until income, savings, or an opening balance is added.</p>
     </section>
 
     <div class="quick-actions">
-
-      <button
-        type="button"
-        class="quick-action"
-        *ngFor="let action of quickActions"
-        (click)="handleQuickAction(action.action)">
+      <button type="button" class="quick-action" *ngFor="let action of quickActions" (click)="handleQuickAction(action.action)">
         <span class="quick-icon">
           <ion-icon [name]="action.icon" aria-hidden="true"></ion-icon>
         </span>
         <span>{{ action.label }}</span>
       </button>
-
     </div>
 
-    <section class="month-card">
-
+    <!-- Budget health -->
+    <section class="home-card budget-card" aria-live="polite">
       <div class="card-header">
         <div>
           <p>This Month</p>
-          <h3>{{ hasBudget ? 'Spending vs Budget' : 'Spending so far' }}</h3>
+          <h3>Budget health</h3>
         </div>
-
-        <ion-icon name="trending-up-outline" aria-hidden="true"></ion-icon>
+        <span class="app-status-pill" *ngIf="budget" [ngClass]="'status-' + budget.status">{{ statusLabel(budget.status) }}</span>
       </div>
 
-      <ng-container *ngIf="hasBudget; else noBudget">
-        <div class="budget-row">
-
-          <div>
-            <span>Spent</span>
-            <strong>{{ formatMoney(monthlySpent) }}</strong>
-          </div>
-
-          <div>
-            <span>Budget Left</span>
-            <strong>{{ formatMoney(budgetLeft) }}</strong>
-          </div>
-
+      <div class="budget-body" *ngIf="isBudgetLoading">
+        <ion-skeleton-text [animated]="true" class="sk-ring"></ion-skeleton-text>
+        <div class="sk-lines">
+          <ion-skeleton-text [animated]="true" style="width: 80%; height: 16px"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 60%; height: 14px"></ion-skeleton-text>
         </div>
+      </div>
 
-        <ion-progress-bar
-          [value]="budgetUsedPercentage"
-          color="primary">
-        </ion-progress-bar>
+      <button type="button" class="budget-body" *ngIf="!isBudgetLoading && budget as b" (click)="handleQuickAction('view-budget')">
+        <app-budget-ring [percent]="b.percentUsed" [status]="b.status" [size]="104"></app-budget-ring>
+        <div class="budget-text">
+          <span>Spent</span>
+          <strong>{{ formatMoney(b.totalSpent) }}</strong>
+          <span>{{ b.remaining >= 0 ? 'Left to spend' : 'Over budget by' }}</span>
+          <strong [class.negative]="b.remaining < 0">{{ formatMoney(b.remaining >= 0 ? b.remaining : -b.remaining) }}</strong>
+          <small *ngIf="budgetWatchCategory">Watch: {{ budgetWatchCategory }}</small>
+          <small *ngIf="!budgetWatchCategory">{{ formatMoney(b.dailyAllowance) }}/day for {{ b.daysLeft }} days</small>
+        </div>
+      </button>
+
+      <div *ngIf="!isBudgetLoading && !budget" class="no-budget">
+        <p><strong>{{ formatMoney(monthlySpent) }}</strong> spent so far this month.</p>
+        <p class="empty-hint">Set a monthly budget to see how your spending compares as you go.</p>
+        <button type="button" class="ghost-action" (click)="handleQuickAction('view-budget')">Set a budget</button>
+      </div>
+    </section>
+
+    <!-- Savings -->
+    <section class="home-card savings-card">
+      <ng-container *ngIf="isSavingsDataLoading">
+        <ion-skeleton-text [animated]="true" style="width: 40%; height: 13px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 55%; height: 22px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 100%; height: 8px"></ion-skeleton-text>
       </ng-container>
 
-      <ng-template #noBudget>
-        <div class="budget-row single">
-          <div>
-            <span>Spent</span>
-            <strong>{{ formatMoney(monthlySpent) }}</strong>
-          </div>
+      <ng-container *ngIf="!isSavingsDataLoading">
+        <div class="savings-top">
+          <p>Savings Progress</p>
+          <button type="button" class="streak-chip" [class.cold]="!streak?.currentStreak" [class.risk]="streak?.atRisk" (click)="openStreak()" [attr.aria-label]="streakChipLabel">
+            <ion-icon [name]="streak?.currentStreak ? 'flame' : 'flame-outline'" aria-hidden="true"></ion-icon>
+            {{ streak?.currentStreak || 0 }}
+          </button>
         </div>
-        <p class="empty-hint">Set a monthly budget to see how your spending compares as you go.</p>
-        <button type="button" class="ghost-action" (click)="handleQuickAction('view-budget')">
-          Set a budget
-        </button>
-      </ng-template>
-
+        <h3>{{ formatMoney(totalSaved) }}</h3>
+        <span *ngIf="closestSavingsGoal">{{ closestSavingsGoal.name }} · {{ savingsProgress }}%</span>
+        <span *ngIf="!closestSavingsGoal && !savingsDataError">Create a savings goal to track progress here.</span>
+        <span *ngIf="savingsDataError">{{ savingsDataError }}</span>
+        <ion-progress-bar [value]="savingsProgress / 100" color="primary"></ion-progress-bar>
+      </ng-container>
     </section>
 
-    <section class="savings-card">
-
-      <div>
-        <p>Savings Progress</p>
-        <h3>{{ isSavingsDataLoading ? 'Loading...' : formatMoney(totalSaved) }}</h3>
-        <span *ngIf="!isSavingsDataLoading && closestSavingsGoal">
-          {{ closestSavingsGoal.name }} · {{ savingsProgress }}%
-        </span>
-        <span *ngIf="!isSavingsDataLoading && !closestSavingsGoal && !savingsDataError">
-          Create a savings goal to track progress here.
-        </span>
-        <span *ngIf="!isSavingsDataLoading && savingsDataError">
-          {{ savingsDataError }}
-        </span>
-      </div>
-
-      <ion-progress-bar
-        [value]="savingsProgress / 100"
-        color="primary">
-      </ion-progress-bar>
-
-    </section>
-
-    <section class="ai-nudge">
-
+    <!-- Daily AI nudge -->
+    <button type="button" class="ai-nudge" *ngIf="nudge" (click)="openNudge()">
       <span class="ai-icon">
         <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
       </span>
-
-      <div>
-        <h3>Daily AI Nudge</h3>
-        <p>Add your first transaction and Jangora will start giving smarter financial tips.</p>
-      </div>
-
-    </section>
+      <span class="nudge-text">
+        <span class="nudge-label">Daily AI Nudge</span>
+        <strong>{{ nudge.title }}</strong>
+        <span class="nudge-message">{{ nudge.message }}</span>
+        <span class="nudge-action" *ngIf="nudge.actionLabel">
+          {{ nudge.actionLabel }}
+          <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </span>
+      </span>
+    </button>
 
     <div class="section-title">
-
       <h3>Recent Transactions</h3>
-
       <button type="button" class="view-all" (click)="viewAllTransactions()">
         View all
         <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
       </button>
-
     </div>
 
     <ul class="transactions" aria-live="polite">
-
-      <li class="transaction muted" *ngIf="isExpenseDataLoading" aria-busy="true">
-        <span class="transaction-dot" aria-hidden="true"></span>
-        <div class="transaction-info">
-          <h4>Loading transactions</h4>
-          <p>Getting your latest expenses...</p>
-        </div>
-      </li>
+      <ng-container *ngIf="isExpenseDataLoading">
+        <li class="transaction" *ngFor="let row of [1, 2, 3]" aria-hidden="true">
+          <ion-skeleton-text [animated]="true" class="sk-icon"></ion-skeleton-text>
+          <div class="transaction-info">
+            <ion-skeleton-text [animated]="true" style="width: 50%; height: 14px"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 35%; height: 12px"></ion-skeleton-text>
+          </div>
+        </li>
+      </ng-container>
 
       <li class="transaction muted" *ngIf="!isExpenseDataLoading && expenseDataError">
-        <span class="transaction-dot" aria-hidden="true"></span>
         <div class="transaction-info">
           <h4>Expenses unavailable</h4>
           <p>{{ expenseDataError }}</p>
@@ -167,44 +157,31 @@
       </li>
 
       <li class="transaction muted" *ngIf="!isExpenseDataLoading && !expenseDataError && recentTransactions.length === 0">
-        <span class="transaction-dot" aria-hidden="true"></span>
         <div class="transaction-info">
           <h4>No expenses yet</h4>
-          <p>Add your first expense to see it here.</p>
+          <p>Tap + to add your first expense.</p>
         </div>
       </li>
 
-      <li
-        class="transaction"
-        *ngFor="let item of recentTransactions">
-
-        <span class="transaction-dot" aria-hidden="true"></span>
-
-        <div class="transaction-info">
-          <h4>{{ item.category }}</h4>
-          <p>{{ formatExpenseDate(item.date) }}{{ item.note ? ' · ' + item.note : '' }}</p>
-        </div>
-
-        <strong>-{{ formatMoney(+item.amount) }}</strong>
-
-      </li>
-
+      <ng-container *ngIf="!isExpenseDataLoading">
+        <li *ngFor="let item of recentTransactions">
+          <button type="button" class="transaction" (click)="openTransaction(item)">
+            <span class="app-icon-tile">
+              <ion-icon [name]="categoryInfo(item.category).icon" aria-hidden="true"></ion-icon>
+            </span>
+            <span class="transaction-info">
+              <span class="t-title">{{ item.category }}</span>
+              <span class="t-meta">
+                {{ formatExpenseDate(item.date) }}{{ item.note ? ' · ' + item.note : '' }}
+              </span>
+              <span *ngIf="paymentMethod(item.paymentMethod) as method" class="pm-badge" [ngClass]="method.tone">{{ method.shortLabel }}</span>
+            </span>
+            <strong>-{{ formatMoney(+item.amount) }}</strong>
+          </button>
+        </li>
+      </ng-container>
     </ul>
-
   </main>
-
 </ion-content>
-
-<div class="floating-actions">
-
-  <button class="fab-secondary" aria-label="Add savings" (click)="handleQuickAction('add-savings')">
-    <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
-  </button>
-
-  <button class="fab-main" aria-label="Add expense" (click)="handleQuickAction('add-expense')">
-    <ion-icon name="remove-outline" aria-hidden="true"></ion-icon>
-  </button>
-
-</div>
 
 <app-dashboard-tabs></app-dashboard-tabs>

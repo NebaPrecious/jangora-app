@@ -1,7 +1,10 @@
-<div class="brand-logo">
+<div class="brand-logo" [ngClass]="['layout-' + layout, 'size-' + size]" role="img" aria-label="Jangora - Premium Finance">
+  <img src="assets/images/jangora-mark.png" alt="" class="mark" aria-hidden="true" />
 
-  <h2>JANGORA</h2>
-
-  <p>Premium Finance</p>
-
+  <div class="wordmark" aria-hidden="true">
+    <span class="name">JANGORA</span>
+    <span class="rule"></span>
+    <span class="descriptor">Premium Finance</span>
+    <span class="tagline" *ngIf="showTagline">Track · Save · Budget · Grow</span>
+  </div>
 </div>

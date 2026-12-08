@@ -34,7 +34,14 @@ interface ExpenseFormState {
   note: string;
   isRecurring: boolean;
   recurrenceType: ExpenseRecurrenceType;
+  paymentMethod: PaymentMethod | null;
 }
+
+import { PAYMENT_METHODS, PaymentMethod } from '../../../core/models/payment-method';
+import { CategoriesService } from '../../../core/services/categories.service';
+import { EXPENSE_CATEGORIES } from '../../../core/models/categories';
+import { openAddCategory } from '../../../shared/components/add-category/add-category.component';
+import { ModalController } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-expense-form',
@@ -55,14 +62,17 @@ interface ExpenseFormState {
   styleUrls: ['./expense-form.page.scss'],
 })
 export class ExpenseFormPage implements OnInit {
+  readonly paymentMethods = PAYMENT_METHODS;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly expensesService = inject(ExpensesService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly toastController = inject(ToastController);
+  private readonly modalController = inject(ModalController);
+  private readonly categoriesService = inject(CategoriesService);
 
-  readonly categories: ExpenseCategory[] = ['Food', 'Transport', 'Bills', 'Health', 'Entertainment', 'Shopping', 'Other'];
+  categories: ExpenseCategory[] = EXPENSE_CATEGORIES.map((item) => item.id);
   readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
   readonly recurrenceTypes: ExpenseRecurrenceType[] = ['Daily', 'Weekly', 'Monthly'];
 
@@ -76,12 +86,13 @@ export class ExpenseFormPage implements OnInit {
   form: ExpenseFormState = {
     amount: '',
     currency: 'XAF',
-    category: 'Food' as ExpenseCategory,
+    category: 'Food & Drinks' as ExpenseCategory,
     date: '',
     time: '',
     note: '',
     isRecurring: false,
     recurrenceType: 'Monthly' as ExpenseRecurrenceType,
+    paymentMethod: 'cash' as PaymentMethod | null,
   };
 
   constructor() {
@@ -89,6 +100,7 @@ export class ExpenseFormPage implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    void this.categoriesService.load().then((list) => (this.categories = list.map((item) => item.id)));
     this.expenseId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.expenseId;
     this.setDefaultDateTime();
@@ -155,6 +167,16 @@ export class ExpenseFormPage implements OnInit {
     this.expandedOptions = null;
   }
 
+  /** "+ Add category": create a custom category and select it. */
+  async addCategory(): Promise<void> {
+    this.expandedOptions = null;
+    const created = await openAddCategory(this.modalController);
+    if (created) {
+      this.categories = this.categoriesService.all.map((item) => item.id);
+      this.form.category = created;
+    }
+  }
+
   selectRecurrenceType(recurrenceType: ExpenseRecurrenceType): void {
     this.form.recurrenceType = recurrenceType;
     this.expandedOptions = null;
@@ -185,6 +207,7 @@ export class ExpenseFormPage implements OnInit {
       note: expense.note || '',
       isRecurring: expense.isRecurring,
       recurrenceType: expense.recurrenceType || 'Monthly',
+      paymentMethod: expense.paymentMethod ?? null,
     };
   }
 
@@ -248,6 +271,7 @@ export class ExpenseFormPage implements OnInit {
       note: note || null,
       isRecurring: this.form.isRecurring,
       recurrenceType: this.form.isRecurring ? this.form.recurrenceType : null,
+      paymentMethod: this.form.paymentMethod,
     };
   }
 

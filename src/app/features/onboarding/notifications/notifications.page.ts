@@ -20,7 +20,10 @@ import {
   notificationsOutline,
   walletOutline,
   calendarOutline,
-  analyticsOutline
+  analyticsOutline,
+  checkmark,
+  checkmarkDoneOutline,
+  closeCircleOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -77,7 +80,10 @@ export class NotificationsPage {
       notificationsOutline,
       walletOutline,
       calendarOutline,
-      analyticsOutline
+      analyticsOutline,
+      checkmark,
+      checkmarkDoneOutline,
+      closeCircleOutline
     });
   }
 
@@ -93,6 +99,15 @@ export class NotificationsPage {
 
   isSelected(item: string) {
     return this.selected.includes(item);
+  }
+
+  get allSelected(): boolean {
+    return this.notifications.every((item) => this.selected.includes(item.title));
+  }
+
+  /** Selects every option in one tap, or clears them all if everything is already selected. */
+  toggleAll(): void {
+    this.selected = this.allSelected ? [] : this.notifications.map((item) => item.title);
   }
 
   async continue() {

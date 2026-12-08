@@ -19,6 +19,8 @@ import { addOutline, checkmarkCircleOutline, createOutline, trashOutline, wallet
 
 import { DailySavings, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
 
+import { CelebrationService } from '../../../core/services/celebration.service';
+
 @Component({
   selector: 'app-savings-goal-detail',
   standalone: true,
@@ -43,6 +45,7 @@ export class SavingsGoalDetailPage implements OnInit {
   private readonly savingsService = inject(SavingsService);
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
+  private readonly celebrationService = inject(CelebrationService);
 
   goalId = '';
   goal: SavingsGoal | null = null;
@@ -104,7 +107,7 @@ export class SavingsGoalDetailPage implements OnInit {
 
     try {
       this.goal = await this.savingsService.completeGoal(this.goal.id);
-      await this.showToast('Savings goal marked complete.');
+      await this.celebrationService.goalAchieved(this.goal);
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not complete this goal.';
     } finally {

@@ -2,12 +2,16 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
 import { AlertController, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonInput, IonSpinner, IonTitle, IonToolbar } from '@ionic/angular/standalone';
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { ApiAuthService, BackendUser } from '../../../core/services/api-auth.service';
 import { BackendUserPreferences, UserPreferencesService } from '../../../core/services/user-preferences.service';
 import { addIcons } from 'ionicons';
+import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
+import { ProfilePhotoService } from '../../../core/services/profile-photo.service';
+import { AccountService } from '../../../core/services/account.service';
 import {
   cashOutline,
   chevronForwardOutline,
@@ -18,14 +22,16 @@ import {
   settingsOutline,
   logOutOutline,
   trashOutline,
+  cameraOutline,
 } from 'ionicons/icons';
+import { DEFAULT_USER_NAME, displayName, fullName } from '../../../core/models/user-name';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.page.html',
   styleUrls: ['./profile.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton, IonIcon, CommonModule, FormsModule, IonButton, IonInput, IonSpinner]
+  imports: [IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton, IonIcon, CommonModule, FormsModule, IonButton, IonInput, IonSpinner, AvatarComponent, DashboardTabsComponent]
 })
 export class ProfilePage implements OnInit {
   private readonly router = inject(Router);
@@ -34,8 +40,11 @@ export class ProfilePage implements OnInit {
   private readonly userStateService = inject(UserStateService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly alertController = inject(AlertController);
+  private readonly profilePhotoService = inject(ProfilePhotoService);
+  private readonly accountService = inject(AccountService);
+  photoUrl: string | null = null;
 
-  userName = 'there';
+  userName = DEFAULT_USER_NAME;
   userEmail = '';
   verificationStatus = 'Unknown';
   preferredCurrency = localStorage.getItem('currency') || 'XAF';
@@ -54,8 +63,13 @@ export class ProfilePage implements OnInit {
   editLastName = '';
   editProfileImageUrl = '';
 
+  openSettings(route: string): void {
+    void this.router.navigateByUrl(route);
+  }
+
   constructor() {
     addIcons({
+      cameraOutline,
       cashOutline,
       chevronForwardOutline,
       lockClosedOutline,
@@ -66,6 +80,11 @@ export class ProfilePage implements OnInit {
       logOutOutline,
       trashOutline,
     });
+  }
+
+  async changePhoto(): Promise<void> {
+    await this.profilePhotoService.changePhoto();
+    this.photoUrl = this.userStateService.getUser()?.profileImageUrl ?? null;
   }
 
   async ngOnInit(): Promise<void> {
@@ -94,14 +113,15 @@ export class ProfilePage implements OnInit {
 
   private applyUser(backendUser: BackendUser | null): void {
     if (backendUser) {
-      this.userName = `${backendUser.firstName} ${backendUser.lastName}`.trim() || 'User';
+      this.userName = displayName(fullName(backendUser.firstName, backendUser.lastName));
       this.userEmail = backendUser.email;
       this.editFirstName = backendUser.firstName;
       this.editLastName = backendUser.lastName;
       this.editProfileImageUrl = backendUser.profileImageUrl || '';
+      this.photoUrl = backendUser.profileImageUrl;
     } else {
       const currentUser = this.authService.getCurrentUser();
-      this.userName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'there';
+      this.userName = displayName(currentUser?.displayName);
       this.userEmail = currentUser?.email || 'Not available';
       this.editFirstName = currentUser?.displayName?.split(' ')[0] || '';
       this.editLastName = currentUser?.displayName?.split(' ').slice(1).join(' ') || '';
@@ -113,7 +133,10 @@ export class ProfilePage implements OnInit {
   private applyPreferences(preferences: BackendUserPreferences | null): void {
     this.preferredCurrency = preferences?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
     this.incomeRange = preferences?.incomeRange || localStorage.getItem('incomeRange') || 'Not set';
-    this.goalsSummary = preferences?.primaryGoals?.length ? preferences.primaryGoals.join(', ') : 'Not set';
+    // Older accounts stored goals with an emoji prefix ("💰 Save More") - show the label only.
+    this.goalsSummary = preferences?.primaryGoals?.length
+      ? preferences.primaryGoals.map((goal) => goal.replace(/^[^\p{L}\p{N}]+/u, '').trim()).join(', ')
+      : 'Not set';
     this.notificationsSummary = preferences?.notificationPreferences?.length
       ? preferences.notificationPreferences.join(', ')
       : 'None selected';
@@ -148,7 +171,6 @@ export class ProfilePage implements OnInit {
       const updatedUser = await this.apiAuthService.updateCurrentUser({
         firstName: this.editFirstName.trim(),
         lastName: this.editLastName.trim(),
-        profileImageUrl: this.editProfileImageUrl.trim() || null,
       });
       this.userStateService.setUser(updatedUser);
       this.applyUser(updatedUser);
@@ -162,9 +184,7 @@ export class ProfilePage implements OnInit {
   }
 
   async handleLogout(): Promise<void> {
-    await this.authService.logout();
-    this.clearLocalAccountState();
-    void this.router.navigateByUrl('/login');
+    await this.accountService.signOut();
   }
 
   async confirmDeleteAccount(): Promise<void> {
@@ -197,9 +217,8 @@ export class ProfilePage implements OnInit {
 
     try {
       await this.apiAuthService.deleteCurrentUser();
-      await this.authService.logout().catch(() => undefined);
-      this.clearLocalAccountState();
-      await this.router.navigateByUrl('/login', { replaceUrl: true });
+      // Signs out, clears local account state and the app lock, then opens login.
+      await this.accountService.signOut();
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not delete your account. Please try again.';
     } finally {
@@ -207,10 +226,5 @@ export class ProfilePage implements OnInit {
     }
   }
 
-  private clearLocalAccountState(): void {
-    this.userStateService.clearUser();
-    this.userPreferencesService.clearPreferences();
-    localStorage.removeItem('registeredEmail');
-  }
 
 }

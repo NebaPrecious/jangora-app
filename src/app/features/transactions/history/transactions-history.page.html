@@ -1,4 +1,7 @@
 <ion-content [fullscreen]="true" class="transactions-page">
+  <ion-refresher slot="fixed" (ionRefresh)="pullToRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
   <div class="glow glow-one" aria-hidden="true"></div>
   <div class="glow glow-two" aria-hidden="true"></div>
 
@@ -9,8 +12,9 @@
         <h1>Transactions</h1>
         <p>Review spending and savings activity in one timeline.</p>
       </div>
-      <button type="button" class="icon-button" (click)="loadTransactions(false)" [disabled]="isRetrying" aria-label="Refresh transactions">
+      <button type="button" class="app-refresh-btn" [class.spinning]="isRetrying" (click)="loadTransactions(false)" [disabled]="isRetrying" aria-label="Refresh transactions">
         <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+        <span>Refresh</span>
       </button>
     </header>
 

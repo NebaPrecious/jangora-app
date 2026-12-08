@@ -15,7 +15,7 @@
 .glow-one {
   width: 220px;
   height: 220px;
-  background: #52B788;
+  background: var(--ion-color-primary);
   top: -90px;
   right: -80px;
 }
@@ -23,7 +23,7 @@
 .glow-two {
   width: 200px;
   height: 200px;
-  background: #40916C;
+  background: var(--ion-color-secondary);
   bottom: 120px;
   left: -90px;
 }
@@ -31,7 +31,7 @@
 .profile-container {
   position: relative;
   z-index: 2;
-  padding: 24px 20px 40px;
+  padding: 24px 20px 120px; /* room for the bottom tabs */
   max-width: 720px;
   margin: 0 auto;
 }
@@ -58,12 +58,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, rgba(82,183,136,.28), rgba(255,255,255,.08));
-  border: 1px solid rgba(255,255,255,.14);
+  background: linear-gradient(135deg, rgba(var(--ion-color-primary-rgb), calc(0.28 * var(--app-tint))), rgba(var(--app-surface-rgb), .08));
+  border: 1px solid rgba(var(--app-surface-rgb), .14);
 }
 
 .avatar-badge ion-icon {
-  color: #52B788;
+  color: var(--ion-color-primary);
   font-size: 34px;
 }
 
@@ -113,17 +113,17 @@
 }
 
 .profile-message.success {
-  color: #52B788;
+  color: var(--ion-color-primary);
 }
 
 .profile-message.error {
-  color: #ff8a80;
+  color: var(--ion-color-danger);
 }
 
 .edit-profile-btn {
   margin-top: 18px;
   --border-radius: 18px;
-  --background: linear-gradient(90deg, #40916C, #52B788);
+  --background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
   --color: #ffffff;
 }
 
@@ -178,14 +178,14 @@
   width: 44px;
   height: 44px;
   border-radius: 16px;
-  background: rgba(82,183,136,.14);
+  background: rgba(var(--ion-color-primary-rgb), .14);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .shortcut-icon ion-icon {
-  color: #52B788;
+  color: var(--ion-color-primary);
   font-size: 22px;
 }
 
@@ -242,4 +242,45 @@
 
 .delete-account-btn:disabled {
   opacity: .65;
+}
+
+.photo-btn {
+  position: relative;
+  display: block;
+  margin: 0 auto 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.camera {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--app-glass-bg-strong);
+  color: var(--ion-color-secondary);
+  font-size: 17px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.add-photo {
+  display: block;
+  min-height: 40px;
+  margin: 0 auto 10px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+  color: var(--ion-color-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
 }

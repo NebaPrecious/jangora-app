@@ -12,3 +12,14 @@
     <span>{{ tab.label }}</span>
   </button>
 </nav>
+
+<button
+  *ngIf="showChatButton"
+  type="button"
+  class="chat-fab"
+  aria-label="Ask Jangora AI"
+  (click)="openChat()">
+  <span class="chat-fab-glow" aria-hidden="true"></span>
+  <span class="chat-fab-glow delay" aria-hidden="true"></span>
+  <ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon>
+</button>

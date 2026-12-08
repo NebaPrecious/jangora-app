@@ -1,0 +1,42 @@
+<ion-menu menuId="main" contentId="main-content" type="overlay" [swipeGesture]="false" class="app-side-menu">
+  <ion-content>
+    <div class="menu" *ngIf="user$ | async as user">
+      <header class="menu-header">
+        <button type="button" class="photo" (click)="changePhoto()" [attr.aria-label]="user.photo ? 'Change profile picture' : 'Add profile picture'">
+          <app-avatar [name]="user.name" [photoUrl]="user.photo" [size]="68"></app-avatar>
+          <span class="camera" aria-hidden="true"><ion-icon name="camera-outline"></ion-icon></span>
+        </button>
+        <strong>{{ user.name }}</strong>
+        <span>{{ user.email }}</span>
+        <button type="button" class="add-photo" *ngIf="!user.photo" (click)="changePhoto()">Add profile picture</button>
+      </header>
+
+      <nav aria-label="Account">
+        <button type="button" class="item" *ngFor="let item of accountItems" (click)="go(item.route)">
+          <span class="app-icon-tile"><ion-icon [name]="item.icon" aria-hidden="true"></ion-icon></span>
+          <span class="label">
+            {{ item.label }}
+            <small *ngIf="item.hint">{{ item.hint }}</small>
+          </span>
+          <span class="count" *ngIf="item.route === '/settings/notifications' && (unread$ | async) as unread">{{ unread }}</span>
+          <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </nav>
+
+      <p class="group">Support</p>
+      <nav aria-label="Support">
+        <button type="button" class="item" *ngFor="let item of supportItems" (click)="go(item.route)">
+          <span class="app-icon-tile"><ion-icon [name]="item.icon" aria-hidden="true"></ion-icon></span>
+          <span class="label">{{ item.label }}</span>
+          <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </button>
+      </nav>
+
+      <button type="button" class="logout" (click)="logout()">
+        <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+        Log out
+      </button>
+      <p class="version">Jangora · version 0.2</p>
+    </div>
+  </ion-content>
+</ion-menu>

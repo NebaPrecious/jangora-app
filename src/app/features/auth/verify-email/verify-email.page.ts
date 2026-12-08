@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -14,8 +14,18 @@ import {
   IonButtons,
   IonBackButton,
   IonButton,
+  IonIcon,
   IonSpinner
 } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  alertCircleOutline,
+  checkmarkCircleOutline,
+  mailOutline,
+  mailUnreadOutline,
+  refreshOutline,
+  shieldCheckmark,
+} from 'ionicons/icons';
 
 @Component({
   selector: 'app-verify-email',
@@ -30,6 +40,7 @@ import {
     IonButtons,
     IonBackButton,
     IonButton,
+    IonIcon,
     IonSpinner
   ]
 })
@@ -53,11 +64,38 @@ export class VerifyEmailPage implements OnInit, OnDestroy {
     private readonly userStateService: UserStateService,
     private readonly userPreferencesService: UserPreferencesService,
     private readonly navigationFocusService: NavigationFocusService,
-  ) {}
+  ) {
+    addIcons({ alertCircleOutline, checkmarkCircleOutline, mailOutline, mailUnreadOutline, refreshOutline, shieldCheckmark });
+  }
+
+  /** When the user returns from their email app, quietly check if they've verified. */
+  @HostListener('window:focus')
+  onWindowFocus(): void {
+    void this.checkSilently();
+  }
+
+  async useDifferentEmail(): Promise<void> {
+    await this.authService.logout();
+    localStorage.removeItem('registeredEmail');
+    await this.router.navigateByUrl('/register');
+  }
+
+  private async checkSilently(): Promise<void> {
+    if (this.isVerifying) return;
+    try {
+      if (await this.authService.checkEmailVerified()) {
+        await this.verifyEmail();
+      }
+    } catch {
+      // Ignore - the user can still tap the button.
+    }
+  }
 
   ngOnInit(): void {
     this.email = localStorage.getItem('registeredEmail') || this.authService.getCurrentUser()?.email || '';
     this.startCountdown();
+    // Coming back from the email link on this device: continue automatically.
+    void this.checkSilently();
   }
 
   ngOnDestroy(): void {
@@ -140,6 +178,11 @@ export class VerifyEmailPage implements OnInit, OnDestroy {
       case 'auth/user-token-expired':
         return 'Your session expired. Please sign in again.';
       default:
+        // Errors from our own services already carry a friendly message
+        // (e.g. "We couldn't connect right now" when the backend is down).
+        if (!code && error instanceof Error && error.message && error.message !== 'No authenticated user found.') {
+          return error.message;
+        }
         return 'Something went wrong. Please try again.';
     }
   }
