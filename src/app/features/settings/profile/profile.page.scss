@@ -90,7 +90,7 @@
 .profile-summary div {
   padding: 12px;
   border-radius: 16px;
-  background: rgba(16, 24, 20, 0.04);
+  background: var(--app-subtle-bg);
   border: 1px solid var(--app-glass-border);
 }
 
@@ -232,7 +232,7 @@
   justify-content: center;
   gap: 8px;
   background: rgba(231,76,60,.16);
-  color: #8A2F26;
+  color: var(--app-danger-text);
   font-weight: 700;
   font-size: 15px;
 }
@@ -247,7 +247,7 @@
   margin-top: 12px;
   background: rgba(231,76,60,.08);
   border: 1px solid rgba(231,76,60,.28);
-  color: #8A2F26;
+  color: var(--app-danger-text);
 }
 
 .delete-account-btn:disabled {
@@ -295,16 +295,74 @@
   margin: 0;
 }
 
-.notification-settings .settings-heading {
+.settings-section .settings-heading {
   margin: 0 0 4px;
   color: var(--app-text-heading);
   font-size: 18px;
   font-weight: 800;
 }
 
-.notification-settings .settings-hint {
+.settings-section .settings-hint {
   margin: 0 0 var(--app-space-sm);
   color: var(--app-text-body);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--app-space-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.theme-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-label {
+  display: block;
+  padding: 12px 8px;
+  border: 1px solid var(--app-glass-border);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-glass-bg-strong);
+  color: var(--app-text-body);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.theme-input:checked + .theme-label {
+  border-color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+  color: var(--app-text-heading);
+}
+
+.theme-input:focus-visible + .theme-label {
+  box-shadow: var(--app-focus-ring);
+}
+
+.theme-note {
+  margin: var(--app-space-sm) 0 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

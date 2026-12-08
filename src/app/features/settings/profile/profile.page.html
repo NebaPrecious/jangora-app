@@ -87,7 +87,7 @@
       </button>
     </div>
 
-    <section class="shortcut-card notification-settings" aria-labelledby="notification-settings-heading">
+    <section class="shortcut-card settings-section notification-settings" aria-labelledby="notification-settings-heading">
       <h2 id="notification-settings-heading" class="settings-heading">Notifications</h2>
       <p class="settings-hint">Choose which messages are sent to your inbox.</p>
       <app-notification-switches
@@ -98,7 +98,26 @@
       <p *ngIf="notificationsError" class="profile-message error" role="alert">{{ notificationsError }}</p>
     </section>
 
-    <!-- The "App settings" row returns in Phase 4 with dark mode. -->
+    <section class="shortcut-card settings-section appearance-settings" aria-labelledby="appearance-heading">
+      <h2 id="appearance-heading" class="settings-heading">Appearance</h2>
+      <p class="settings-hint">Choose how Jangora looks on this device.</p>
+      <fieldset class="theme-options">
+        <legend class="visually-hidden">Appearance</legend>
+        <label class="theme-option" *ngFor="let option of themeOptions" [attr.for]="'theme-' + option.value">
+          <input
+            type="radio"
+            name="theme-preference"
+            class="theme-input"
+            [id]="'theme-' + option.value"
+            [value]="option.value"
+            [checked]="themePreference === option.value"
+            (change)="onThemeChange(option.value)" />
+          <span class="theme-label">{{ option.label }}</span>
+        </label>
+      </fieldset>
+      <p class="settings-hint theme-note">{{ themeNote }}</p>
+    </section>
+
     <section class="shortcut-card" *ngIf="canChangePassword" aria-label="Account security">
       <ul class="shortcut-list">
         <li>

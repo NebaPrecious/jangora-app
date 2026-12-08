@@ -8,6 +8,20 @@
   <base href="/" />
 
   <meta name="color-scheme" content="light dark" />
+  <script>
+    // Apply the saved appearance before anything paints, so dark mode never flashes light.
+    // Keep in step with src/app/core/theme/theme.ts.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('themePreference'); } catch (e) {}
+      var dark = saved === 'dark' ||
+        ((saved !== 'light') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) {
+        document.documentElement.classList.add('ion-palette-dark');
+        document.documentElement.style.colorScheme = 'dark';
+      }
+    })();
+  </script>
   <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="msapplication-tap-highlight" content="no" />

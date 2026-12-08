@@ -75,6 +75,12 @@
   --app-glass-nav-bg: rgba(255, 255, 255, 0.92);
   --app-glass-blur: 20px;
   --app-focus-ring: 0 0 0 3px rgba(82, 183, 136, 0.18);
+  --app-toolbar-bg: rgba(255, 255, 255, 0.8);
+  --app-footer-bg: rgba(255, 255, 255, 0.9);
+  --app-chip-bg: rgba(255, 255, 255, 0.5);
+  --app-subtle-bg: rgba(16, 24, 20, 0.04);
+  --app-danger-text: #8A2F26; /* readable red for text on the pale red error/danger fills */
+  --app-on-heading: #FFFFFF; /* text on a surface painted with the heading color (tooltips) */
 
   /* Text hierarchy (on bright backgrounds) */
   --app-text-heading: #1A1A2E;
@@ -99,4 +105,77 @@
   /* Shadow - "elevated without floating", softened for a bright background */
   --app-shadow-card: 0 12px 28px rgba(16, 24, 20, 0.10);
   --app-shadow-elevated: 0 16px 34px rgba(16, 24, 20, 0.16);
+}
+
+/*
+ * Dark theme - the deep forest-green look. Switched on by the `ion-palette-dark`
+ * class on <html> (see core/services/theme.service.ts). Only the tokens that
+ * depend on the background change here; brand greens, spacing and radii stay.
+ * Declared after Ionic's dark palette with the same-or-higher specificity so
+ * these values win and the brand colors are not replaced by Ionic's blues.
+ */
+:root.ion-palette-dark {
+  /* Ionic's own surfaces, tuned to the forest-green background */
+  --ion-background-color: #07130E;
+  --ion-background-color-rgb: 7, 19, 14;
+  --ion-text-color: #F1F8F4;
+  --ion-text-color-rgb: 241, 248, 244;
+  --ion-item-background: #0E1F18;
+  --ion-card-background: #0E1F18;
+  --ion-toolbar-background: #07130E;
+  --ion-tab-bar-background: #0E1F18;
+
+  /* Brand colors keep their light-theme values (variables.scss :root). */
+  --ion-color-primary: #52B788;
+  --ion-color-primary-rgb: 82, 183, 136;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #40916C;
+  --ion-color-primary-tint: #6BC69C;
+  --ion-color-secondary: #40916C;
+  --ion-color-secondary-rgb: 64, 145, 108;
+  --ion-color-secondary-contrast: #FFFFFF;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #386E4B;
+  --ion-color-secondary-tint: #52B788;
+  --ion-color-success: #95D5B2;
+  --ion-color-success-rgb: 149, 213, 178;
+  --ion-color-success-contrast: #06140F;
+  --ion-color-success-contrast-rgb: 6, 20, 15;
+  --ion-color-warning: #F4A261;
+  --ion-color-warning-rgb: 244, 162, 97;
+  --ion-color-warning-contrast: #06140F;
+  --ion-color-warning-contrast-rgb: 6, 20, 15;
+  --ion-color-danger: #FF8A80;
+  --ion-color-danger-rgb: 255, 138, 128;
+  --ion-color-danger-contrast: #06140F;
+  --ion-color-danger-contrast-rgb: 6, 20, 15;
+
+  /* Background */
+  --app-gradient-stop-1: #07130E;
+  --app-gradient-stop-2: #0A1B14;
+  --app-gradient-stop-3: #0F2A1F;
+
+  /* Glass surfaces: frosted white-on-dark */
+  --app-glass-bg: rgba(255, 255, 255, 0.06);
+  --app-glass-bg-strong: #12261D;
+  --app-glass-border: rgba(255, 255, 255, 0.12);
+  --app-glass-nav-bg: rgba(10, 27, 20, 0.92);
+  --app-focus-ring: 0 0 0 3px rgba(82, 183, 136, 0.32);
+  --app-toolbar-bg: rgba(7, 19, 14, 0.8);
+  --app-footer-bg: rgba(7, 19, 14, 0.92);
+  --app-chip-bg: rgba(255, 255, 255, 0.06);
+  --app-subtle-bg: rgba(255, 255, 255, 0.04);
+  --app-danger-text: #FFB4AB;
+  --app-on-heading: #07130E;
+
+  /* Text hierarchy (on dark backgrounds) */
+  --app-text-heading: #F1F8F4;
+  --app-text-body: rgba(241, 248, 244, 0.76);
+  --app-text-caption: rgba(241, 248, 244, 0.56);
+  --app-text-muted: rgba(241, 248, 244, 0.42);
+
+  /* Shadows read heavier on dark */
+  --app-shadow-card: 0 12px 28px rgba(0, 0, 0, 0.40);
+  --app-shadow-elevated: 0 16px 34px rgba(0, 0, 0, 0.55);
 }

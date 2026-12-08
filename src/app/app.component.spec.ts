@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
 import { UserPreferencesService } from './core/services/user-preferences.service';
 import { SessionRestoreService } from './core/services/session-restore.service';
+import { ThemeService } from './core/services/theme.service';
 
 describe('AppComponent', () => {
   const sessionRestoreService = {
@@ -17,13 +18,17 @@ describe('AppComponent', () => {
     getNextOnboardingRoute: jasmine.createSpy('getNextOnboardingRoute').and.returnValue('/goal'),
   };
 
+  const themeService = { init: jasmine.createSpy('init') };
+
   beforeEach(async () => {
+    themeService.init.calls.reset();
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [
         provideRouter([]),
         { provide: SessionRestoreService, useValue: sessionRestoreService },
         { provide: UserPreferencesService, useValue: userPreferencesService },
+        { provide: ThemeService, useValue: themeService },
       ]
     }).compileComponents();
 
@@ -41,6 +46,13 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('should apply the saved appearance on startup', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect(themeService.init).toHaveBeenCalledTimes(1);
   });
 
   it('should render the Ionic app shell', () => {

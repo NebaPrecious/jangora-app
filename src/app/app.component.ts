@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { BackendUserPreferences, UserPreferencesService } from './core/services/user-preferences.service';
 import { isTransientNetworkError } from './core/errors/network-error.util';
 import { SessionRestoreService } from './core/services/session-restore.service';
+import { ThemeService } from './core/services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -16,9 +17,11 @@ export class AppComponent implements OnInit {
     private readonly sessionRestoreService: SessionRestoreService,
     private readonly userPreferencesService: UserPreferencesService,
     private readonly router: Router,
+    private readonly themeService: ThemeService,
   ) {}
 
   ngOnInit(): void {
+    this.themeService.init();
     void this.restoreUserSession();
   }
 

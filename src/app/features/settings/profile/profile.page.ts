@@ -21,6 +21,8 @@ import {
 import { AuthService } from '../../../core/auth/auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { NotificationsService } from '../../../core/services/notifications.service';
+import { ThemeService } from '../../../core/services/theme.service';
+import { ThemePreference } from '../../../core/theme/theme';
 import { ApiAuthService, BackendUser } from '../../../core/services/api-auth.service';
 import { BackendUserPreferences, UserPreferencesService } from '../../../core/services/user-preferences.service';
 import {
@@ -76,6 +78,7 @@ export class ProfilePage implements OnInit {
   private readonly userStateService = inject(UserStateService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly notificationsService = inject(NotificationsService);
+  private readonly themeService = inject(ThemeService);
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
 
@@ -90,6 +93,13 @@ export class ProfilePage implements OnInit {
   notificationsMessage = '';
   notificationsError = '';
   private isSavingNotifications = false;
+
+  readonly themeOptions: { value: ThemePreference; label: string }[] = [
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
+  ];
+  themePreference: ThemePreference = this.themeService.preference;
 
   isLoading = true;
   isEditing = false;
@@ -204,6 +214,17 @@ export class ProfilePage implements OnInit {
 
   private updateNotificationsSummary(): void {
     this.notificationsSummary = `${countEnabled(this.notificationSettings)} of ${NOTIFICATION_TYPES.length} on`;
+  }
+
+  onThemeChange(preference: ThemePreference): void {
+    this.themeService.setPreference(preference);
+    this.themePreference = this.themeService.preference;
+  }
+
+  get themeNote(): string {
+    return this.themePreference === 'system'
+      ? 'Jangora follows your phone: dark at night if your phone does.'
+      : `Jangora stays ${this.themePreference} whatever your phone is set to.`;
   }
 
   goBack(): void {

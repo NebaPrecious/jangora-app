@@ -3,7 +3,7 @@ ion-header {
 }
 
 ion-toolbar {
-  --background: rgba(255, 255, 255, 0.8);
+  --background: var(--app-toolbar-bg);
   backdrop-filter: blur(14px);
   --border-width: 0;
 }
@@ -78,7 +78,7 @@ ion-progress-bar {
 }
 
 ion-footer {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--app-footer-bg);
   backdrop-filter: blur(16px);
 }
 

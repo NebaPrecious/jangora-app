@@ -3,7 +3,7 @@ ion-header {
 }
 
 ion-toolbar {
-  --background: rgba(255, 255, 255, 0.8);
+  --background: var(--app-toolbar-bg);
   backdrop-filter: blur(14px);
   --border-width: 0;
 }

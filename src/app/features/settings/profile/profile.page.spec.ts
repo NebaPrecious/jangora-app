@@ -7,6 +7,8 @@ import { ApiAuthService } from '../../../core/services/api-auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
 import { NotificationsService } from '../../../core/services/notifications.service';
+import { ThemeService } from '../../../core/services/theme.service';
+import { ThemePreference } from '../../../core/theme/theme';
 import { allNotificationsOn } from '../../../core/notifications/notification-types';
 
 describe('ProfilePage', () => {
@@ -17,10 +19,17 @@ describe('ProfilePage', () => {
   let toastController: { create: jasmine.Spy };
   let saveNotificationSettings: jasmine.Spy;
   let notificationsService: { reset: jasmine.Spy };
+  let themeService: { preference: ThemePreference; setPreference: jasmine.Spy };
 
   async function setup(hasPasswordSignIn: boolean, preferences: unknown = null): Promise<void> {
     saveNotificationSettings = jasmine.createSpy('saveNotificationSettings');
     notificationsService = { reset: jasmine.createSpy('reset') };
+    themeService = {
+      preference: 'system',
+      setPreference: jasmine.createSpy('setPreference').and.callFake((preference: ThemePreference) => {
+        themeService.preference = preference;
+      }),
+    };
     authService = jasmine.createSpyObj<AuthService>('AuthService', [
       'getCurrentUser',
       'hasPasswordSignIn',
@@ -54,6 +63,7 @@ describe('ProfilePage', () => {
           },
         },
         { provide: NotificationsService, useValue: notificationsService },
+        { provide: ThemeService, useValue: themeService },
         { provide: ToastController, useValue: toastController },
       ],
     }).compileComponents();
@@ -139,6 +149,32 @@ describe('ProfilePage', () => {
       expect(switchFor('monthly_report').checked).toBeTrue();
       expect(pageText()).toContain('We could not save that change. Please try again.');
       expect(component.notificationsSummary).toBe('8 of 8 on');
+    });
+  });
+
+  describe('appearance', () => {
+    const radios = (): HTMLInputElement[] =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>('input[name="theme-preference"]'));
+
+    it('offers System, Light and Dark as one labelled group, with the saved choice selected', async () => {
+      await setup(true);
+
+      expect(radios().map((radio) => radio.value)).toEqual(['system', 'light', 'dark']);
+      expect(radios().filter((radio) => radio.checked).map((radio) => radio.value)).toEqual(['system']);
+      expect(pageText()).toContain('Appearance');
+      expect(pageText()).toContain('Jangora follows your phone');
+    });
+
+    it('switches the theme when a choice is picked', async () => {
+      await setup(true);
+
+      const dark = radios().find((radio) => radio.value === 'dark') as HTMLInputElement;
+      dark.click();
+      fixture.detectChanges();
+
+      expect(themeService.setPreference).toHaveBeenCalledOnceWith('dark');
+      expect(radios().find((radio) => radio.checked)?.value).toBe('dark');
+      expect(pageText()).toContain('Jangora stays dark');
     });
   });
 
