@@ -1,4 +1,5 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
+import { toFriendlyApiError } from '../errors/network-error.util';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
@@ -103,9 +104,6 @@ export class StreakService {
   }
 
   private friendly(error: unknown, fallback: string): Error {
-    if (error instanceof HttpErrorResponse && typeof error.error?.message === 'string') {
-      return new Error(error.error.message);
-    }
-    return new Error(fallback);
+    return toFriendlyApiError(error, fallback);
   }
 }

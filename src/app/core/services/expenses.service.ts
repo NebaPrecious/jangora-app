@@ -1,4 +1,5 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { toFriendlyApiError } from '../errors/network-error.util';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
@@ -181,11 +182,6 @@ export class ExpensesService {
   }
 
   private toFriendlyError(error: unknown, fallbackMessage: string): Error {
-    if (error instanceof HttpErrorResponse) {
-      const backendMessage = typeof error.error?.message === 'string' ? error.error.message : '';
-      return new Error(backendMessage || fallbackMessage);
-    }
-
-    return new Error(fallbackMessage);
+    return toFriendlyApiError(error, fallbackMessage);
   }
 }
