@@ -11,6 +11,7 @@ import {
   bagHandleOutline,
   carOutline,
   chatbubbleEllipsesOutline,
+  cashOutline,
   chevronForwardOutline,
   ellipsisHorizontalCircleOutline,
   flame,
@@ -33,6 +34,11 @@ import {
 } from 'ionicons/icons';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { toLocalDateKey } from '../../../core/models/local-date';
+import { BalanceResponse, BalanceService, CurrencyBalance } from '../../../core/services/balance.service';
+import { DailyTipService } from '../../../core/services/daily-tip.service';
+import { IncomeService } from '../../../core/services/income.service';
+import { QuickAddMode } from '../../../shared/components/quick-add/quick-add-sheet.component';
 import { categoryInfo } from '../../../core/models/categories';
 import { getPaymentMethod } from '../../../core/models/payment-method';
 import { BudgetEvaluation, BudgetService, budgetStatusLabel } from '../../../core/services/budget.service';
@@ -81,6 +87,9 @@ export class HomePage implements OnInit, OnDestroy {
   private readonly balancePrivacy = inject(BalancePrivacyService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly streakService = inject(StreakService);
+  private readonly balanceService = inject(BalanceService);
+  private readonly incomeService = inject(IncomeService);
+  private readonly dailyTipService = inject(DailyTipService);
   streak: StreakSummary | null = null;
 
   userName = DEFAULT_USER_NAME;
@@ -90,7 +99,16 @@ export class HomePage implements OnInit, OnDestroy {
   balancesHidden = false;
   currency = localStorage.getItem('currency') || 'XAF';
 
-  totalBalance = 0;
+  /** Null until GET /balance answers, so the card never shows a made-up number. */
+  balance: BalanceResponse | null = null;
+  isBalanceLoading = true;
+  balanceError = '';
+  private balanceRequestId = 0;
+
+  /** Today's AI tip from the backend; null means "use the local nudge instead". */
+  aiTip: string | null = null;
+  private aiTipDate: string | null = null;
+
   monthlySpent = 0;
   savingsProgress = 0;
   totalSaved = 0;
@@ -111,6 +129,7 @@ export class HomePage implements OnInit, OnDestroy {
   readonly paymentMethod = getPaymentMethod;
 
   quickActions = [
+    { label: 'Add Income', icon: 'cash-outline', action: 'add-income' },
     { label: 'Add Expense', icon: 'remove-outline', action: 'add-expense' },
     { label: 'Add Savings', icon: 'add-outline', action: 'add-savings' },
     { label: 'View Budget', icon: 'pie-chart-outline', action: 'view-budget' },
@@ -127,6 +146,7 @@ export class HomePage implements OnInit, OnDestroy {
       bagHandleOutline,
       carOutline,
       chatbubbleEllipsesOutline,
+      cashOutline,
       chevronForwardOutline,
       ellipsisHorizontalCircleOutline,
       flame,
@@ -164,6 +184,7 @@ export class HomePage implements OnInit, OnDestroy {
           void this.loadExpenseData(false);
           void this.loadBudget();
         }
+        this.reloadBalanceIfIdle();
       }),
     );
     this.subscriptions.add(
@@ -171,8 +192,10 @@ export class HomePage implements OnInit, OnDestroy {
         if (!this.isSavingsDataLoading) {
           void this.loadSavingsData(false);
         }
+        this.reloadBalanceIfIdle();
       }),
     );
+    this.subscriptions.add(this.incomeService.refresh$.subscribe(() => this.reloadBalanceIfIdle()));
     this.subscriptions.add(this.budgetService.refresh$.subscribe(() => !this.isBudgetLoading && void this.loadBudget()));
     this.subscriptions.add(this.notificationsService.unreadCount$.subscribe((count) => (this.unreadCount = count)));
     this.subscriptions.add(this.balancePrivacy.hidden$.subscribe((hidden) => (this.balancesHidden = hidden)));
@@ -203,14 +226,45 @@ export class HomePage implements OnInit, OnDestroy {
       this.loadExpenseData(false),
       this.loadSavingsData(false),
       this.loadBudget(),
+      this.loadBalance(false),
+      this.loadDailyTip(),
       this.streakService.getSummary().catch(() => null),
     ]);
     this.updateNudge();
   }
 
   async refresh(event: CustomEvent): Promise<void> {
+    // A pull-to-refresh may pick up a tip that was not available earlier today.
+    if (!this.aiTip) {
+      this.aiTipDate = null;
+    }
     await this.loadAll(false);
     (event.target as HTMLIonRefresherElement).complete();
+  }
+
+  /** Preferred-currency totals: the API always puts them first. */
+  get primaryBalance(): CurrencyBalance | null {
+    return this.balance?.balances?.[0] ?? null;
+  }
+
+  /** Other currencies the user has used; shown on their own, never added into the main figure. */
+  get otherBalances(): CurrencyBalance[] {
+    return this.balance?.balances?.slice(1) ?? [];
+  }
+
+  /** e.g. "Also: USD 50 · EUR 20" */
+  get otherBalancesLabel(): string {
+    return this.otherBalances.map((other) => this.formatMoney(other.available, other.currency)).join(' · ');
+  }
+
+  /** True for a brand-new user with nothing recorded yet in the preferred currency. */
+  get isBalanceEmpty(): boolean {
+    const primary = this.primaryBalance;
+    return !!primary && !primary.income && !primary.expenses && !primary.savings;
+  }
+
+  retryBalance(): void {
+    void this.loadBalance(true);
   }
 
   get budgetUsedPercentage(): number {
@@ -256,12 +310,14 @@ export class HomePage implements OnInit, OnDestroy {
     void this.router.navigateByUrl('/alerts');
   }
 
-  openQuickAdd(mode: 'expense' | 'savings' = 'expense'): void {
+  openQuickAdd(mode: QuickAddMode = 'expense'): void {
     void this.quickAddService.open(mode);
   }
 
   openNudge(): void {
-    if (this.nudge?.route) {
+    if (this.aiTip) {
+      void this.router.navigateByUrl('/chat');
+    } else if (this.nudge?.route) {
       void this.router.navigateByUrl(this.nudge.route);
     } else {
       this.openQuickAdd('expense');
@@ -270,6 +326,9 @@ export class HomePage implements OnInit, OnDestroy {
 
   handleQuickAction(action: string): void {
     switch (action) {
+      case 'add-income':
+        this.openQuickAdd('income');
+        break;
       case 'add-expense':
         this.openQuickAdd('expense');
         break;
@@ -288,11 +347,12 @@ export class HomePage implements OnInit, OnDestroy {
     void this.router.navigateByUrl(`/expenses/${expense.id}`);
   }
 
-  formatMoney(amount: number): string {
+  formatMoney(amount: number, currency: string = this.currency || 'XAF'): string {
     if (this.balancesHidden) {
-      return `${this.currency || 'XAF'} ••••`;
+      return `${currency} ••••`;
     }
-    return `${this.currency || 'XAF'} ${Number(amount || 0).toLocaleString()}`;
+    const value = Number(amount || 0);
+    return `${value < 0 ? '-' : ''}${currency} ${Math.abs(value).toLocaleString()}`;
   }
 
   viewAllTransactions(): void {
@@ -311,6 +371,8 @@ export class HomePage implements OnInit, OnDestroy {
       this.loadExpenseData(showLoading),
       this.loadSavingsData(showLoading),
       this.loadBudget(),
+      this.loadBalance(showLoading),
+      this.loadDailyTip(),
       this.notificationsService.refreshUnreadCount(),
       this.categoriesService.load(),
       this.streakService.getSummary().catch(() => null),
@@ -325,6 +387,46 @@ export class HomePage implements OnInit, OnDestroy {
       recent: this.recentTransactions,
       closestGoal: this.closestSavingsGoal,
     });
+  }
+
+  private reloadBalanceIfIdle(): void {
+    if (!this.isBalanceLoading) {
+      void this.loadBalance(false);
+    }
+  }
+
+  private async loadBalance(showLoading = true): Promise<void> {
+    const requestId = ++this.balanceRequestId;
+    this.isBalanceLoading = showLoading;
+    if (showLoading) {
+      this.balanceError = '';
+    }
+
+    try {
+      const balance = await this.balanceService.getBalance();
+      if (requestId !== this.balanceRequestId) return;
+      // The API always includes the preferred currency; without it there is nothing honest to show.
+      if (!balance?.balances?.length) throw new Error('Missing preferred currency balance');
+      this.balance = balance;
+      this.balanceError = '';
+    } catch {
+      if (requestId !== this.balanceRequestId) return;
+      // Drop the figure rather than keep a number that may no longer be true.
+      this.balance = null;
+      this.balanceError = 'We could not load your balance right now.';
+    } finally {
+      if (requestId === this.balanceRequestId) {
+        this.isBalanceLoading = false;
+      }
+    }
+  }
+
+  /** Fetches today's AI tip once per local day. Any failure just leaves the local nudge in place. */
+  private async loadDailyTip(): Promise<void> {
+    const today = toLocalDateKey(new Date());
+    if (this.aiTipDate === today) return;
+    this.aiTipDate = today;
+    this.aiTip = await this.dailyTipService.getTodayTip();
   }
 
   private async loadBudget(): Promise<void> {

@@ -27,9 +27,9 @@
       </button>
     </header>
 
-    <section class="balance-card">
+    <section class="balance-card" aria-labelledby="balance-heading" [attr.aria-busy]="!primaryBalance && !balanceError">
       <div class="balance-top">
-        <p>Total Balance</p>
+        <p id="balance-heading">Available balance</p>
         <button
           type="button"
           class="eye"
@@ -38,10 +38,40 @@
           (click)="toggleBalances()">
           <ion-icon [name]="balancesHidden ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
         </button>
-        <span>Net Worth</span>
+        <span>All time</span>
       </div>
-      <h2>{{ formatMoney(totalBalance) }}</h2>
-      <p class="balance-note">Balance starts at zero until income, savings, or an opening balance is added.</p>
+
+      <ng-container *ngIf="primaryBalance as primary; else balanceFallback">
+        <h2 [class.negative]="primary.available < 0 && !balancesHidden">{{ formatMoney(primary.available, primary.currency) }}</h2>
+
+        <dl class="balance-stats">
+          <div>
+            <dt>Income this month</dt>
+            <dd>{{ formatMoney(primary.incomeThisMonth, primary.currency) }}</dd>
+          </div>
+          <div>
+            <dt>Spent this month</dt>
+            <dd>{{ formatMoney(primary.expensesThisMonth, primary.currency) }}</dd>
+          </div>
+        </dl>
+
+        <p class="balance-others" *ngIf="otherBalances.length">Also: {{ otherBalancesLabel }}</p>
+        <p class="balance-note" *ngIf="isBalanceEmpty">Add your income to see how much you have left to spend after expenses and savings.</p>
+      </ng-container>
+
+      <ng-template #balanceFallback>
+        <div class="balance-error" *ngIf="balanceError; else balanceSkeleton" role="alert">
+          <p class="balance-note">{{ balanceError }}</p>
+          <button type="button" class="view-all" (click)="retryBalance()">Try again</button>
+        </div>
+
+        <ng-template #balanceSkeleton>
+          <div class="balance-skeleton" aria-label="Loading your balance">
+            <ion-skeleton-text [animated]="true" style="width: 60%; height: 34px"></ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 85%; height: 14px"></ion-skeleton-text>
+          </div>
+        </ng-template>
+      </ng-template>
     </section>
 
     <div class="quick-actions">
@@ -114,8 +144,23 @@
       </ng-container>
     </section>
 
-    <!-- Daily AI nudge -->
-    <button type="button" class="ai-nudge" *ngIf="nudge" (click)="openNudge()">
+    <!-- Daily AI nudge: today's AI tip when the backend has one, otherwise the local nudge -->
+    <button type="button" class="ai-nudge" *ngIf="aiTip" (click)="openNudge()">
+      <span class="ai-icon">
+        <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
+      </span>
+      <span class="nudge-text">
+        <span class="nudge-label">Daily AI Nudge</span>
+        <strong>Today's tip</strong>
+        <span class="nudge-message">{{ aiTip }}</span>
+        <span class="nudge-action">
+          Ask Jangora AI
+          <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+        </span>
+      </span>
+    </button>
+
+    <button type="button" class="ai-nudge" *ngIf="!aiTip && nudge" (click)="openNudge()">
       <span class="ai-icon">
         <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
       </span>

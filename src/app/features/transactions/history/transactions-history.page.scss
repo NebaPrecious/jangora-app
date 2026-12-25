@@ -92,7 +92,7 @@
 
 .segmented {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   padding: 10px;
   border-radius: var(--app-radius-lg);
@@ -105,7 +105,9 @@
   border: 1px solid rgba(var(--ion-color-primary-rgb), 0.14);
   background: var(--app-surface-muted);
   color: var(--app-text-body);
+  font-size: 14px;
   font-weight: 800;
+  padding: 0 4px;
 }
 
 .segmented button.active {
@@ -220,6 +222,26 @@
 
 .transaction-row.savings strong {
   color: var(--ion-color-success);
+}
+
+.transaction-row.income .transaction-icon {
+  background: rgba(var(--ion-color-secondary-rgb), 0.14);
+  color: var(--ion-color-secondary);
+}
+
+.transaction-row.income strong {
+  color: var(--ion-color-success);
+}
+
+.inline-notice {
+  margin: 0 0 var(--app-space-sm);
+  padding: 12px 14px;
+  border-radius: var(--app-radius-md);
+  border: 1px solid rgba(var(--ion-color-warning-rgb), 0.32);
+  background: rgba(var(--ion-color-warning-rgb), 0.12);
+  color: var(--app-text-body);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .chevron {

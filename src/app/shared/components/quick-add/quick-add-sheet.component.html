@@ -5,6 +5,9 @@
         <button type="button" role="tab" [class.active]="mode === 'expense'" [attr.aria-selected]="mode === 'expense'" (click)="setMode('expense')">
           Expense
         </button>
+        <button type="button" role="tab" [class.active]="mode === 'income'" [attr.aria-selected]="mode === 'income'" (click)="setMode('income')">
+          Income
+        </button>
         <button type="button" role="tab" [class.active]="mode === 'savings'" [attr.aria-selected]="mode === 'savings'" (click)="setMode('savings')">
           Savings
         </button>
@@ -38,6 +41,27 @@
           <span>Add</span>
         </button>
       </div>
+    </section>
+
+    <!-- Income: source -->
+    <section *ngIf="mode === 'income'" aria-label="Income source">
+      <p class="label">Source</p>
+      <div class="chip-row">
+        <button
+          type="button"
+          class="chip wide"
+          *ngFor="let source of incomeSources"
+          [class.selected]="incomeSource === source"
+          [attr.aria-pressed]="incomeSource === source"
+          (click)="incomeSource = source">
+          <ion-icon [name]="incomeSourceIcons[source]" aria-hidden="true"></ion-icon>
+          <span>{{ source }}</span>
+        </button>
+      </div>
+      <button type="button" class="more-link" (click)="openFullIncomeForm()">
+        Set a date, currency or repeat label
+        <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
     </section>
 
     <!-- Savings: destination -->
@@ -78,7 +102,7 @@
       </div>
     </section>
 
-    <section aria-label="Payment method">
+    <section *ngIf="mode !== 'income'" aria-label="Payment method">
       <p class="label">{{ mode === 'expense' ? 'Paid with' : 'Paid from' }}</p>
       <div class="chip-row">
         <button

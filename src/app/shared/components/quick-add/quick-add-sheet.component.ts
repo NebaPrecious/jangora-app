@@ -1,36 +1,45 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, Input, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { IonButton, IonContent, IonIcon, IonSpinner, ModalController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
   addCircleOutline,
   backspaceOutline,
   bagHandleOutline,
+  briefcaseOutline,
   businessOutline,
   carOutline,
   cardOutline,
   cashOutline,
   checkmarkCircle,
+  chevronForwardOutline,
   closeOutline,
   ellipsisHorizontalCircleOutline,
+  ellipsisHorizontalOutline,
   filmOutline,
   flagOutline,
   flashOutline,
+  giftOutline,
+  laptopOutline,
   medkitOutline,
   phonePortraitOutline,
   restaurantOutline,
+  storefrontOutline,
   walletOutline,
 } from 'ionicons/icons';
 
 import { CategoryInfo } from '../../../core/models/categories';
+import { toLocalDateKey } from '../../../core/models/local-date';
 import { CategoriesService } from '../../../core/services/categories.service';
 import { openAddCategory } from '../add-category/add-category.component';
 import { PAYMENT_METHODS, PaymentMethod } from '../../../core/models/payment-method';
 import { ExpenseCategory, ExpensesService } from '../../../core/services/expenses.service';
+import { INCOME_SOURCE_ICONS, INCOME_SOURCES, IncomeService, IncomeSource } from '../../../core/services/income.service';
 import { SavingsGoal, SavingsService } from '../../../core/services/savings.service';
 
-export type QuickAddMode = 'expense' | 'savings';
+export type QuickAddMode = 'expense' | 'income' | 'savings';
 
 export interface QuickAddResult {
   kind: QuickAddMode;
@@ -42,8 +51,8 @@ export interface QuickAddResult {
 }
 
 /**
- * Bottom sheet for logging an expense or a saving in about 3 taps:
- * type the amount, pick a category (or goal), save.
+ * Bottom sheet for logging an expense, an income or a saving in about 3 taps:
+ * type the amount, pick a category (or source, or goal), save.
  */
 @Component({
   selector: 'app-quick-add-sheet',
@@ -57,6 +66,8 @@ export class QuickAddSheetComponent implements OnInit {
   private readonly expensesService = inject(ExpensesService);
   private readonly savingsService = inject(SavingsService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly incomeService = inject(IncomeService);
+  private readonly router = inject(Router);
 
   @Input() mode: QuickAddMode = 'expense';
   @Input() currency = 'XAF';
@@ -67,6 +78,9 @@ export class QuickAddSheetComponent implements OnInit {
 
   amountText = '';
   category: ExpenseCategory | null = null;
+  readonly incomeSources = INCOME_SOURCES;
+  readonly incomeSourceIcons = INCOME_SOURCE_ICONS;
+  incomeSource: IncomeSource = 'Salary';
   goalId: string | null = null;
   /** "+ New goal": save towards a new reason typed right here. */
   creatingGoal = false;
@@ -84,19 +98,25 @@ export class QuickAddSheetComponent implements OnInit {
       addCircleOutline,
       backspaceOutline,
       bagHandleOutline,
+      briefcaseOutline,
       businessOutline,
       carOutline,
       cardOutline,
       cashOutline,
       checkmarkCircle,
+      chevronForwardOutline,
       closeOutline,
       ellipsisHorizontalCircleOutline,
+      ellipsisHorizontalOutline,
       filmOutline,
       flagOutline,
       flashOutline,
+      giftOutline,
+      laptopOutline,
       medkitOutline,
       phonePortraitOutline,
       restaurantOutline,
+      storefrontOutline,
       walletOutline,
     });
   }
@@ -134,7 +154,7 @@ export class QuickAddSheetComponent implements OnInit {
   }
 
   get canSave(): boolean {
-    return this.amount > 0 && (this.mode === 'savings' || !!this.category) && !this.saving;
+    return this.amount > 0 && (this.mode !== 'expense' || !!this.category) && !this.saving;
   }
 
   private validateNewGoal(): string {
@@ -146,7 +166,7 @@ export class QuickAddSheetComponent implements OnInit {
   }
 
   get saveLabel(): string {
-    const what = this.mode === 'expense' ? 'Save expense' : 'Save to savings';
+    const what = this.mode === 'expense' ? 'Save expense' : this.mode === 'income' ? 'Save income' : 'Save to savings';
     return this.amount > 0 ? `${what} · ${this.currency} ${this.formattedAmount}` : what;
   }
 
@@ -183,6 +203,13 @@ export class QuickAddSheetComponent implements OnInit {
     void this.modalController.dismiss(null, 'cancel');
   }
 
+  /** Income needs more than the sheet offers (date, currency, repeat label): hand over to the full form. */
+  async openFullIncomeForm(): Promise<void> {
+    const returnTo = this.router.url.split('?')[0] || '/home';
+    await this.modalController.dismiss(null, 'cancel');
+    await this.router.navigate(['/income/add'], { queryParams: { returnTo } });
+  }
+
   async save(): Promise<void> {
     if (!this.canSave) {
       this.errorMessage = this.amount <= 0 ? 'Enter an amount first.' : 'Pick a category.';
@@ -197,7 +224,10 @@ export class QuickAddSheetComponent implements OnInit {
     this.saving = true;
     this.errorMessage = '';
     const note = this.note.trim() || null;
-    const date = new Date().toISOString();
+    const now = new Date();
+    // Expenses and income store a full timestamp; savings only accept the user's LOCAL calendar day.
+    const date = now.toISOString();
+    const savingsDate = toLocalDateKey(now);
 
     try {
       if (this.mode === 'expense') {
@@ -215,7 +245,21 @@ export class QuickAddSheetComponent implements OnInit {
         return;
       }
 
-      const payload = { amount: this.amount.toFixed(2), currency: this.currency, date, note, paymentMethod: this.paymentMethod };
+      if (this.mode === 'income') {
+        await this.incomeService.createIncome({
+          amount: this.amount.toFixed(2),
+          currency: this.currency,
+          source: this.incomeSource,
+          date,
+          note,
+          isRecurring: false,
+          recurrenceType: null,
+        });
+        await this.modalController.dismiss({ kind: 'income', amount: this.amount } satisfies QuickAddResult, 'saved');
+        return;
+      }
+
+      const payload = { amount: this.amount.toFixed(2), currency: this.currency, date: savingsDate, note, paymentMethod: this.paymentMethod };
       if (this.creatingGoal) {
         const goal = await this.savingsService.createGoal({
           name: this.newGoalName.trim(),

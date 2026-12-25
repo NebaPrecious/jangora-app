@@ -15,7 +15,7 @@
 .mode-switch {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   padding: 4px;
   border-radius: 16px;
   background: var(--app-surface-muted);
@@ -290,4 +290,20 @@
       font-weight: 800;
     }
   }
+}
+
+.more-link {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  color: var(--ion-color-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
 }

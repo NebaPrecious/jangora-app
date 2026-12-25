@@ -52,11 +52,15 @@ export class QuickAddService {
     } else if (data.kind === 'savings' && (await this.celebrateStreak(streakBefore))) {
       // celebrated
     } else {
-      await this.feedbackService.success(
-        data.kind === 'expense' ? 'Expense saved' : data.newGoal ? `Goal "${data.newGoal}" created and savings added` : 'Savings added',
-      );
+      await this.feedbackService.success(this.successMessage(data));
     }
     return data;
+  }
+
+  private successMessage(data: QuickAddResult): string {
+    if (data.kind === 'expense') return 'Expense saved';
+    if (data.kind === 'income') return 'Income saved';
+    return data.newGoal ? `Goal "${data.newGoal}" created and savings added` : 'Savings added';
   }
 
   /** Shows a streak milestone or new-badge celebration. Returns true if one was shown. */

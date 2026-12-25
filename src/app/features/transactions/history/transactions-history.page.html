@@ -10,7 +10,7 @@
       <div>
         <p class="eyebrow">Dashboard</p>
         <h1>Transactions</h1>
-        <p>Review spending and savings activity in one timeline.</p>
+        <p>Review spending, income and savings activity in one timeline.</p>
       </div>
       <button type="button" class="app-refresh-btn" [class.spinning]="isRetrying" (click)="loadTransactions(false)" [disabled]="isRetrying" aria-label="Refresh transactions">
         <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
@@ -18,11 +18,12 @@
       </button>
     </header>
 
-    <div class="segmented">
+    <div class="segmented" role="group" aria-label="Filter transactions">
       <button
         type="button"
         *ngFor="let filter of filters"
         [class.active]="activeFilter === filter"
+        [attr.aria-pressed]="activeFilter === filter"
         (click)="setFilter(filter)">
         {{ filterLabel(filter) }}
       </button>
@@ -38,10 +39,19 @@
       <button type="button" (click)="loadTransactions(false)">Try again</button>
     </div>
 
+    <p class="inline-notice" *ngIf="!isLoading && !errorMessage && incomeErrorMessage" role="status">{{ incomeErrorMessage }}</p>
+
     <div class="state-card empty" *ngIf="!isLoading && !errorMessage && visibleTransactions.length === 0" aria-live="polite">
       <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
-      <h2>No transactions here yet</h2>
-      <p>Add an expense or savings entry and it will appear in this timeline.</p>
+      <ng-container *ngIf="activeFilter === 'income'; else genericEmpty">
+        <h2>No income recorded yet</h2>
+        <p>Record money you receive, like a salary or a sale, and it will appear here.</p>
+        <button type="button" (click)="addIncome()">Add income</button>
+      </ng-container>
+      <ng-template #genericEmpty>
+        <h2>No transactions here yet</h2>
+        <p>Add an expense, income or savings entry and it will appear in this timeline.</p>
+      </ng-template>
     </div>
 
     <ul class="transaction-list" *ngIf="!isLoading && !errorMessage && visibleTransactions.length">
@@ -50,10 +60,11 @@
           type="button"
           class="transaction-row"
           [class.savings]="transaction.type === 'savings'"
+          [class.income]="transaction.type === 'income'"
           [style.animationDelay.ms]="i * 35"
           (click)="openTransaction(transaction)">
           <span class="transaction-icon">
-            <ion-icon [name]="transaction.type === 'expense' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'" aria-hidden="true"></ion-icon>
+            <ion-icon [name]="transactionIcon(transaction)" aria-hidden="true"></ion-icon>
           </span>
           <span class="transaction-info">
             <h2>{{ transaction.categoryOrGoal }}</h2>

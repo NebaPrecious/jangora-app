@@ -16,6 +16,10 @@ import { UserStateService } from '../../../core/services/user-state.service';
 import { BudgetService } from '../../../core/services/budget.service';
 import { NotificationsService } from '../../../core/services/notifications.service';
 import { QuickAddService } from '../../../core/services/quick-add.service';
+import { BalanceService } from '../../../core/services/balance.service';
+import { BalancePrivacyService } from '../../../core/services/balance-privacy.service';
+import { DailyTipService } from '../../../core/services/daily-tip.service';
+import { IncomeService } from '../../../core/services/income.service';
 import { HomePage } from './home.page';
 
 describe('HomePage', () => {
@@ -107,11 +111,28 @@ describe('HomePage', () => {
   const quickAddService = {
     open: jasmine.createSpy('open').and.resolveTo(null),
   };
+  const balanceResponse = {
+    preferredCurrency: 'XAF',
+    balances: [
+      { currency: 'XAF', income: 300000, expenses: 75000, savings: 25000, available: 200000, incomeThisMonth: 150000, expensesThisMonth: 30000 },
+      { currency: 'USD', income: 100, expenses: 40, savings: 0, available: 60, incomeThisMonth: 0, expensesThisMonth: 0 },
+    ],
+  };
+  const balanceService = { getBalance: jasmine.createSpy('getBalance') };
+  const incomeRefreshSubject = new Subject<number>();
+  const incomeService = { refresh$: incomeRefreshSubject.asObservable() };
+  const dailyTipService = { getTodayTip: jasmine.createSpy('getTodayTip') };
+  const balancePrivacy = { hidden$: new BehaviorSubject(false), toggle: () => balancePrivacy.hidden$.next(!balancePrivacy.hidden$.value) };
   const userPreferencesService = {
     getPreferences: jasmine.createSpy('getPreferences').and.returnValue({ preferredCurrency: 'XAF' }),
   };
 
   beforeEach(async () => {
+    balanceService.getBalance.calls.reset();
+    balanceService.getBalance.and.resolveTo(balanceResponse);
+    dailyTipService.getTodayTip.calls.reset();
+    dailyTipService.getTodayTip.and.resolveTo(null);
+    balancePrivacy.hidden$.next(false);
     TestBed.configureTestingModule({
       imports: [HomePage, RouterTestingModule],
       providers: [
@@ -126,6 +147,10 @@ describe('HomePage', () => {
         { provide: QuickAddService, useValue: quickAddService },
         { provide: CategoriesService, useValue: categoriesServiceFake },
         { provide: StreakService, useValue: streakServiceFake },
+        { provide: BalanceService, useValue: balanceService },
+        { provide: IncomeService, useValue: incomeService },
+        { provide: DailyTipService, useValue: dailyTipService },
+        { provide: BalancePrivacyService, useValue: balancePrivacy },
         { provide: MenuController, useValue: { open: jasmine.createSpy('open').and.resolveTo(true) } },
       ],
     });
@@ -142,6 +167,7 @@ describe('HomePage', () => {
 
   it('should expose the main dashboard quick actions', () => {
     expect(component.quickActions.map((action) => action.label)).toEqual([
+      'Add Income',
       'Add Expense',
       'Add Savings',
       'View Budget'
@@ -163,9 +189,78 @@ describe('HomePage', () => {
     expect(component.recentTransactions[0].category).toBe('Food');
   });
 
-  it('should keep total balance at zero until a real balance source exists', () => {
-    expect(component.totalBalance).toBe(0);
-    expect(component.formatMoney(component.totalBalance)).toBe('XAF 0');
+  it('shows the available balance of the preferred currency with this-month income and spend', () => {
+    fixture.detectChanges();
+    const card: HTMLElement = fixture.nativeElement.querySelector('.balance-card');
+
+    expect(balanceService.getBalance).toHaveBeenCalled();
+    expect(component.primaryBalance?.available).toBe(200000);
+    expect(card.querySelector('h2')?.textContent).toContain(`XAF ${(200000).toLocaleString()}`);
+    expect(card.querySelector('.balance-stats')?.textContent).toContain(`XAF ${(150000).toLocaleString()}`);
+    expect(card.querySelector('.balance-stats')?.textContent).toContain(`XAF ${(30000).toLocaleString()}`);
+  });
+
+  it('lists other currencies on a small "Also" line instead of adding them up', () => {
+    fixture.detectChanges();
+
+    expect(component.otherBalancesLabel).toBe('USD 60');
+    expect(fixture.nativeElement.querySelector('.balance-others').textContent).toContain('Also: USD 60');
+  });
+
+  it('masks balance amounts when balances are hidden', () => {
+    component.toggleBalances();
+    fixture.detectChanges();
+
+    const card: HTMLElement = fixture.nativeElement.querySelector('.balance-card');
+    expect(card.querySelector('h2')?.textContent).toContain('XAF ••••');
+    expect(card.textContent).not.toContain((200000).toLocaleString());
+    expect(component.otherBalancesLabel).toBe('USD ••••');
+  });
+
+  it('shows a negative balance with a minus sign', () => {
+    expect(component.formatMoney(-2000, 'XAF')).toBe(`-XAF ${(2000).toLocaleString()}`);
+  });
+
+  it('shows a friendly error with retry when the balance fails, without breaking the page', async () => {
+    balanceService.getBalance.and.rejectWith(new Error('boom'));
+    component.retryBalance();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const card: HTMLElement = fixture.nativeElement.querySelector('.balance-card');
+    expect(component.balance).toBeNull();
+    expect(card.querySelector('.balance-error')?.textContent).toContain('We could not load your balance right now.');
+    expect(component.recentTransactions.length).toBe(1);
+
+    balanceService.getBalance.and.resolveTo(balanceResponse);
+    (card.querySelector('.balance-error button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(component.primaryBalance?.available).toBe(200000);
+  });
+
+  it('reloads the balance when income, expenses or savings change', async () => {
+    balanceService.getBalance.calls.reset();
+
+    incomeRefreshSubject.next(1);
+    await fixture.whenStable();
+    expect(balanceService.getBalance).toHaveBeenCalledTimes(1);
+
+    refreshSubject.next(2);
+    await fixture.whenStable();
+    savingsRefreshSubject.next(3);
+    await fixture.whenStable();
+    expect(balanceService.getBalance).toHaveBeenCalledTimes(3);
+  });
+
+  it('falls back to the local nudge when there is no AI tip', () => {
+    fixture.detectChanges();
+    expect(component.aiTip).toBeNull();
+    expect(fixture.nativeElement.querySelector('.ai-nudge').textContent).toContain('Food is at 90%');
+  });
+
+  it('opens the quick-add sheet in income mode from Add Income', () => {
+    component.handleQuickAction('add-income');
+    expect(quickAddService.open).toHaveBeenCalledWith('income');
   });
 
   it('should show budget health from the budget evaluation', () => {
@@ -195,5 +290,34 @@ describe('HomePage', () => {
     component.viewAllTransactions();
 
     expect(navigateSpy).toHaveBeenCalledWith('/transactions');
+  });
+
+  describe('with an AI tip', () => {
+    beforeEach(async () => {
+      dailyTipService.getTodayTip.and.resolveTo('You spent 20% less on food this week. Nice work.');
+      dailyTipService.getTodayTip.calls.reset();
+      fixture = TestBed.createComponent(HomePage);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it('shows the AI tip in the nudge card instead of the local nudge', () => {
+      const cards: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.ai-nudge'));
+      expect(cards.length).toBe(1);
+      expect(cards[0].textContent).toContain('You spent 20% less on food this week.');
+      expect(cards[0].textContent).not.toContain('Food is at 90%');
+    });
+
+    it('asks for the tip only once per day and opens the chat from it', async () => {
+      await component.ionViewWillEnter();
+      expect(dailyTipService.getTodayTip).toHaveBeenCalledTimes(1);
+
+      const router = TestBed.inject(Router);
+      const navigateSpy = spyOn(router, 'navigateByUrl');
+      component.openNudge();
+      expect(navigateSpy).toHaveBeenCalledWith('/chat');
+    });
   });
 });
