@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
@@ -6,11 +6,13 @@ import { API_BASE_URL } from '../api/api.config';
 
 /**
  * Alert endpoints:
- *   GET   /notifications              -> AppNotification[] (newest first)
- *   PATCH /notifications/:id/read     -> AppNotification
- *   POST  /notifications/read-all     -> { updated: number }
- *   GET   /notifications/settings     -> NotificationSettings
- *   PUT   /notifications/settings     -> NotificationSettings
+ *   GET  /notifications?page=&limit=  -> { data: ApiNotification[], meta: { page, limit, total, totalPages, unreadCount } }
+ *   GET  /notifications/unread-count  -> { unreadCount }
+ *   POST /notifications/:id/read      -> ApiNotification
+ *   POST /notifications/read-all      -> { updated: number }
+ *   GET  /notifications/settings      -> NotificationSettings
+ *   PUT  /notifications/settings      -> NotificationSettings
+ * Server types are snake_case (budget_warning) and are mapped to the app's kebab-case kinds.
  * Push delivery (FCM) is the backend's job; daily reminders are scheduled on
  * the device by LocalRemindersService.
  */
@@ -36,6 +38,60 @@ export interface AppNotification {
   /** Where tapping the alert should take the user. */
   route: string | null;
 }
+
+export interface NotificationPage {
+  items: AppNotification[];
+  page: number;
+  totalPages: number;
+  total: number;
+  unreadCount: number;
+}
+
+interface ApiNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  route: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+interface ApiNotificationList {
+  data: ApiNotification[];
+  meta: { page: number; limit: number; total: number; totalPages: number; unreadCount: number };
+}
+
+/** Server type -> app kind. Anything unknown shows as a general "system" alert. */
+const SERVER_TYPES: Record<string, NotificationKind> = {
+  daily_spending_reminder: 'daily-spending',
+  daily_savings_nudge: 'daily-savings',
+  budget_warning: 'budget-warning',
+  budget_exceeded: 'budget-exceeded',
+  weekly_digest: 'weekly-digest',
+  monthly_report: 'monthly-report',
+  savings_streak: 'savings-streak',
+  goal_achieved: 'goal-achieved',
+};
+
+export function mapNotificationType(type: string | null | undefined): AppNotificationType {
+  return (type && SERVER_TYPES[type]) || 'system';
+}
+
+export function mapNotification(raw: ApiNotification): AppNotification {
+  return {
+    id: raw.id,
+    type: mapNotificationType(raw.type),
+    title: raw.title,
+    body: raw.body,
+    createdAt: raw.createdAt,
+    read: !!raw.readAt,
+    route: raw.route ?? null,
+  };
+}
+
+/** Last settings seen or saved on this device, used when the server cannot be reached. */
+const SETTINGS_CACHE_KEY = 'jangora.notificationSettings';
 
 export interface NotificationSettings {
   enabled: Record<NotificationKind, boolean>;
@@ -108,27 +164,47 @@ export class NotificationsService {
   private readonly unreadCountSubject = new BehaviorSubject<number>(0);
   readonly unreadCount$ = this.unreadCountSubject.asObservable();
 
-  async getNotifications(): Promise<AppNotification[]> {
+  /** Last known number of unread alerts. */
+  get unreadCount(): number {
+    return this.unreadCountSubject.getValue();
+  }
+
+  async getNotificationPage(page = 1, limit = 30): Promise<NotificationPage> {
     try {
-      const items = await firstValueFrom(this.http.get<AppNotification[]>(`${this.apiBaseUrl}/notifications`));
-      this.unreadCountSubject.next(items.filter((item) => !item.read).length);
-      return items;
+      const params = new HttpParams().set('page', page).set('limit', limit);
+      const result = await firstValueFrom(this.http.get<ApiNotificationList>(`${this.apiBaseUrl}/notifications`, { params }));
+      const items = (result?.data ?? []).map(mapNotification);
+      const unreadCount = result?.meta?.unreadCount ?? items.filter((item) => !item.read).length;
+      this.unreadCountSubject.next(unreadCount);
+      return {
+        items,
+        page: result?.meta?.page ?? page,
+        totalPages: result?.meta?.totalPages ?? 1,
+        total: result?.meta?.total ?? items.length,
+        unreadCount,
+      };
     } catch {
       throw new Error('We could not load your alerts. Please try again.');
     }
   }
 
+  /** Newest alerts first (first page). */
+  async getNotifications(): Promise<AppNotification[]> {
+    return (await this.getNotificationPage()).items;
+  }
+
   /** Refreshes the unread badge without throwing (used by the home screen bell). */
   async refreshUnreadCount(): Promise<void> {
     try {
-      await this.getNotifications();
+      const result = await firstValueFrom(this.http.get<{ unreadCount: number }>(`${this.apiBaseUrl}/notifications/unread-count`));
+      this.unreadCountSubject.next(Math.max(0, Number(result?.unreadCount) || 0));
     } catch {
       // Keep the last known count.
     }
   }
 
   async markAsRead(id: string): Promise<void> {
-    await firstValueFrom(this.http.patch<AppNotification>(`${this.apiBaseUrl}/notifications/${id}/read`, {}));
+    await firstValueFrom(this.http.post<ApiNotification>(`${this.apiBaseUrl}/notifications/${encodeURIComponent(id)}/read`, {}));
     this.unreadCountSubject.next(Math.max(0, this.unreadCountSubject.getValue() - 1));
   }
 
@@ -139,17 +215,50 @@ export class NotificationsService {
 
   async getSettings(): Promise<NotificationSettings> {
     try {
-      return await firstValueFrom(this.http.get<NotificationSettings>(`${this.apiBaseUrl}/notifications/settings`));
+      const settings = this.withDefaults(
+        await firstValueFrom(this.http.get<NotificationSettings>(`${this.apiBaseUrl}/notifications/settings`)),
+      );
+      this.cacheSettings(settings);
+      return settings;
     } catch {
       throw new Error('We could not load your notification settings.');
     }
   }
 
   async saveSettings(settings: NotificationSettings): Promise<NotificationSettings> {
+    // Remember the choice on this device first, so reminders follow it even if the server is down.
+    this.cacheSettings(settings);
     try {
-      return await firstValueFrom(this.http.put<NotificationSettings>(`${this.apiBaseUrl}/notifications/settings`, settings));
+      const saved = this.withDefaults(
+        await firstValueFrom(this.http.put<NotificationSettings>(`${this.apiBaseUrl}/notifications/settings`, settings)),
+      );
+      this.cacheSettings(saved);
+      return saved;
     } catch {
       throw new Error('We could not save your notification settings. Please try again.');
     }
+  }
+
+  /** Settings last seen or saved on this device, or null. */
+  getCachedSettings(): NotificationSettings | null {
+    try {
+      const raw = localStorage.getItem(SETTINGS_CACHE_KEY);
+      return raw ? this.withDefaults(JSON.parse(raw) as Partial<NotificationSettings>) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private cacheSettings(settings: NotificationSettings): void {
+    try {
+      localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(settings));
+    } catch {
+      // Storage full or unavailable: nothing else to do.
+    }
+  }
+
+  private withDefaults(settings: Partial<NotificationSettings> | null | undefined): NotificationSettings {
+    const defaults = defaultNotificationSettings();
+    return { ...defaults, ...(settings ?? {}), enabled: { ...defaults.enabled, ...(settings?.enabled ?? {}) } };
   }
 }

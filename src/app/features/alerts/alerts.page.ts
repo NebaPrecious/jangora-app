@@ -49,6 +49,8 @@ const TYPE_STYLE: Record<AppNotificationType, { icon: string; tile: string }> = 
   system: { icon: 'sparkles-outline', tile: '' },
 };
 
+const PAGE_SIZE = 30;
+
 /** Alert history behind the bell icon (doc 3.1 "Notifications"). */
 @Component({
   selector: 'app-alerts',
@@ -75,8 +77,13 @@ export class AlertsPage implements OnInit {
 
   groups: AlertGroup[] = [];
   loading = true;
+  loadingMore = false;
   errorMessage = '';
+  loadMoreError = '';
   unread = 0;
+  private items: AppNotification[] = [];
+  private page = 1;
+  private totalPages = 1;
 
   constructor() {
     addIcons({
@@ -119,6 +126,29 @@ export class AlertsPage implements OnInit {
     return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(date);
   }
 
+  get hasMore(): boolean {
+    return this.page < this.totalPages;
+  }
+
+  async loadMore(): Promise<void> {
+    if (this.loadingMore || !this.hasMore) return;
+    this.loadingMore = true;
+    this.loadMoreError = '';
+    try {
+      const result = await this.notificationsService.getNotificationPage(this.page + 1, PAGE_SIZE);
+      const known = new Set(this.items.map((item) => item.id));
+      this.items = [...this.items, ...result.items.filter((item) => !known.has(item.id))];
+      this.page = result.page;
+      this.totalPages = result.totalPages;
+      this.unread = result.unreadCount;
+      this.buildGroups();
+    } catch {
+      this.loadMoreError = 'We could not load older alerts. Please try again.';
+    } finally {
+      this.loadingMore = false;
+    }
+  }
+
   async open(item: AppNotification): Promise<void> {
     if (!item.read) {
       item.read = true;
@@ -143,21 +173,29 @@ export class AlertsPage implements OnInit {
   private async load(showSkeleton = true): Promise<void> {
     this.loading = showSkeleton;
     this.errorMessage = '';
+    this.loadMoreError = '';
     try {
-      const items = await this.notificationsService.getNotifications();
-      this.unread = items.filter((item) => !item.read).length;
-      const startOfToday = new Date();
-      startOfToday.setHours(0, 0, 0, 0);
-      const today = items.filter((item) => new Date(item.createdAt) >= startOfToday);
-      const earlier = items.filter((item) => new Date(item.createdAt) < startOfToday);
-      this.groups = [
-        { label: 'Today', items: today },
-        { label: 'Earlier', items: earlier },
-      ].filter((group) => group.items.length);
+      const result = await this.notificationsService.getNotificationPage(1, PAGE_SIZE);
+      this.items = result.items;
+      this.page = result.page;
+      this.totalPages = result.totalPages;
+      this.unread = result.unreadCount;
+      this.buildGroups();
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not load your alerts.';
     } finally {
       this.loading = false;
     }
+  }
+
+  private buildGroups(): void {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const today = this.items.filter((item) => new Date(item.createdAt) >= startOfToday);
+    const earlier = this.items.filter((item) => new Date(item.createdAt) < startOfToday);
+    this.groups = [
+      { label: 'Today', items: today },
+      { label: 'Earlier', items: earlier },
+    ].filter((group) => group.items.length);
   }
 }

@@ -103,9 +103,11 @@ export class BudgetSetupPage implements OnInit {
 
   async ngOnInit(): Promise<void> {
     this.categories = await this.categoriesService.load();
-    this.currency = this.userPreferencesService.getPreferences()?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
+    const preferred = this.userPreferencesService.getPreferences()?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
+    // Edit the currency open on the budget screen (the preferred one by default).
+    this.currency = this.budgetService.viewedCurrency || preferred;
     try {
-      const budget = await this.budgetService.getCurrentBudget();
+      const budget = await this.budgetService.getCurrentBudget(this.budgetService.viewedCurrency ?? undefined);
       if (budget) {
         this.isEditing = true;
         this.currency = budget.currency || this.currency;
@@ -172,7 +174,6 @@ export class BudgetSetupPage implements OnInit {
       return;
     }
 
-    const now = new Date();
     const categoryBudgets: Partial<Record<ExpenseCategory, string>> = {};
     this.categories.forEach((item) => {
       const value = Number(this.categoryAmounts[item.id] || 0);
@@ -184,8 +185,6 @@ export class BudgetSetupPage implements OnInit {
     this.saving = true;
     try {
       await this.budgetService.saveCurrentBudget({
-        month: now.getMonth() + 1,
-        year: now.getFullYear(),
         totalBudget: this.total.toFixed(2),
         currency: this.currency,
         categoryBudgets,

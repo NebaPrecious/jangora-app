@@ -47,7 +47,7 @@ export function buildDailyNudge(input: {
   if (over) {
     return {
       title: `Over budget on ${over.category}`,
-      message: `You're ${over.percentUsed - 100}% over your ${over.category} budget. ${CATEGORY_TIPS[over.category] ?? ''}`.trim(),
+      message: `You're ${Math.round(over.percentUsed - 100)}% over your ${over.category} budget. ${CATEGORY_TIPS[over.category] ?? ''}`.trim(),
       route: '/budget',
       actionLabel: 'See budget',
     };
@@ -56,8 +56,8 @@ export function buildDailyNudge(input: {
   const warning = evaluation?.categories.find((item) => item.status === 'warning');
   if (warning && evaluation) {
     return {
-      title: `${warning.category} is at ${warning.percentUsed}%`,
-      message: `${evaluation.daysLeft} days left this month. Slowing down on ${warning.category.toLowerCase()} now keeps you on track.`,
+      title: `${warning.category} is at ${Math.round(warning.percentUsed)}%`,
+      message: `${evaluation.daysLeft} ${evaluation.daysLeft === 1 ? 'day' : 'days'} left this ${evaluation.period === 'week' ? 'week' : 'month'}. Slowing down on ${warning.category.toLowerCase()} now keeps you on track.`,
       route: '/budget',
       actionLabel: 'See budget',
     };

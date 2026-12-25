@@ -14,20 +14,35 @@ describe('insights', () => {
     status: 'on-track',
     daysLeft: 9,
     dailyAllowance: 5,
-    categories: [{ category: 'Food', budget: 100, spent: percentUsed, percentUsed, status }],
+    categories: [{ category: 'Food & Drinks', budget: 100, spent: percentUsed, remaining: 100 - percentUsed, percentUsed, status }],
     suggestions: [],
   });
 
   it('puts overspending first', () => {
     const nudge = buildDailyNudge({ evaluation: evaluation('over', 130), summary: null, recent: [], closestGoal: null });
-    expect(nudge.title).toBe('Over budget on Food');
+    expect(nudge.title).toBe('Over budget on Food & Drinks');
     expect(nudge.message).toContain('30% over');
     expect(nudge.route).toBe('/budget');
   });
 
   it('warns when a category is near its limit', () => {
     const nudge = buildDailyNudge({ evaluation: evaluation('warning', 85), summary: null, recent: [], closestGoal: null });
-    expect(nudge.title).toBe('Food is at 85%');
+    expect(nudge.title).toBe('Food & Drinks is at 85%');
+    expect(nudge.message).toContain('9 days left this month');
+  });
+
+  it('rounds the one-decimal percentages the server sends', () => {
+    const over = buildDailyNudge({ evaluation: evaluation('over', 123.4), summary: null, recent: [], closestGoal: null });
+    expect(over.message).toContain('23% over');
+
+    const warning = buildDailyNudge({ evaluation: evaluation('warning', 72.6), summary: null, recent: [], closestGoal: null });
+    expect(warning.title).toBe('Food & Drinks is at 73%');
+  });
+
+  it('talks about the week for a weekly evaluation', () => {
+    const weekly = { ...evaluation('warning', 80), period: 'week' as const, daysLeft: 1 };
+    const nudge = buildDailyNudge({ evaluation: weekly, summary: null, recent: [], closestGoal: null });
+    expect(nudge.message).toContain('1 day left this week');
   });
 
   it('asks to log today when nothing was added today', () => {

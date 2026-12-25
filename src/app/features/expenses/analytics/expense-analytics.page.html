@@ -43,13 +43,13 @@
       <section class="app-card compare">
         <div>
           <p class="label">This month</p>
-          <h2>{{ money(summary?.totalSpentThisMonth || 0) }}</h2>
-          <p class="sub">{{ summary?.transactionCountThisMonth || 0 }} transactions</p>
+          <h2>{{ money(month?.total || 0) }}</h2>
+          <p class="sub">{{ month?.transactionCount || 0 }} transactions</p>
         </div>
         <div class="change" *ngIf="hasPreviousMonth" [class.up]="change > 0" [class.down]="change <= 0">
           <ion-icon [name]="change > 0 ? 'arrow-up-outline' : 'arrow-down-outline'" aria-hidden="true"></ion-icon>
           <strong>{{ change > 0 ? change : -change }}%</strong>
-          <span>vs last month<br />({{ money(summary?.previousMonthTotal || 0) }})</span>
+          <span>vs last month<br />({{ money(month?.previousTotal || 0) }})</span>
         </div>
       </section>
 
@@ -61,7 +61,7 @@
             <canvas baseChart type="doughnut" [data]="doughnutData" [options]="doughnutOptions" aria-label="Spending by category chart" role="img"></canvas>
             <div class="doughnut-center">
               <span>Spent</span>
-              <strong>{{ money(summary?.totalSpentThisMonth || 0) }}</strong>
+              <strong>{{ money(month?.total || 0) }}</strong>
               <span>{{ categoryShares.length }} {{ categoryShares.length === 1 ? 'category' : 'categories' }}</span>
             </div>
           </div>
@@ -74,6 +74,9 @@
           </ul>
         </div>
         <ng-template #noMonth><p class="muted">No spending recorded this month yet.</p></ng-template>
+        <p class="muted" *ngIf="otherCurrencies.length">
+          Expenses in {{ otherCurrencies.join(', ') }} are not included here.
+        </p>
       </section>
 
       <!-- Trend -->

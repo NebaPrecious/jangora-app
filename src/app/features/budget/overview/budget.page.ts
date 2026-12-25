@@ -16,13 +16,28 @@ import {
   pieChartOutline,
   refreshOutline,
   restaurantOutline,
+  timeOutline,
+  walletOutline,
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
 import { categoryInfo } from '../../../core/models/categories';
-import { BudgetEvaluation, BudgetPeriod, BudgetService, budgetStatusLabel } from '../../../core/services/budget.service';
+import {
+  BudgetEvaluation,
+  BudgetPeriod,
+  BudgetReport,
+  BudgetService,
+  CarryOverOffer,
+  budgetStatusLabel,
+  localPeriodRange,
+} from '../../../core/services/budget.service';
 import { ExpensesService } from '../../../core/services/expenses.service';
 import { CategoriesService } from '../../../core/services/categories.service';
+import { FeedbackService } from '../../../core/services/feedback.service';
+import { SavingsService } from '../../../core/services/savings.service';
+
+/** How many past months / weeks the history list offers. */
+const HISTORY_LIMIT = 6;
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
 import { BudgetRingComponent } from '../../../shared/ui/budget-ring/budget-ring.component';
 
@@ -49,8 +64,21 @@ export class BudgetPage implements OnInit, OnDestroy {
   private readonly budgetService = inject(BudgetService);
   private readonly expensesService = inject(ExpensesService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly feedbackService = inject(FeedbackService);
+  private readonly savingsService = inject(SavingsService);
 
   period: BudgetPeriod = 'month';
+  /** Currencies the user budgets in; the switcher shows when there is more than one. */
+  currencies: string[] = [];
+  currency: string | null = null;
+  carryOver: CarryOverOffer | null = null;
+  carryOverBusy = false;
+  /** Past months or weeks (keys from the reports endpoint), newest first. */
+  history: string[] = [];
+  selectedHistory: string | null = null;
+  report: BudgetReport | null = null;
+  reportLoading = false;
+  reportError = '';
   evaluation: BudgetEvaluation | null = null;
   hasBudget = true;
   loading = true;
@@ -75,6 +103,8 @@ export class BudgetPage implements OnInit, OnDestroy {
       pieChartOutline,
       refreshOutline,
       restaurantOutline,
+      timeOutline,
+      walletOutline,
     });
   }
 
@@ -101,6 +131,75 @@ export class BudgetPage implements OnInit, OnDestroy {
     }
   }
 
+  setCurrency(currency: string): void {
+    if (this.currency !== currency) {
+      this.currency = currency;
+      this.budgetService.viewedCurrency = currency;
+      void this.load();
+    }
+  }
+
+  async moveCarryOver(): Promise<void> {
+    if (!this.carryOver || this.carryOverBusy) return;
+    this.carryOverBusy = true;
+    try {
+      const moved = await this.budgetService.moveCarryOverToSavings(this.carryOver.currency);
+      this.carryOver = null;
+      this.savingsService.requestRefresh();
+      await this.feedbackService.success(`${this.money(moved.amount, moved.currency)} moved to your savings`);
+    } catch (error) {
+      await this.feedbackService.error(error instanceof Error ? error.message : 'We could not move your unused budget.');
+    } finally {
+      this.carryOverBusy = false;
+    }
+  }
+
+  async dismissCarryOver(): Promise<void> {
+    if (!this.carryOver || this.carryOverBusy) return;
+    const offer = this.carryOver;
+    this.carryOver = null;
+    try {
+      await this.budgetService.dismissCarryOver(offer.currency);
+    } catch {
+      // Nothing was moved; the offer simply shows again next time.
+    }
+  }
+
+  async openReport(key: string): Promise<void> {
+    if (this.selectedHistory === key) {
+      this.selectedHistory = null;
+      this.report = null;
+      return;
+    }
+    this.selectedHistory = key;
+    this.report = null;
+    this.reportError = '';
+    this.reportLoading = true;
+    try {
+      const report = await this.budgetService.getReport(this.period, key, this.currency ?? undefined);
+      if (this.selectedHistory === key) this.report = report;
+    } catch (error) {
+      if (this.selectedHistory === key) {
+        this.reportError = error instanceof Error ? error.message : 'We could not load this report.';
+      }
+    } finally {
+      this.reportLoading = false;
+    }
+  }
+
+  historyLabel(key: string): string {
+    const [year, month, day] = key.split('-').map(Number);
+    if (!day) {
+      return new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1));
+    }
+    return `Week of ${new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(year, month - 1, day))}`;
+  }
+
+  get carryOverMonth(): string {
+    if (!this.carryOver) return '';
+    return new Intl.DateTimeFormat(undefined, { month: 'long' }).format(new Date(this.carryOver.year, this.carryOver.month - 1, 1));
+  }
+
   async refresh(event?: CustomEvent): Promise<void> {
     await this.load(false);
     (event?.target as HTMLIonRefresherElement | undefined)?.complete();
@@ -110,8 +209,8 @@ export class BudgetPage implements OnInit, OnDestroy {
     void this.router.navigateByUrl('/budget/setup');
   }
 
-  money(amount: number): string {
-    return `${this.evaluation?.currency ?? 'XAF'} ${Math.round(amount).toLocaleString()}`;
+  money(amount: number, currency?: string): string {
+    return `${currency ?? this.evaluation?.currency ?? this.currency ?? 'XAF'} ${Math.round(amount).toLocaleString()}`;
   }
 
   barWidth(percent: number): number {
@@ -121,8 +220,12 @@ export class BudgetPage implements OnInit, OnDestroy {
   private async load(showSkeleton = true): Promise<void> {
     this.loading = showSkeleton || !this.evaluation;
     this.errorMessage = '';
+    this.currency = this.budgetService.viewedCurrency;
+    const currency = this.currency ?? undefined;
+    // Extras (switcher, unused-budget offer, history) never block the main evaluation.
+    void this.loadExtras(currency);
     try {
-      const [evaluation] = await Promise.all([this.budgetService.getEvaluation(this.period), this.categoriesService.load()]);
+      const [evaluation] = await Promise.all([this.budgetService.getEvaluation(this.period, currency), this.categoriesService.load()]);
       this.evaluation = evaluation;
       this.hasBudget = !!this.evaluation;
       this.evaluatedAt = new Date();
@@ -130,6 +233,33 @@ export class BudgetPage implements OnInit, OnDestroy {
       this.errorMessage = error instanceof Error ? error.message : 'We could not evaluate your budget.';
     } finally {
       this.loading = false;
+    }
+  }
+
+  private async loadExtras(currency: string | undefined): Promise<void> {
+    const period = this.period;
+    const [currencies, carryOver, report] = await Promise.all([
+      this.budgetService.getCurrencies().catch(() => null),
+      this.budgetService.getCarryOver(currency).catch(() => null),
+      this.budgetService.getReport(period, undefined, currency).catch(() => null),
+    ]);
+    if (period !== this.period || currency !== (this.currency ?? undefined)) {
+      return; // The user switched while this was loading.
+    }
+
+    this.currencies = currencies?.currencies ?? [];
+    if (!this.currency && currencies?.preferredCurrency) {
+      this.currency = currencies.preferredCurrency;
+    }
+    this.carryOver = carryOver?.available && carryOver.amount > 0 ? carryOver : null;
+
+    const range = localPeriodRange(period);
+    const current = `${range.start.getFullYear()}-${String(range.start.getMonth() + 1).padStart(2, '0')}`;
+    const currentKey = period === 'month' ? current : `${current}-${String(range.start.getDate()).padStart(2, '0')}`;
+    this.history = (report?.availablePeriods ?? []).filter((key) => key !== currentKey).slice(0, HISTORY_LIMIT);
+    if (this.selectedHistory && !this.history.includes(this.selectedHistory)) {
+      this.selectedHistory = null;
+      this.report = null;
     }
   }
 }

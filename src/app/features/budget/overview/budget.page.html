@@ -17,6 +17,18 @@
       </div>
     </header>
 
+    <div class="app-segment" role="tablist" aria-label="Budget currency" *ngIf="currencies.length > 1">
+      <button
+        type="button"
+        role="tab"
+        *ngFor="let code of currencies"
+        [class.active]="currency === code"
+        [attr.aria-selected]="currency === code"
+        (click)="setCurrency(code)">
+        {{ code }}
+      </button>
+    </div>
+
     <div class="app-segment" role="tablist" aria-label="Evaluation period" *ngIf="hasBudget">
       <button type="button" role="tab" [class.active]="period === 'month'" [attr.aria-selected]="period === 'month'" (click)="setPeriod('month')">
         This month
@@ -25,6 +37,19 @@
         This week
       </button>
     </div>
+
+    <!-- Unused budget from last month -->
+    <section class="app-card carry-over" *ngIf="carryOver as offer" aria-labelledby="carry-over-title">
+      <span class="app-icon-tile tile-gold"><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon></span>
+      <div class="carry-over-text">
+        <h2 id="carry-over-title">{{ money(offer.amount, offer.currency) }} left from {{ carryOverMonth }}</h2>
+        <p>You did not spend all of last month's budget. Move it to your savings?</p>
+        <div class="carry-over-actions">
+          <ion-button class="app-cta" size="small" [disabled]="carryOverBusy" (click)="moveCarryOver()">Move to savings</ion-button>
+          <button type="button" class="app-link-button" [disabled]="carryOverBusy" (click)="dismissCarryOver()">Not now</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Loading -->
     <ng-container *ngIf="loading">
@@ -96,6 +121,10 @@
           <ion-icon name="bulb-outline" aria-hidden="true"></ion-icon>
           <span>{{ tip }}</span>
         </li>
+        <li *ngIf="!ev.suggestions.length">
+          <ion-icon name="bulb-outline" aria-hidden="true"></ion-icon>
+          <span>You are on track. Keep logging your spending to stay that way.</span>
+        </li>
       </ul>
 
       <!-- Categories -->
@@ -112,13 +141,64 @@
               <strong>{{ item.category }}</strong>
               <span>{{ money(item.spent) }} of {{ money(item.budget) }}</span>
             </div>
-            <span class="app-status-pill">{{ item.percentUsed }}%</span>
+            <span class="app-status-pill">{{ item.percentUsed | number: '1.0-0' }}%</span>
           </div>
           <div class="app-progress" role="progressbar" [attr.aria-valuenow]="item.percentUsed" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="item.category + ' budget used'">
             <span [style.width.%]="barWidth(item.percentUsed)"></span>
           </div>
         </li>
       </ul>
+
+      <!-- Past months / weeks -->
+      <ng-container *ngIf="history.length">
+        <div class="app-section-title">
+          <h2>{{ period === 'month' ? 'Past months' : 'Past weeks' }}</h2>
+        </div>
+        <ul class="app-card history">
+          <li *ngFor="let key of history">
+            <button
+              type="button"
+              class="history-row"
+              [attr.aria-expanded]="selectedHistory === key"
+              [attr.aria-controls]="'report-' + key"
+              (click)="openReport(key)">
+              <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+              <span>{{ historyLabel(key) }}</span>
+              <span
+                class="app-status-pill"
+                *ngIf="selectedHistory === key && report?.hasBudget"
+                [ngClass]="'status-' + report?.status">
+                {{ statusLabel(report!.status) }}
+              </span>
+            </button>
+
+            <div class="report" [id]="'report-' + key" *ngIf="selectedHistory === key">
+              <ion-skeleton-text *ngIf="reportLoading" [animated]="true" style="width: 70%; height: 14px"></ion-skeleton-text>
+              <p class="report-note" *ngIf="reportError">{{ reportError }}</p>
+              <ng-container *ngIf="report as rep">
+                <p class="report-summary" *ngIf="rep.hasBudget">
+                  {{ money(rep.totalSpent, rep.currency) }} spent of {{ money(rep.totalBudget, rep.currency) }}
+                  <span [class.negative]="rep.remaining < 0">
+                    · {{ rep.remaining >= 0 ? money(rep.remaining, rep.currency) + ' left' : money(-rep.remaining, rep.currency) + ' over' }}
+                  </span>
+                </p>
+                <p class="report-summary" *ngIf="!rep.hasBudget">
+                  No budget was set. You spent {{ money(rep.totalSpent, rep.currency) }}.
+                </p>
+                <div class="report-category" *ngFor="let item of rep.categories" [ngClass]="'status-' + item.status">
+                  <div class="report-category-top">
+                    <span>{{ item.category }}</span>
+                    <span>{{ money(item.spent, rep.currency) }} of {{ money(item.budget, rep.currency) }}</span>
+                  </div>
+                  <div class="app-progress" role="progressbar" [attr.aria-valuenow]="item.percentUsed" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="item.category + ' budget used'">
+                    <span [style.width.%]="barWidth(item.percentUsed)"></span>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </li>
+        </ul>
+      </ng-container>
 
       <p class="evaluated" *ngIf="evaluatedAt">Evaluated at {{ evaluatedAt | date: 'shortTime' }}</p>
     </ng-container>
