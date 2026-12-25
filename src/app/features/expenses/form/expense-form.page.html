@@ -1,9 +1,9 @@
 <ion-header [translucent]="true" class="jangora-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/expenses"></ion-back-button>
+      <ion-back-button [defaultHref]="isReceiptMode ? '/chat' : '/expenses'"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ isEditMode ? 'Edit Expense' : 'Add Expense' }}</ion-title>
+    <ion-title>{{ isEditMode ? 'Edit Expense' : isReceiptMode ? 'Confirm Receipt' : 'Add Expense' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -13,8 +13,8 @@
 
   <main class="form-container">
     <div class="form-heading">
-      <p>{{ isEditMode ? 'Update spending' : 'New spending' }}</p>
-      <h1>{{ isEditMode ? 'Refine this expense' : 'Track an expense' }}</h1>
+      <p>{{ isEditMode ? 'Update spending' : isReceiptMode ? 'From your receipt' : 'New spending' }}</p>
+      <h1>{{ isEditMode ? 'Refine this expense' : isReceiptMode ? 'Check the details' : 'Track an expense' }}</h1>
     </div>
 
     <div class="state-card" *ngIf="isLoading" aria-live="polite" aria-busy="true">
@@ -102,7 +102,7 @@
         </label>
       </div>
 
-      <div class="field payment-field">
+      <div class="field payment-field" *ngIf="!isReceiptMode">
         <span id="payment-method-label">Paid with</span>
         <div class="pm-options" role="radiogroup" aria-labelledby="payment-method-label">
           <button
@@ -129,7 +129,7 @@
           placeholder="Optional note"></textarea>
       </label>
 
-      <label class="toggle-row">
+      <label class="toggle-row" *ngIf="!isReceiptMode">
         <div>
           <span>Recurring expense</span>
           <p>Repeat this expense in your records.</p>
@@ -137,7 +137,7 @@
         <input type="checkbox" name="isRecurring" [(ngModel)]="form.isRecurring" (change)="handleRecurringChange()" />
       </label>
 
-      <div class="field option-field" *ngIf="form.isRecurring">
+      <div class="field option-field" *ngIf="form.isRecurring && !isReceiptMode">
         <span id="recurrence-label">Repeats</span>
         <button
           type="button"

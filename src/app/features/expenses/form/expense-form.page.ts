@@ -1,7 +1,7 @@
 import { CommonModule, Location } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import {
   IonBackButton,
   IonButtons,
@@ -24,6 +24,13 @@ import {
   ExpensesService,
 } from '../../../core/services/expenses.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
+import { ChatService } from '../../../core/services/chat.service';
+
+/** The chat receipt this form is confirming, when opened from a receipt card's "Edit" button. */
+interface ReceiptContext {
+  sessionId: string;
+  messageId: string;
+}
 
 interface ExpenseFormState {
   amount: string | number;
@@ -71,6 +78,7 @@ export class ExpenseFormPage implements OnInit {
   private readonly toastController = inject(ToastController);
   private readonly modalController = inject(ModalController);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly chatService = inject(ChatService);
 
   categories: ExpenseCategory[] = EXPENSE_CATEGORIES.map((item) => item.id);
   readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
@@ -78,6 +86,8 @@ export class ExpenseFormPage implements OnInit {
 
   expenseId: string | null = null;
   isEditMode = false;
+  /** Set when confirming a receipt scanned in the chat (saved through the receipt endpoint). */
+  receiptContext: ReceiptContext | null = null;
   isLoading = false;
   isSaving = false;
   errorMessage = '';
@@ -103,12 +113,20 @@ export class ExpenseFormPage implements OnInit {
     void this.categoriesService.load().then((list) => (this.categories = list.map((item) => item.id)));
     this.expenseId = this.route.snapshot.paramMap.get('id');
     this.isEditMode = !!this.expenseId;
+    const queryParams = this.route.snapshot.queryParamMap;
+    this.receiptContext = this.isEditMode || !queryParams ? null : this.readReceiptContext(queryParams);
     this.setDefaultDateTime();
     await this.setDefaultCurrency();
 
     if (this.expenseId) {
       await this.loadExpense(this.expenseId);
+    } else if (this.receiptContext && queryParams) {
+      this.applyReceiptPrefill(queryParams);
     }
+  }
+
+  get isReceiptMode(): boolean {
+    return !!this.receiptContext;
   }
 
   async save(): Promise<void> {
@@ -126,7 +144,18 @@ export class ExpenseFormPage implements OnInit {
     this.errorMessage = '';
 
     try {
-      if (this.isEditMode && this.expenseId) {
+      if (this.receiptContext) {
+        // The receipt endpoint takes only these fields (no recurrence or payment method).
+        await this.chatService.saveReceipt(this.receiptContext.sessionId, this.receiptContext.messageId, {
+          amount: payload.amount,
+          currency: payload.currency,
+          category: payload.category,
+          date: payload.date,
+          note: payload.note,
+        });
+        await this.showToast('Expense saved successfully.');
+        await this.router.navigateByUrl('/chat');
+      } else if (this.isEditMode && this.expenseId) {
         await this.expensesService.updateExpense(this.expenseId, payload);
         await this.showToast('Expense updated successfully.');
         this.location.back();
@@ -209,6 +238,61 @@ export class ExpenseFormPage implements OnInit {
       recurrenceType: expense.recurrenceType || 'Monthly',
       paymentMethod: expense.paymentMethod ?? null,
     };
+  }
+
+  private readReceiptContext(params: ParamMap): ReceiptContext | null {
+    const sessionId = params.get('receiptSessionId');
+    const messageId = params.get('receiptMessageId');
+
+    return sessionId && messageId ? { sessionId, messageId } : null;
+  }
+
+  /** Prefills the form from a chat receipt. Values that look invalid are skipped so the normal defaults stay. */
+  private applyReceiptPrefill(params: ParamMap): void {
+    const amount = params.get('amount')?.trim() ?? '';
+    if (/^\d+(\.\d+)?$/.test(amount) && Number(amount) > 0) {
+      this.form.amount = String(Number(amount));
+    }
+
+    const currency = params.get('currency')?.trim().toUpperCase() ?? '';
+    if (/^[A-Z]{3}$/.test(currency)) {
+      this.form.currency = currency;
+    }
+
+    const category = params.get('category')?.trim() ?? '';
+    if (category) {
+      if (!this.categories.includes(category as ExpenseCategory)) {
+        this.categories = [...this.categories, category as ExpenseCategory];
+      }
+      this.form.category = category as ExpenseCategory;
+    }
+
+    // The receipt date is a plain calendar day (YYYY-MM-DD) in the user's time zone. It goes straight into the
+    // date input, never through Date/UTC conversion, so it cannot shift to the previous or next day.
+    const date = params.get('date')?.trim() ?? '';
+    if (this.isValidLocalDate(date)) {
+      this.form.date = date;
+    }
+
+    const note = params.get('note');
+    if (note) {
+      this.form.note = note.slice(0, 240);
+    }
+
+    // The receipt endpoint does not take these, so they are hidden in receipt mode.
+    this.form.isRecurring = false;
+    this.form.paymentMethod = null;
+  }
+
+  private isValidLocalDate(value: string): boolean {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) {
+      return false;
+    }
+
+    const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
   }
 
   private async setDefaultCurrency(): Promise<void> {
