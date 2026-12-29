@@ -28,4 +28,11 @@ describe('NotificationsPage', () => {
     component.notifications.forEach((item) => component.toggle(item.title));
     expect(component.allSelected).toBeTrue();
   });
+
+  it('explains in the browser that phone reminders need the mobile app', () => {
+    // Karma runs in a browser, so Capacitor reports a non-native platform.
+    expect(component.onDevice).toBeFalse();
+    const note: HTMLElement | null = fixture.nativeElement.querySelector('.web-note');
+    expect(note?.textContent).toContain('Reminders on your phone need the Jangora mobile app.');
+  });
 });

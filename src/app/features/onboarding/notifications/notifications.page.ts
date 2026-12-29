@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { Capacitor } from '@capacitor/core';
 import { NavigationFocusService } from '../../../core/services/navigation-focus.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { tr } from '../../../core/i18n/marker';
@@ -25,7 +26,8 @@ import {
   analyticsOutline,
   checkmark,
   checkmarkDoneOutline,
-  closeCircleOutline
+  closeCircleOutline,
+  informationCircleOutline
 } from 'ionicons/icons';
 
 @Component({
@@ -76,6 +78,9 @@ export class NotificationsPage {
 
   selected: string[] = [];
 
+  /** Phone reminders need the installed app; in a browser they only show inside Jangora. */
+  readonly onDevice = Capacitor.isNativePlatform();
+
   constructor(
     private router: Router,
     private readonly navigationFocusService: NavigationFocusService,
@@ -87,7 +92,8 @@ export class NotificationsPage {
       analyticsOutline,
       checkmark,
       checkmarkDoneOutline,
-      closeCircleOutline
+      closeCircleOutline,
+      informationCircleOutline
     });
   }
 

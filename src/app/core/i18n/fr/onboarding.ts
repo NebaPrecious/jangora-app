@@ -52,6 +52,7 @@ export const FR_ONBOARDING: Record<string, string> = {
   'Receive your weekly money report': 'Recevez votre bilan financier de la semaine',
   'Clear all': 'Tout effacer',
   'Select all': 'Tout sélectionner',
+  'In the browser, alerts appear inside Jangora. Reminders on your phone need the Jangora mobile app.': 'Dans le navigateur, les alertes s\'affichent dans Jangora. Les rappels sur votre téléphone nécessitent l\'application mobile Jangora.',
 
   // AI introduction
   'Final Step': 'Dernière étape',

@@ -147,6 +147,22 @@ ion-progress-bar {
   }
 }
 
+.web-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 4px 0;
+  color: var(--app-text-caption);
+  font-size: 14px;
+  line-height: 1.4;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+    margin-top: 1px;
+  }
+}
+
 .text h2 {
   margin: 0;
   color: var(--app-text-heading);

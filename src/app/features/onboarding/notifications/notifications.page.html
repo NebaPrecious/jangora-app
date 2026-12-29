@@ -70,6 +70,11 @@
       {{ (allSelected ? 'Clear all' : 'Select all') | t }}
     </button>
 
+    <p class="web-note" *ngIf="!onDevice">
+      <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+      {{ 'In the browser, alerts appear inside Jangora. Reminders on your phone need the Jangora mobile app.' | t }}
+    </p>
+
   </div>
 
 </ion-content>
