@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/budget"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ isEditing ? 'Edit budget' : 'Set up budget' }}</ion-title>
+    <ion-title>{{ isEditing ? ('Edit budget' | t) : ('Set up budget' | t) }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -18,7 +18,7 @@
 
     <form *ngIf="!loading" (ngSubmit)="save()">
       <section class="app-card total-card">
-        <label for="total-budget">Monthly budget · {{ monthLabel }}</label>
+        <label for="total-budget">{{ 'Monthly budget' | t }} · {{ monthLabel }}</label>
         <div class="money-input big">
           <span>{{ currency }}</span>
           <input
@@ -33,18 +33,18 @@
       </section>
 
       <div class="app-section-title">
-        <h2>Category budgets</h2>
+        <h2>{{ 'Category budgets' | t }}</h2>
         <button type="button" class="app-link-button" (click)="suggestSplit()">
           <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
-          Suggest a split
+          {{ 'Suggest a split' | t }}
         </button>
       </div>
 
       <div class="allocation" [class.over]="unallocated < 0">
         <div class="app-progress"><span [style.width.%]="allocatedPercent"></span></div>
         <p>
-          {{ money(allocated) }} allocated ·
-          <strong>{{ unallocated >= 0 ? money(unallocated) + ' unallocated' : money(-unallocated) + ' over' }}</strong>
+          {{ '{amount} allocated' | t: { amount: money(allocated) } }} ·
+          <strong>{{ unallocated >= 0 ? ('{amount} unallocated' | t: { amount: money(unallocated) }) : ('{amount} over' | t: { amount: money(-unallocated) }) }}</strong>
         </p>
       </div>
 
@@ -53,7 +53,7 @@
           <span class="app-icon-tile">
             <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
           </span>
-          <label [for]="'cat-' + item.id">{{ item.id }}</label>
+          <label [for]="'cat-' + item.id">{{ item.id | t }}</label>
           <div class="money-input">
             <span>{{ currency }}</span>
             <input
@@ -70,17 +70,17 @@
 
       <section class="app-card toggle-card">
         <div>
-          <strong>Carry over to savings</strong>
-          <p>At the start of next month, we will offer to move what you did not spend to your savings.</p>
+          <strong>{{ 'Carry over to savings' | t }}</strong>
+          <p>{{ 'At the start of next month, we will offer to move what you did not spend to your savings.' | t }}</p>
         </div>
-        <ion-toggle name="carryOver" [(ngModel)]="carryOverToSavings" aria-label="Carry over to savings"></ion-toggle>
+        <ion-toggle name="carryOver" [(ngModel)]="carryOverToSavings" [attr.aria-label]="'Carry over to savings' | t"></ion-toggle>
       </section>
 
-      <p *ngIf="errorMessage" class="app-form-error" role="alert">{{ errorMessage }}</p>
+      <p *ngIf="errorMessage" class="app-form-error" role="alert">{{ errorMessage | t }}</p>
 
       <ion-button type="submit" class="app-cta save" expand="block" [disabled]="saving">
         <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
-        <span *ngIf="!saving">{{ isEditing ? 'Save changes' : 'Save budget' }}</span>
+        <span *ngIf="!saving">{{ isEditing ? ('Save changes' | t) : ('Save budget' | t) }}</span>
       </ion-button>
     </form>
   </main>

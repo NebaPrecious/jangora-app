@@ -11,24 +11,24 @@
   <div class="container">
 
     <div class="progress-text">
-      Step 2 of 5
+      {{ 'Step {step} of {total}' | t: { step: 3, total: 6 } }}
     </div>
 
     <ion-progress-bar
-      value="0.4"
+      value="0.5"
       color="success">
     </ion-progress-bar>
 
     <h1 class="title">
-      Which currency do you use most?
+      {{ 'Which currency do you use most?' | t }}
     </h1>
 
     <p class="subtitle">
-      This helps us personalize budgets and savings plans.
+      {{ 'This helps us personalize budgets and savings plans.' | t }}
     </p>
 
     <ion-searchbar
-      placeholder="Search currency..."
+      [placeholder]="'Search currency...' | t"
       [(ngModel)]="currencySearch"
       (ionInput)="filterCurrencies()">
     </ion-searchbar>
@@ -45,7 +45,7 @@
 
         <span class="currency-info">
           <strong>{{ currency.code }}</strong>
-          <span>{{ currency.name }}</span>
+          <span>{{ currency.name | t }}</span>
         </span>
 
       </button>
@@ -62,7 +62,7 @@
       expand="block"
       [disabled]="!selectedCurrency || isNavigating"
       (click)="continue()">
-      Continue
+      {{ 'Continue' | t }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

@@ -1,7 +1,7 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/welcome"></ion-back-button>
+      <ion-back-button defaultHref="/language"></ion-back-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -11,20 +11,20 @@
   <div class="container">
 
     <div class="progress-text">
-      Step 1 of 5
+      {{ 'Step {step} of {total}' | t: { step: 2, total: 6 } }}
     </div>
 
     <ion-progress-bar
-      value="0.2"
+      value="0.33"
       color="success">
     </ion-progress-bar>
 
     <h1 class="title">
-      What are you trying to achieve?
+      {{ 'What are you trying to achieve?' | t }}
     </h1>
 
     <p class="subtitle">
-      Select all goals that apply to you.
+      {{ 'Select all goals that apply to you.' | t }}
     </p>
 
     <div class="goal-list">
@@ -40,7 +40,7 @@
           <ion-icon [name]="goal.icon" aria-hidden="true"></ion-icon>
         </span>
         <span class="choice-text">
-          <span class="choice-title">{{ goal.label }}</span>
+          <span class="choice-title">{{ goal.label | t }}</span>
         </span>
         <span class="app-check" [class.checked]="isSelected(goal.label)" aria-hidden="true">
           <ion-icon name="checkmark"></ion-icon>
@@ -59,7 +59,7 @@
       expand="block"
       [disabled]="selectedGoals.length === 0 || isNavigating"
       (click)="continue()">
-      Continue
+      {{ 'Continue' | t }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

@@ -6,11 +6,13 @@
  * `backendAcceptsPaymentMethod` is true in the environment files (see `withPaymentMethod`).
  */
 import { environment } from '../../../environments/environment';
+import { tr } from '../i18n/marker';
 
 export type PaymentMethod = 'cash' | 'mtn_momo' | 'orange_money' | 'card' | 'bank';
 
 export interface PaymentMethodOption {
   id: PaymentMethod;
+  /** English labels; show them through `| t`. */
   label: string;
   shortLabel: string;
   icon: string;
@@ -19,11 +21,11 @@ export interface PaymentMethodOption {
 }
 
 export const PAYMENT_METHODS: PaymentMethodOption[] = [
-  { id: 'cash', label: 'Cash', shortLabel: 'Cash', icon: 'cash-outline', tone: 'pm-cash' },
-  { id: 'mtn_momo', label: 'MTN Mobile Money', shortLabel: 'MTN MoMo', icon: 'phone-portrait-outline', tone: 'pm-mtn' },
-  { id: 'orange_money', label: 'Orange Money', shortLabel: 'Orange Money', icon: 'phone-portrait-outline', tone: 'pm-orange' },
-  { id: 'card', label: 'Card', shortLabel: 'Card', icon: 'card-outline', tone: 'pm-card' },
-  { id: 'bank', label: 'Bank transfer', shortLabel: 'Bank', icon: 'business-outline', tone: 'pm-bank' },
+  { id: 'cash', label: tr('Cash'), shortLabel: tr('Cash'), icon: 'cash-outline', tone: 'pm-cash' },
+  { id: 'mtn_momo', label: tr('MTN Mobile Money'), shortLabel: tr('MTN MoMo'), icon: 'phone-portrait-outline', tone: 'pm-mtn' },
+  { id: 'orange_money', label: tr('Orange Money'), shortLabel: tr('Orange Money'), icon: 'phone-portrait-outline', tone: 'pm-orange' },
+  { id: 'card', label: tr('Card'), shortLabel: tr('Card'), icon: 'card-outline', tone: 'pm-card' },
+  { id: 'bank', label: tr('Bank transfer'), shortLabel: tr('Bank'), icon: 'business-outline', tone: 'pm-bank' },
 ];
 
 export function getPaymentMethod(id: PaymentMethod | null | undefined): PaymentMethodOption | null {

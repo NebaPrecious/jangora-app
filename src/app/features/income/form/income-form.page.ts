@@ -26,6 +26,9 @@ import {
   trashOutline,
 } from 'ionicons/icons';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { SUPPORTED_CURRENCIES } from '../../../core/models/currencies';
 import { toLocalDateKey } from '../../../core/models/local-date';
 import { FeedbackService } from '../../../core/services/feedback.service';
@@ -65,7 +68,7 @@ const DEFAULT_RETURN_URL = '/home';
 @Component({
   selector: 'app-income-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonSpinner, IonTitle, IonToolbar],
+  imports: [CommonModule, FormsModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonSpinner, IonTitle, IonToolbar, TranslatePipe],
   templateUrl: './income-form.page.html',
   styleUrls: ['./income-form.page.scss'],
 })
@@ -76,6 +79,7 @@ export class IncomeFormPage implements OnInit {
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly feedbackService = inject(FeedbackService);
   private readonly alertController = inject(AlertController);
+  private readonly i18n = inject(I18nService);
 
   readonly sources = INCOME_SOURCES;
   readonly sourceIcons = INCOME_SOURCE_ICONS;
@@ -161,15 +165,15 @@ export class IncomeFormPage implements OnInit {
     try {
       if (this.isEditMode && this.incomeId) {
         await this.incomeService.updateIncome(this.incomeId, payload);
-        void this.feedbackService.success('Income updated');
+        void this.feedbackService.success(this.i18n.t('Income updated'));
       } else {
         await this.incomeService.createIncome(payload);
-        void this.feedbackService.success('Income saved');
+        void this.feedbackService.success(this.i18n.t('Income saved'));
       }
 
       await this.goBack();
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not save this income. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : tr('We could not save this income. Please try again.');
     } finally {
       this.isSaving = false;
     }
@@ -181,12 +185,12 @@ export class IncomeFormPage implements OnInit {
     }
 
     const alert = await this.alertController.create({
-      header: 'Delete income?',
-      message: 'This income entry will be removed from your records.',
+      header: this.i18n.t('Delete income?'),
+      message: this.i18n.t('This income entry will be removed from your records.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
         {
-          text: 'Delete',
+          text: this.i18n.t('Delete'),
           role: 'destructive',
           handler: () => {
             void this.deleteIncome();
@@ -208,10 +212,10 @@ export class IncomeFormPage implements OnInit {
 
     try {
       await this.incomeService.deleteIncome(this.incomeId);
-      void this.feedbackService.success('Income deleted');
+      void this.feedbackService.success(this.i18n.t('Income deleted'));
       await this.goBack();
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not delete this income. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : tr('We could not delete this income. Please try again.');
     } finally {
       this.isDeleting = false;
     }
@@ -269,7 +273,7 @@ export class IncomeFormPage implements OnInit {
       const income = await this.incomeService.getIncomeById(id);
       this.applyIncome(income);
     } catch (error) {
-      this.loadErrorMessage = error instanceof Error ? error.message : 'We could not load this income entry.';
+      this.loadErrorMessage = error instanceof Error ? error.message : tr('We could not load this income entry.');
     } finally {
       this.isLoading = false;
     }
@@ -339,7 +343,7 @@ export class IncomeFormPage implements OnInit {
     }
 
     if (note.length > INCOME_NOTE_MAX_LENGTH) {
-      this.errorMessage = `Notes must be ${INCOME_NOTE_MAX_LENGTH} characters or fewer.`;
+      this.errorMessage = this.i18n.t('Notes must be {n} characters or fewer.', { n: INCOME_NOTE_MAX_LENGTH });
       return null;
     }
 

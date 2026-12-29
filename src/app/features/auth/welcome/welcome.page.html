@@ -5,14 +5,26 @@
     <header class="brand">
       <img src="assets/images/jangora-mark.png" alt="" aria-hidden="true" />
       <span>JANGORA</span>
+      <div class="lang-switch" role="group" [attr.aria-label]="'Language' | t">
+        <button
+          type="button"
+          *ngFor="let option of languages"
+          [class.active]="language === option.code"
+          [attr.aria-pressed]="language === option.code"
+          [attr.aria-label]="option.label"
+          [attr.lang]="option.code"
+          (click)="chooseLanguage(option.code)">
+          {{ option.code | uppercase }}
+        </button>
+      </div>
     </header>
 
     <section class="copy">
-      <h1>Take control<br />of your money</h1>
-      <p class="lead">Track your spending, save more and reach your goals.</p>
+      <h1>{{ 'Take control' | t }}<br />{{ 'of your money' | t }}</h1>
+      <p class="lead">{{ 'Track your spending, save more and reach your goals.' | t }}</p>
       <p class="pill">
         <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
-        Private and secure. Your data stays yours.
+        {{ 'Private and secure. Your data stays yours.' | t }}
       </p>
     </section>
 
@@ -33,11 +45,11 @@
     </div>
 
     <footer class="actions">
-      <ion-button expand="block" class="start-btn" (click)="goToGoal()">
-        Get started
+      <ion-button expand="block" class="start-btn" (click)="getStarted()">
+        {{ 'Get started' | t }}
       </ion-button>
       <button type="button" class="login-link" (click)="goToLogin()">
-        I already have an account
+        {{ 'I already have an account' | t }}
       </button>
     </footer>
 

@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/expenses"></ion-back-button>
     </ion-buttons>
-    <ion-title>Spending analytics</ion-title>
+    <ion-title>{{ 'Spending analytics' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -28,90 +28,90 @@
 
     <section class="app-card app-empty-state" *ngIf="!loading && errorMessage">
       <span class="app-icon-tile tile-lg tile-danger"><ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon></span>
-      <h2>Analytics unavailable</h2>
-      <p>{{ errorMessage }}</p>
+      <h2>{{ 'Analytics unavailable' | t }}</h2>
+      <p>{{ errorMessage | t }}</p>
     </section>
 
     <section class="app-card app-empty-state" *ngIf="!loading && !errorMessage && !hasData">
       <span class="app-icon-tile tile-lg"><ion-icon name="bar-chart-outline" aria-hidden="true"></ion-icon></span>
-      <h2>No spending yet</h2>
-      <p>Add a few expenses and your charts will appear here.</p>
+      <h2>{{ 'No spending yet' | t }}</h2>
+      <p>{{ 'Add a few expenses and your charts will appear here.' | t }}</p>
     </section>
 
     <ng-container *ngIf="!loading && !errorMessage && hasData">
       <!-- This month vs last month -->
       <section class="app-card compare">
         <div>
-          <p class="label">This month</p>
+          <p class="label">{{ 'This month' | t }}</p>
           <h2>{{ money(month?.total || 0) }}</h2>
-          <p class="sub">{{ month?.transactionCount || 0 }} transactions</p>
+          <p class="sub">{{ month?.transactionCount === 1 ? ('1 transaction' | t) : ('{n} transactions' | t: { n: month?.transactionCount || 0 }) }}</p>
         </div>
         <div class="change" *ngIf="hasPreviousMonth" [class.up]="change > 0" [class.down]="change <= 0">
           <ion-icon [name]="change > 0 ? 'arrow-up-outline' : 'arrow-down-outline'" aria-hidden="true"></ion-icon>
           <strong>{{ change > 0 ? change : -change }}%</strong>
-          <span>vs last month<br />({{ money(month?.previousTotal || 0) }})</span>
+          <span>{{ 'vs last month' | t }}<br />({{ money(month?.previousTotal || 0) }})</span>
         </div>
       </section>
 
       <!-- Category doughnut -->
-      <div class="app-section-title"><h2>Spending by category</h2></div>
+      <div class="app-section-title"><h2>{{ 'Spending by category' | t }}</h2></div>
       <section class="app-card">
         <div class="doughnut-wrap" *ngIf="categoryShares.length; else noMonth">
           <div class="doughnut">
-            <canvas baseChart type="doughnut" [data]="doughnutData" [options]="doughnutOptions" aria-label="Spending by category chart" role="img"></canvas>
+            <canvas baseChart type="doughnut" [data]="doughnutData" [options]="doughnutOptions" [attr.aria-label]="'Spending by category chart' | t" role="img"></canvas>
             <div class="doughnut-center">
-              <span>Spent</span>
+              <span>{{ 'Spent' | t }}</span>
               <strong>{{ money(month?.total || 0) }}</strong>
-              <span>{{ categoryShares.length }} {{ categoryShares.length === 1 ? 'category' : 'categories' }}</span>
+              <span>{{ categoryShares.length === 1 ? ('1 category' | t) : ('{n} categories' | t: { n: categoryShares.length }) }}</span>
             </div>
           </div>
           <ul class="legend">
             <li *ngFor="let item of categoryShares">
               <span class="swatch" [style.background]="item.color"></span>
-              <span class="name">{{ item.category }}</span>
+              <span class="name">{{ item.category | t }}</span>
               <span class="pct">{{ item.share }}%</span>
             </li>
           </ul>
         </div>
-        <ng-template #noMonth><p class="muted">No spending recorded this month yet.</p></ng-template>
+        <ng-template #noMonth><p class="muted">{{ 'No spending recorded this month yet.' | t }}</p></ng-template>
         <p class="muted" *ngIf="otherCurrencies.length">
-          Expenses in {{ otherCurrencies.join(', ') }} are not included here.
+          {{ 'Expenses in {currencies} are not included here.' | t: { currencies: otherCurrencies.join(', ') } }}
         </p>
       </section>
 
       <!-- Trend -->
-      <div class="app-section-title"><h2>Spending trend</h2></div>
-      <div class="app-segment" role="tablist" aria-label="Trend period">
-        <button type="button" role="tab" [class.active]="trendView === 'daily'" [attr.aria-selected]="trendView === 'daily'" (click)="setTrendView('daily')">Daily</button>
-        <button type="button" role="tab" [class.active]="trendView === 'weekly'" [attr.aria-selected]="trendView === 'weekly'" (click)="setTrendView('weekly')">Weekly</button>
-        <button type="button" role="tab" [class.active]="trendView === 'monthly'" [attr.aria-selected]="trendView === 'monthly'" (click)="setTrendView('monthly')">Monthly</button>
+      <div class="app-section-title"><h2>{{ 'Spending trend' | t }}</h2></div>
+      <div class="app-segment" role="tablist" [attr.aria-label]="'Trend period' | t">
+        <button type="button" role="tab" [class.active]="trendView === 'daily'" [attr.aria-selected]="trendView === 'daily'" (click)="setTrendView('daily')">{{ 'Daily' | t }}</button>
+        <button type="button" role="tab" [class.active]="trendView === 'weekly'" [attr.aria-selected]="trendView === 'weekly'" (click)="setTrendView('weekly')">{{ 'Weekly' | t }}</button>
+        <button type="button" role="tab" [class.active]="trendView === 'monthly'" [attr.aria-selected]="trendView === 'monthly'" (click)="setTrendView('monthly')">{{ 'Monthly' | t }}</button>
       </div>
       <section class="app-card">
         <div class="bar-wrap">
-          <canvas baseChart type="bar" [data]="barData" [options]="barOptions" aria-label="Spending trend chart" role="img"></canvas>
+          <canvas baseChart type="bar" [data]="barData" [options]="barOptions" [attr.aria-label]="'Spending trend chart' | t" role="img"></canvas>
         </div>
       </section>
 
       <!-- Top categories -->
-      <div class="app-section-title" *ngIf="categoryShares.length"><h2>Top categories this month</h2></div>
+      <div class="app-section-title" *ngIf="categoryShares.length"><h2>{{ 'Top categories this month' | t }}</h2></div>
       <ul class="app-card top-list" *ngIf="categoryShares.length">
         <li *ngFor="let item of categoryShares.slice(0, 5); let i = index">
           <span class="rank">{{ i + 1 }}</span>
           <span class="app-icon-tile"><ion-icon [name]="item.icon" aria-hidden="true"></ion-icon></span>
-          <span class="name">{{ item.category }}</span>
+          <span class="name">{{ item.category | t }}</span>
           <span class="amount">
             <strong>{{ money(item.total) }}</strong>
-            <small>{{ item.share }}% of spending</small>
+            <small>{{ '{n}% of spending' | t: { n: item.share } }}</small>
           </span>
         </li>
       </ul>
 
       <!-- Payment methods -->
-      <div class="app-section-title" *ngIf="methodShares.length"><h2>How you paid this month</h2></div>
+      <div class="app-section-title" *ngIf="methodShares.length"><h2>{{ 'How you paid this month' | t }}</h2></div>
       <section class="app-card methods" *ngIf="methodShares.length">
         <div class="method" *ngFor="let method of methodShares">
           <div class="method-top">
-            <span class="pm-badge" [ngClass]="method.tone">{{ method.label }}</span>
+            <span class="pm-badge" [ngClass]="method.tone">{{ method.label | t }}</span>
             <strong>{{ money(method.total) }}</strong>
           </div>
           <div class="app-progress"><span [style.width.%]="method.share"></span></div>

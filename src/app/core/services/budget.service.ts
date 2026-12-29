@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { tr } from '../i18n/marker';
 import { normalizeCategory } from '../models/categories';
 import { ExpenseCategory } from './expenses.service';
 
@@ -182,14 +183,15 @@ export function budgetStatusFor(percentUsed: number): BudgetStatus {
   return 'on-track';
 }
 
+/** English label; show it through `| t`. */
 export function budgetStatusLabel(status: BudgetStatus): string {
   switch (status) {
     case 'over':
-      return 'Over budget';
+      return tr('Over budget');
     case 'warning':
-      return 'Warning';
+      return tr('Warning');
     default:
-      return 'On track';
+      return tr('On track');
   }
 }
 
@@ -351,7 +353,7 @@ export class BudgetService {
       if (error instanceof HttpErrorResponse && error.status === 404) {
         return null;
       }
-      throw this.toFriendlyError(error, 'We could not load your budget.');
+      throw this.toFriendlyError(error, tr('We could not load your budget.'));
     }
   }
 
@@ -368,7 +370,7 @@ export class BudgetService {
       this.requestRefresh();
       return mapBudget(raw);
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not save your budget. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not save your budget. Please try again.'));
     }
   }
 
@@ -386,7 +388,7 @@ export class BudgetService {
       if (error instanceof HttpErrorResponse && error.status === 404) {
         return null;
       }
-      throw this.toFriendlyError(error, 'We could not evaluate your budget.');
+      throw this.toFriendlyError(error, tr('We could not evaluate your budget.'));
     }
   }
 
@@ -396,7 +398,7 @@ export class BudgetService {
       const currencies = raw.currencies?.length ? raw.currencies : raw.preferredCurrency ? [raw.preferredCurrency] : [];
       return { preferredCurrency: raw.preferredCurrency, currencies };
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load your budget currencies.');
+      throw this.toFriendlyError(error, tr('We could not load your budget currencies.'));
     }
   }
 
@@ -407,7 +409,7 @@ export class BudgetService {
       );
       return { ...raw, totalBudget: toNumber(raw.totalBudget), spent: toNumber(raw.spent), amount: toNumber(raw.amount) };
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not check for unused budget.');
+      throw this.toFriendlyError(error, tr('We could not check for unused budget.'));
     }
   }
 
@@ -421,7 +423,7 @@ export class BudgetService {
       this.requestRefresh();
       return { amount: toNumber(result.amount), currency: result.currency };
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not move your unused budget to savings. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not move your unused budget to savings. Please try again.'));
     }
   }
 
@@ -431,7 +433,7 @@ export class BudgetService {
         this.http.post<void>(`${this.apiBaseUrl}/budget/carry-over/dismiss`, null, { params: this.currencyParams(currency) }),
       );
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not dismiss this. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not dismiss this. Please try again.'));
     }
   }
 
@@ -448,7 +450,7 @@ export class BudgetService {
       );
       return mapReport(raw);
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load this report.');
+      throw this.toFriendlyError(error, tr('We could not load this report.'));
     }
   }
 
@@ -460,10 +462,10 @@ export class BudgetService {
     return currency ? new HttpParams().set('currency', currency) : new HttpParams();
   }
 
-  /** Friendly text only: server messages are never shown as-is. */
+  /** Friendly text only: server messages are never shown as-is. English; pages show it through `| t`. */
   private toFriendlyError(error: unknown, fallbackMessage: string): Error {
     if (error instanceof HttpErrorResponse && error.status === 0) {
-      return new Error("We couldn't reach the server. Please check your connection.");
+      return new Error(tr("We couldn't reach the server. Please check your connection."));
     }
     return new Error(fallbackMessage);
   }

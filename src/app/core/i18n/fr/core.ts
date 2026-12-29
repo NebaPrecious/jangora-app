@@ -1,0 +1,41 @@
+/** French for texts in the core area. Key = the English text shown in the app; value = its French. */
+export const FR_CORE: Record<string, string> = {
+  // App lock and biometrics
+  'Unlock Jangora': 'Déverrouiller Jangora',
+  'Use PIN': 'Utiliser le code PIN',
+  'Fingerprint': 'Empreinte digitale',
+  'Biometrics': 'Biométrie',
+  'Unlock to view your finances': 'Déverrouillez pour voir vos finances',
+  'Your PIN must be {n} digits.': 'Votre code PIN doit comporter {n} chiffres.',
+  // Custom categories
+  'Give the category a name (at least 2 letters).': 'Donnez un nom à la catégorie (au moins 2 lettres).',
+  'Keep the name under 24 characters.': 'Le nom doit faire moins de 24 caractères.',
+  'You already have a "{name}" category.': 'Vous avez déjà une catégorie « {name} ».',
+  'We could not create this category. Please try again.': 'Nous n\'avons pas pu créer cette catégorie. Veuillez réessayer.',
+  // Network and API errors
+  'We couldn\'t connect to the Jangora server. Check your internet connection and try again.': 'Impossible de joindre le serveur Jangora. Vérifiez votre connexion internet et réessayez.',
+  'Your session expired. Please sign in again.': 'Votre session a expiré. Veuillez vous reconnecter.',
+  'Something went wrong. Please try again.': 'Un problème est survenu. Veuillez réessayer.',
+  // Account, preferences and profile photo
+  'No authenticated user found.': 'Aucun utilisateur connecté.',
+  'No Firebase ID token available': 'Aucun jeton d\'identification Firebase disponible',
+  'We could not sync your account. Please try again.': 'Nous n\'avons pas pu synchroniser votre compte. Veuillez réessayer.',
+  'We could not load your account. Please try again.': 'Nous n\'avons pas pu charger votre compte. Veuillez réessayer.',
+  'We could not upload your photo. Please try again.': 'Nous n\'avons pas pu envoyer votre photo. Veuillez réessayer.',
+  'We could not remove your photo. Please try again.': 'Nous n\'avons pas pu supprimer votre photo. Veuillez réessayer.',
+  'We could not delete your account. Please try again.': 'Nous n\'avons pas pu supprimer votre compte. Veuillez réessayer.',
+  'We could not load your preferences. Please try again.': 'Nous n\'avons pas pu charger vos préférences. Veuillez réessayer.',
+  'We could not save your preferences. Please try again.': 'Nous n\'avons pas pu enregistrer vos préférences. Veuillez réessayer.',
+  'We could not save your language. Please try again.': 'Nous n\'avons pas pu enregistrer votre langue. Veuillez réessayer.',
+  'Change profile picture': 'Changer la photo de profil',
+  'Add profile picture': 'Ajouter une photo de profil',
+  'Take photo': 'Prendre une photo',
+  'Choose from gallery': 'Choisir dans la galerie',
+  'Remove photo': 'Supprimer la photo',
+  'Cancel': 'Annuler',
+  'Profile picture removed': 'Photo de profil supprimée',
+  'Profile picture updated': 'Photo de profil mise à jour',
+  'Could not update your photo.': 'Impossible de mettre à jour votre photo.',
+  'Could not process this image.': 'Impossible de traiter cette image.',
+  'That file is not a supported image.': 'Ce fichier n\'est pas une image prise en charge.',
+};

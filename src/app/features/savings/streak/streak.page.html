@@ -1,7 +1,7 @@
 <ion-header class="ion-no-border app-toolbar">
   <ion-toolbar>
-    <ion-buttons slot="start"><ion-back-button defaultHref="/savings"></ion-back-button></ion-buttons>
-    <ion-title>Streaks & badges</ion-title>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/savings" [text]="'Back' | t"></ion-back-button></ion-buttons>
+    <ion-title>{{ 'Streaks & badges' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -18,7 +18,7 @@
 
     <section class="app-card app-empty-state" *ngIf="!loading && errorMessage">
       <span class="app-icon-tile tile-lg tile-danger"><ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon></span>
-      <h2>Streak unavailable</h2>
+      <h2>{{ 'Streak unavailable' | t }}</h2>
       <p>{{ errorMessage }}</p>
     </section>
 
@@ -30,35 +30,35 @@
         </div>
         <div class="count">
           <strong>{{ s.currentStreak }}</strong>
-          <span>{{ streakUnit }} streak</span>
+          <span>{{ streakUnit }}</span>
         </div>
         <p class="status" [class.ok]="s.savedThisPeriod">
           <ion-icon [name]="s.savedThisPeriod ? 'checkmark' : 'alert-circle-outline'" aria-hidden="true"></ion-icon>
           {{ statusText }}
         </p>
         <div class="hero-stats">
-          <span>Best: <b>{{ s.longestStreak }}</b></span>
-          <span class="freeze" [attr.aria-label]="s.freezesAvailable + ' streak freezes'">
-            <ion-icon name="snow" aria-hidden="true"></ion-icon> {{ s.freezesAvailable }} freeze{{ s.freezesAvailable === 1 ? '' : 's' }}
+          <span>{{ 'Best:' | t }} <b>{{ s.longestStreak }}</b></span>
+          <span class="freeze" [attr.aria-label]="freezeAriaLabel">
+            <ion-icon name="snow" aria-hidden="true"></ion-icon> {{ freezeLabel }}
           </span>
         </div>
-        <ion-button *ngIf="!s.savedThisPeriod" class="save-now" expand="block" (click)="saveNow()">Save now</ion-button>
+        <ion-button *ngIf="!s.savedThisPeriod" class="save-now" expand="block" (click)="saveNow()">{{ 'Save now' | t }}</ion-button>
       </section>
 
       <!-- Calendar -->
-      <div class="app-section-title"><h2>{{ unit[s.frequency].adjective }} history</h2></div>
-      <section class="app-card calendar" aria-label="Streak history">
+      <div class="app-section-title"><h2>{{ text[s.frequency].history | t }}</h2></div>
+      <section class="app-card calendar" [attr.aria-label]="'Streak history' | t">
         <div class="period" *ngFor="let p of s.history" [ngClass]="p.status">
           <span class="dot">
             <ion-icon *ngIf="p.status === 'saved'" name="flame" aria-hidden="true"></ion-icon>
             <ion-icon *ngIf="p.status === 'frozen'" name="snow" aria-hidden="true"></ion-icon>
             <ion-icon *ngIf="p.status === 'missed'" name="close" aria-hidden="true"></ion-icon>
           </span>
-          <small>{{ p.label }}</small>
+          <small>{{ periodLabel(p) }}</small>
         </div>
       </section>
       <p class="legend">
-        <span><i class="l saved"></i>Saved</span><span><i class="l frozen"></i>Freeze used</span><span><i class="l missed"></i>Missed</span>
+        <span><i class="l saved"></i>{{ 'Saved' | t }}</span><span><i class="l frozen"></i>{{ 'Freeze used' | t }}</span><span><i class="l missed"></i>{{ 'Missed' | t }}</span>
       </p>
 
       <!-- Next milestone -->
@@ -71,10 +71,10 @@
       </section>
 
       <!-- Plan -->
-      <div class="app-section-title"><h2>Your savings plan</h2></div>
+      <div class="app-section-title"><h2>{{ 'Your savings plan' | t }}</h2></div>
       <section class="app-card plan">
-        <p class="hint">How often do you want to save? Your streak grows each {{ unit[planFrequency].singular }} you save.</p>
-        <div class="app-segment" role="radiogroup" aria-label="Savings rhythm">
+        <p class="hint">{{ text[planFrequency].hint | t }}</p>
+        <div class="app-segment" role="radiogroup" [attr.aria-label]="'Savings rhythm' | t">
           <button
             type="button"
             role="radio"
@@ -82,27 +82,27 @@
             [class.active]="planFrequency === f"
             [attr.aria-checked]="planFrequency === f"
             (click)="planFrequency = f">
-            {{ unit[f].adjective }}
+            {{ text[f].label | t }}
           </button>
         </div>
         <label class="target">
-          <span>Target per {{ unit[planFrequency].singular }} (optional)</span>
+          <span>{{ text[planFrequency].target | t }}</span>
           <div class="money">
             <b>{{ s.currency }}</b>
             <input type="number" inputmode="numeric" min="0" placeholder="0" [(ngModel)]="planTarget" />
           </div>
         </label>
-        <p class="warn" *ngIf="planFrequency !== s.frequency">Switching to a {{ unit[planFrequency].adjective.toLowerCase() }} plan starts a new streak. Badges you earned are kept.</p>
+        <p class="warn" *ngIf="planFrequency !== s.frequency">{{ text[planFrequency].switchWarning | t }}</p>
         <ion-button class="app-cta" expand="block" [disabled]="!planChanged || savingPlan" (click)="savePlan()">
           <ion-spinner *ngIf="savingPlan" name="crescent"></ion-spinner>
-          <span *ngIf="!savingPlan">Save plan</span>
+          <span *ngIf="!savingPlan">{{ 'Save plan' | t }}</span>
         </ion-button>
       </section>
 
       <!-- Badges -->
       <div class="app-section-title">
-        <h2>Badges</h2>
-        <span class="badge-count">{{ unlockedCount }}/{{ s.badges.length }} unlocked</span>
+        <h2>{{ 'Badges' | t }}</h2>
+        <span class="badge-count">{{ '{unlocked}/{total} unlocked' | t: { unlocked: unlockedCount, total: s.badges.length } }}</span>
       </div>
       <section class="badges">
         <div class="badge" *ngFor="let b of s.badges; trackBy: trackBadge" [class.locked]="!b.unlockedAt" [ngClass]="b.tier">
@@ -110,15 +110,15 @@
             <ion-icon [name]="b.icon" aria-hidden="true"></ion-icon>
             <span class="lock" *ngIf="!b.unlockedAt"><ion-icon name="lock-closed" aria-hidden="true"></ion-icon></span>
           </span>
-          <strong>{{ b.title }}</strong>
-          <small>{{ b.description }}</small>
+          <strong>{{ b.title | t }}</strong>
+          <small>{{ b.description | t }}</small>
           <div class="app-progress mini" *ngIf="!b.unlockedAt"><span [style.width.%]="b.progress * 100"></span></div>
         </div>
       </section>
 
       <section class="app-card freeze-info">
         <span class="app-icon-tile tile-info"><ion-icon name="snow-outline" aria-hidden="true"></ion-icon></span>
-        <p><b>Streak freeze:</b> if you miss one {{ unit[s.frequency].singular }}, a freeze keeps your streak alive automatically. You earn one for every 7 in a row (max 2).</p>
+        <p><b>{{ 'Streak freeze:' | t }}</b> {{ text[s.frequency].freezeInfo | t }}</p>
       </section>
     </ng-container>
   </main>

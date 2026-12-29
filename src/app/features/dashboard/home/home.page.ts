@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, skip } from 'rxjs';
 import { IonContent, IonIcon, IonProgressBar, IonRefresher, IonRefresherContent, IonSkeletonText, MenuController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -34,6 +34,11 @@ import {
 } from 'ionicons/icons';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { toLocalDateKey } from '../../../core/models/local-date';
 import { BalanceResponse, BalanceService, CurrencyBalance } from '../../../core/services/balance.service';
 import { DailyTipService } from '../../../core/services/daily-tip.service';
@@ -53,7 +58,7 @@ import { DashboardTabsComponent } from '../../../shared/components/dashboard-tab
 import { BudgetRingComponent } from '../../../shared/ui/budget-ring/budget-ring.component';
 import { BalancePrivacyService } from '../../../core/services/balance-privacy.service';
 import { CategoriesService } from '../../../core/services/categories.service';
-import { FREQUENCY_UNIT, StreakService, StreakSummary } from '../../../core/services/streak.service';
+import { StreakService, StreakSummary } from '../../../core/services/streak.service';
 import { DEFAULT_USER_NAME, displayName, fullName } from '../../../core/models/user-name';
 
 @Component({
@@ -71,6 +76,7 @@ import { DEFAULT_USER_NAME, displayName, fullName } from '../../../core/models/u
     IonSkeletonText,
     BudgetRingComponent,
     DashboardTabsComponent,
+    TranslatePipe,
   ],
 })
 export class HomePage implements OnInit, OnDestroy {
@@ -90,6 +96,8 @@ export class HomePage implements OnInit, OnDestroy {
   private readonly balanceService = inject(BalanceService);
   private readonly incomeService = inject(IncomeService);
   private readonly dailyTipService = inject(DailyTipService);
+  private readonly i18n = inject(I18nService);
+  private readonly languageService = inject(LanguageService);
   streak: StreakSummary | null = null;
 
   userName = DEFAULT_USER_NAME;
@@ -129,10 +137,10 @@ export class HomePage implements OnInit, OnDestroy {
   readonly paymentMethod = getPaymentMethod;
 
   quickActions = [
-    { label: 'Add Income', icon: 'cash-outline', action: 'add-income' },
-    { label: 'Add Expense', icon: 'remove-outline', action: 'add-expense' },
-    { label: 'Add Savings', icon: 'add-outline', action: 'add-savings' },
-    { label: 'View Budget', icon: 'pie-chart-outline', action: 'view-budget' },
+    { label: tr('Add Income'), icon: 'cash-outline', action: 'add-income' },
+    { label: tr('Add Expense'), icon: 'remove-outline', action: 'add-expense' },
+    { label: tr('Add Savings'), icon: 'add-outline', action: 'add-savings' },
+    { label: tr('View Budget'), icon: 'pie-chart-outline', action: 'view-budget' },
   ];
 
   recentTransactions: Expense[] = [];
@@ -200,6 +208,10 @@ export class HomePage implements OnInit, OnDestroy {
     this.subscriptions.add(this.notificationsService.unreadCount$.subscribe((count) => (this.unreadCount = count)));
     this.subscriptions.add(this.balancePrivacy.hidden$.subscribe((hidden) => (this.balancesHidden = hidden)));
     this.subscriptions.add(this.streakService.summary$.subscribe((summary) => (this.streak = summary)));
+    // Texts built here (the local nudge) follow the new language at once...
+    this.subscriptions.add(this.i18n.language$.pipe(skip(1)).subscribe(() => this.updateNudge()));
+    // ...and texts the server writes in the account's language (AI tip, budget) are fetched again once it is saved.
+    this.subscriptions.add(this.languageService.accountLanguage$.subscribe(() => void this.reloadServerTexts()));
     this.subscriptions.add(
       this.userStateService.user$.subscribe((user) => {
         if (user) {
@@ -252,7 +264,7 @@ export class HomePage implements OnInit, OnDestroy {
     return this.balance?.balances?.slice(1) ?? [];
   }
 
-  /** e.g. "Also: USD 50 · EUR 20" */
+  /** e.g. "USD 50 · EUR 20", shown after "Also:" */
   get otherBalancesLabel(): string {
     return this.otherBalances.map((other) => this.formatMoney(other.available, other.currency)).join(' · ');
   }
@@ -281,13 +293,20 @@ export class HomePage implements OnInit, OnDestroy {
 
   get budgetWatchCategory(): string {
     const risky = this.budget?.categories.find((item) => item.status !== 'on-track');
-    return risky ? `${risky.category} at ${risky.percentUsed}%` : '';
+    return risky ? this.i18n.t('{category} at {percent}%', { category: this.i18n.t(risky.category), percent: risky.percentUsed }) : '';
   }
 
   get streakChipLabel(): string {
-    if (!this.streak?.currentStreak) return 'Start a savings streak';
-    const unit = FREQUENCY_UNIT[this.streak.frequency];
-    return `${this.streak.currentStreak} ${this.streak.currentStreak === 1 ? unit.singular : unit.plural} savings streak`;
+    if (!this.streak?.currentStreak) return this.i18n.t('Start a savings streak');
+    const n = this.streak.currentStreak;
+    switch (this.streak.frequency) {
+      case 'weekly':
+        return n === 1 ? this.i18n.t('1 week savings streak') : this.i18n.t('{n} weeks savings streak', { n });
+      case 'monthly':
+        return n === 1 ? this.i18n.t('1 month savings streak') : this.i18n.t('{n} months savings streak', { n });
+      default:
+        return n === 1 ? this.i18n.t('1 day savings streak') : this.i18n.t('{n} days savings streak', { n });
+    }
   }
 
   openStreak(): void {
@@ -352,7 +371,7 @@ export class HomePage implements OnInit, OnDestroy {
       return `${currency} ••••`;
     }
     const value = Number(amount || 0);
-    return `${value < 0 ? '-' : ''}${currency} ${Math.abs(value).toLocaleString()}`;
+    return `${value < 0 ? '-' : ''}${currency} ${Math.abs(value).toLocaleString(appLocale())}`;
   }
 
   viewAllTransactions(): void {
@@ -360,7 +379,7 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   formatExpenseDate(date: string): string {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       month: 'short',
       day: 'numeric',
     }).format(new Date(date));
@@ -386,7 +405,14 @@ export class HomePage implements OnInit, OnDestroy {
       summary: this.expenseSummary,
       recent: this.recentTransactions,
       closestGoal: this.closestSavingsGoal,
-    });
+    }, this.i18n);
+  }
+
+  /** After the language is saved to the account: the AI tip and the budget evaluation come back in that language. */
+  private async reloadServerTexts(): Promise<void> {
+    this.aiTipDate = null;
+    await Promise.all([this.loadDailyTip(), this.loadBudget()]);
+    this.updateNudge();
   }
 
   private reloadBalanceIfIdle(): void {
@@ -413,7 +439,7 @@ export class HomePage implements OnInit, OnDestroy {
       if (requestId !== this.balanceRequestId) return;
       // Drop the figure rather than keep a number that may no longer be true.
       this.balance = null;
-      this.balanceError = 'We could not load your balance right now.';
+      this.balanceError = tr('We could not load your balance right now.');
     } finally {
       if (requestId === this.balanceRequestId) {
         this.isBalanceLoading = false;
@@ -456,7 +482,7 @@ export class HomePage implements OnInit, OnDestroy {
         this.currency = recentExpenses[0].currency;
       }
     } catch {
-      this.expenseDataError = 'We could not load your latest expense data.';
+      this.expenseDataError = tr('We could not load your latest expense data.');
     } finally {
       this.isExpenseDataLoading = false;
     }
@@ -484,7 +510,7 @@ export class HomePage implements OnInit, OnDestroy {
           )
         : summary.goalCompletionRate;
     } catch {
-      this.savingsDataError = 'We could not load your savings data.';
+      this.savingsDataError = tr('We could not load your savings data.');
       this.totalSaved = 0;
       this.closestSavingsGoal = null;
       this.savingsProgress = 0;

@@ -32,11 +32,14 @@ import { EXPENSE_CATEGORIES, categoryInfo } from '../../../core/models/categorie
 import { CategoriesService } from '../../../core/services/categories.service';
 import { getPaymentMethod } from '../../../core/models/payment-method';
 import { IonSkeletonText } from '@ionic/angular/standalone';
+import { appLocale } from '../../../core/i18n/locale';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-expenses-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSkeletonText, DashboardTabsComponent],
+  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSkeletonText, DashboardTabsComponent, TranslatePipe],
   templateUrl: './expenses-list.page.html',
   styleUrls: ['./expenses-list.page.scss'],
 })
@@ -142,8 +145,18 @@ export class ExpensesListPage implements OnInit, OnDestroy {
     this.applyFilters();
   }
 
+  /** English label; the template shows it through `| t`. */
   viewLabel(view: ExpenseView | ''): string {
-    return view ? view[0].toUpperCase() + view.slice(1) : 'All';
+    switch (view) {
+      case 'daily':
+        return tr('Daily');
+      case 'weekly':
+        return tr('Weekly');
+      case 'monthly':
+        return tr('Monthly');
+      default:
+        return tr('All');
+    }
   }
 
   openExpense(expense: Expense): void {
@@ -173,11 +186,11 @@ export class ExpensesListPage implements OnInit, OnDestroy {
   }
 
   formatMoney(amount: string | number, currency = this.expenses[0]?.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDate(date: string): string {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',

@@ -4,6 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { I18nService } from '../i18n/i18n.service';
 
 /**
  * Savings streaks, Duolingo style.
@@ -73,6 +74,7 @@ export function streakLabel(count: number, frequency: StreakFrequency): string {
 })
 export class StreakService {
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18nService);
   private readonly summarySubject = new BehaviorSubject<StreakSummary | null>(null);
   /** Last loaded summary (Home chip, menu). */
   readonly summary$ = this.summarySubject.asObservable();
@@ -87,7 +89,7 @@ export class StreakService {
       this.summarySubject.next(summary);
       return summary;
     } catch (error) {
-      throw this.friendly(error, 'We could not load your streak.');
+      throw this.friendly(error, this.i18n.t('We could not load your streak.'));
     }
   }
 
@@ -99,7 +101,7 @@ export class StreakService {
       this.summarySubject.next(summary);
       return summary;
     } catch (error) {
-      throw this.friendly(error, 'We could not save your plan.');
+      throw this.friendly(error, this.i18n.t('We could not save your plan.'));
     }
   }
 

@@ -20,6 +20,8 @@ import { BalanceService } from '../../../core/services/balance.service';
 import { BalancePrivacyService } from '../../../core/services/balance-privacy.service';
 import { DailyTipService } from '../../../core/services/daily-tip.service';
 import { IncomeService } from '../../../core/services/income.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { LanguageService } from '../../../core/i18n/language.service';
 import { HomePage } from './home.page';
 
 describe('HomePage', () => {
@@ -123,6 +125,7 @@ describe('HomePage', () => {
   const incomeService = { refresh$: incomeRefreshSubject.asObservable() };
   const dailyTipService = { getTodayTip: jasmine.createSpy('getTodayTip') };
   const balancePrivacy = { hidden$: new BehaviorSubject(false), toggle: () => balancePrivacy.hidden$.next(!balancePrivacy.hidden$.value) };
+  const accountLanguage = new Subject<'en' | 'fr'>();
   const userPreferencesService = {
     getPreferences: jasmine.createSpy('getPreferences').and.returnValue({ preferredCurrency: 'XAF' }),
   };
@@ -151,6 +154,7 @@ describe('HomePage', () => {
         { provide: IncomeService, useValue: incomeService },
         { provide: DailyTipService, useValue: dailyTipService },
         { provide: BalancePrivacyService, useValue: balancePrivacy },
+        { provide: LanguageService, useValue: { accountLanguage$: accountLanguage.asObservable() } },
         { provide: MenuController, useValue: { open: jasmine.createSpy('open').and.resolveTo(true) } },
       ],
     });
@@ -256,6 +260,26 @@ describe('HomePage', () => {
     fixture.detectChanges();
     expect(component.aiTip).toBeNull();
     expect(fixture.nativeElement.querySelector('.ai-nudge').textContent).toContain('Food is at 90%');
+  });
+
+  it('shows the home texts in French when the app is in French', () => {
+    spyOnProperty(TestBed.inject(I18nService), 'language').and.returnValue('fr');
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('#balance-heading')?.textContent).toContain('Solde disponible');
+    expect(page.querySelector('.quick-action')?.textContent).toContain('Ajouter un revenu');
+  });
+
+  it('asks again for the server-written tip and budget once a new language is saved to the account', async () => {
+    dailyTipService.getTodayTip.calls.reset();
+    budgetService.getEvaluation.calls.reset();
+
+    accountLanguage.next('fr');
+    await fixture.whenStable();
+
+    expect(dailyTipService.getTodayTip).toHaveBeenCalledTimes(1);
+    expect(budgetService.getEvaluation).toHaveBeenCalledTimes(1);
   });
 
   it('opens the quick-add sheet in income mode from Add Income', () => {

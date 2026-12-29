@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { ModalController } from '@ionic/angular/standalone';
 import confetti from 'canvas-confetti';
 
+import { I18nService } from '../i18n/i18n.service';
+import { appLocale } from '../i18n/locale';
 import { CelebrationComponent } from '../../shared/components/celebration/celebration.component';
 import { FeedbackService } from './feedback.service';
 import { SavingsGoal } from './savings.service';
@@ -14,22 +16,47 @@ import { Badge } from './streak.service';
 export class CelebrationService {
   private readonly modalController = inject(ModalController);
   private readonly feedbackService = inject(FeedbackService);
+  private readonly i18n = inject(I18nService);
 
   async goalAchieved(goal: Pick<SavingsGoal, 'name' | 'targetAmount' | 'currency'>): Promise<void> {
-    const amount = `${goal.currency} ${Number(goal.targetAmount || 0).toLocaleString()}`;
-    await this.celebrate('goal', 'Goal achieved!', `You saved ${amount} for "${goal.name}". That's a big win - well done!`);
+    const amount = `${goal.currency} ${Number(goal.targetAmount || 0).toLocaleString(appLocale())}`;
+    await this.celebrate(
+      'goal',
+      this.i18n.t('Goal achieved!'),
+      this.i18n.t('You saved {amount} for "{goal}". That\'s a big win - well done!', { amount, goal: goal.name }),
+    );
   }
 
   async streakMilestone(count: number, unit: 'day' | 'week' | 'month' = 'day'): Promise<void> {
-    const plural = count === 1 ? unit : `${unit}s`;
-    await this.celebrate('streak', `${count}-${unit} streak!`, `You've saved ${count} ${plural} in a row. Keep the habit going!`, 'Keep going');
+    await this.celebrate('streak', this.streakTitle(count, unit), this.streakMessage(count, unit), this.i18n.t('Keep going'));
   }
 
   async badgeUnlocked(badge: Pick<Badge, 'title' | 'description'>): Promise<void> {
-    await this.celebrate('goal', 'Badge unlocked!', `${badge.title} - ${badge.description}.`, 'Nice!');
+    await this.celebrate(
+      'goal',
+      this.i18n.t('Badge unlocked!'),
+      this.i18n.t('{title} - {description}.', { title: badge.title, description: badge.description }),
+      this.i18n.t('Nice!'),
+    );
   }
 
-  private async celebrate(kind: 'goal' | 'streak', title: string, message: string, actionLabel = 'Awesome!'): Promise<void> {
+  private streakTitle(n: number, unit: 'day' | 'week' | 'month'): string {
+    if (unit === 'week') return this.i18n.t('{n}-week streak!', { n });
+    if (unit === 'month') return this.i18n.t('{n}-month streak!', { n });
+    return this.i18n.t('{n}-day streak!', { n });
+  }
+
+  private streakMessage(n: number, unit: 'day' | 'week' | 'month'): string {
+    if (unit === 'week') {
+      return n === 1 ? this.i18n.t("You've saved 1 week in a row. Keep the habit going!") : this.i18n.t("You've saved {n} weeks in a row. Keep the habit going!", { n });
+    }
+    if (unit === 'month') {
+      return n === 1 ? this.i18n.t("You've saved 1 month in a row. Keep the habit going!") : this.i18n.t("You've saved {n} months in a row. Keep the habit going!", { n });
+    }
+    return n === 1 ? this.i18n.t("You've saved 1 day in a row. Keep the habit going!") : this.i18n.t("You've saved {n} days in a row. Keep the habit going!", { n });
+  }
+
+  private async celebrate(kind: 'goal' | 'streak', title: string, message: string, actionLabel = this.i18n.t('Awesome!')): Promise<void> {
     void this.feedbackService.vibrate('celebrate');
     this.fireConfetti();
 

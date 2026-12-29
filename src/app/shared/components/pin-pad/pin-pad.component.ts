@@ -5,14 +5,15 @@ import { addIcons } from 'ionicons';
 import { backspaceOutline, fingerPrint, scanOutline } from 'ionicons/icons';
 
 import { PIN_LENGTH } from '../../../core/security/app-lock.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 /** Dots + number pad used by the lock screen and PIN setup. */
 @Component({
   selector: 'app-pin-pad',
   standalone: true,
-  imports: [CommonModule, IonIcon],
+  imports: [CommonModule, IonIcon, TranslatePipe],
   template: `
-    <div class="dots" [class.shake]="shaking" role="status" [attr.aria-label]="digits.length + ' of ' + length + ' digits entered'">
+    <div class="dots" [class.shake]="shaking" role="status" [attr.aria-label]="'{count} of {total} digits entered' | t: { count: digits.length, total: length }">
       <span *ngFor="let i of slots" class="dot" [class.filled]="i < digits.length"></span>
     </div>
     <p class="error" [class.visible]="!!error" role="alert">{{ error || ' ' }}</p>
@@ -23,12 +24,12 @@ import { PIN_LENGTH } from '../../../core/security/app-lock.service';
         class="key action"
         [class.invisible]="!biometricLabel"
         [disabled]="!biometricLabel || disabled"
-        [attr.aria-label]="'Unlock with ' + biometricLabel"
+        [attr.aria-label]="biometricAriaLabel || ('Unlock with {method}' | t: { method: biometricLabel })"
         (click)="biometric.emit()">
         <ion-icon [name]="biometricIcon" aria-hidden="true"></ion-icon>
       </button>
       <button type="button" class="key" (click)="press('0')" [disabled]="disabled" aria-label="0">0</button>
-      <button type="button" class="key action" (click)="back()" [disabled]="disabled || !digits.length" aria-label="Delete digit">
+      <button type="button" class="key action" (click)="back()" [disabled]="disabled || !digits.length" [attr.aria-label]="'Delete digit' | t">
         <ion-icon name="backspace-outline" aria-hidden="true"></ion-icon>
       </button>
     </div>
@@ -123,6 +124,8 @@ export class PinPadComponent {
   /** Set to show the fingerprint / face key, e.g. "Fingerprint". */
   @Input() biometricLabel = '';
   @Input() biometricIcon = 'finger-print';
+  /** Full spoken label for the biometric key, e.g. "Unlock with fingerprint" (defaults to "Unlock with {label}"). */
+  @Input() biometricAriaLabel = '';
   @Output() readonly complete = new EventEmitter<string>();
   @Output() readonly biometric = new EventEmitter<void>();
 

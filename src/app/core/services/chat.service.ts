@@ -3,7 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Subject, firstValueFrom, timeout } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
-import { isTransientNetworkError, TRANSIENT_NETWORK_MESSAGE } from '../errors/network-error.util';
+import { inAppLanguage, isTransientNetworkError, TRANSIENT_NETWORK_MESSAGE } from '../errors/network-error.util';
+import { I18nService } from '../i18n/i18n.service';
+import { tr } from '../i18n/marker';
 import { Expense, ExpenseCategory, ExpensesService } from './expenses.service';
 
 /**
@@ -83,18 +85,18 @@ const SEND_TIMEOUT_MS = 30000;
 /** Reading a photo takes longer than a text reply. */
 const RECEIPT_TIMEOUT_MS = 60000;
 
-/** Returns a friendly message if the file cannot be sent as a receipt, or null if it is fine. */
+/** Returns a friendly message (in English; show it through I18nService.t) if the file cannot be sent as a receipt, or null if it is fine. */
 export function validateReceiptFile(file: Blob): string | null {
   if (!RECEIPT_IMAGE_TYPES.includes(file.type)) {
-    return 'Please choose a JPG, PNG, WEBP or GIF photo of your receipt.';
+    return tr('Please choose a JPG, PNG, WEBP or GIF photo of your receipt.');
   }
 
   if (file.size > MAX_RECEIPT_BYTES) {
-    return 'That photo is too large. Please use one under 5 MB.';
+    return tr('That photo is too large. Please use one under 5 MB.');
   }
 
   if (file.size === 0) {
-    return 'That photo looks empty. Please try another one.';
+    return tr('That photo looks empty. Please try another one.');
   }
 
   return null;
@@ -140,6 +142,7 @@ interface ApiSaveReceiptResponse {
 export class ChatService {
   private readonly http = inject(HttpClient);
   private readonly expensesService = inject(ExpensesService);
+  private readonly i18n = inject(I18nService);
 
   private readonly apiBaseUrl = API_BASE_URL;
 
@@ -196,9 +199,9 @@ export class ChatService {
       }
     } catch (error) {
       if (isTransientNetworkError(error) && !(error instanceof Error && error.name === 'TimeoutError')) {
-        throw new Error(TRANSIENT_NETWORK_MESSAGE);
+        throw new Error(inAppLanguage(TRANSIENT_NETWORK_MESSAGE));
       }
-      throw new Error("Jangora couldn't reply just now. Please try again.");
+      throw new Error(this.i18n.t("Jangora couldn't reply just now. Please try again."));
     }
   }
 
@@ -220,9 +223,9 @@ export class ChatService {
       return await this.createSession();
     } catch (error) {
       if (isTransientNetworkError(error)) {
-        throw new Error(TRANSIENT_NETWORK_MESSAGE);
+        throw new Error(inAppLanguage(TRANSIENT_NETWORK_MESSAGE));
       }
-      throw new Error('We could not clear your conversation. Please try again.');
+      throw new Error(this.i18n.t('We could not clear your conversation. Please try again.'));
     }
   }
 
@@ -230,7 +233,7 @@ export class ChatService {
   async scanReceipt(file: Blob, fileName = 'receipt'): Promise<SendChatMessageResponse> {
     const invalidReason = validateReceiptFile(file);
     if (invalidReason) {
-      throw new Error(invalidReason);
+      throw new Error(this.i18n.t(invalidReason));
     }
 
     try {
@@ -350,37 +353,37 @@ export class ChatService {
   }
 
   private loadErrorMessage(error: unknown): string {
-    if (isTransientNetworkError(error)) return TRANSIENT_NETWORK_MESSAGE;
-    if (error instanceof HttpErrorResponse && error.status === 401) return 'Your session expired. Please sign in again.';
-    return 'We could not load your conversation.';
+    if (isTransientNetworkError(error)) return inAppLanguage(TRANSIENT_NETWORK_MESSAGE);
+    if (error instanceof HttpErrorResponse && error.status === 401) return this.i18n.t('Your session expired. Please sign in again.');
+    return this.i18n.t('We could not load your conversation.');
   }
 
   private receiptUploadErrorMessage(error: unknown): string {
     if (error instanceof Error && error.name === 'TimeoutError') {
-      return 'Reading your receipt took too long. Please try again.';
+      return this.i18n.t('Reading your receipt took too long. Please try again.');
     }
-    if (isTransientNetworkError(error)) return TRANSIENT_NETWORK_MESSAGE;
+    if (isTransientNetworkError(error)) return inAppLanguage(TRANSIENT_NETWORK_MESSAGE);
 
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 413) return 'That photo is too large. Please use one under 5 MB.';
-      if (error.status === 400) return 'We could not use that photo. Please choose a JPG, PNG, WEBP or GIF image.';
-      if (error.status === 404) return 'This conversation was not found. Please reopen the chat and try again.';
-      if (error.status === 401) return 'Your session expired. Please sign in again.';
+      if (error.status === 413) return this.i18n.t('That photo is too large. Please use one under 5 MB.');
+      if (error.status === 400) return this.i18n.t('We could not use that photo. Please choose a JPG, PNG, WEBP or GIF image.');
+      if (error.status === 404) return this.i18n.t('This conversation was not found. Please reopen the chat and try again.');
+      if (error.status === 401) return this.i18n.t('Your session expired. Please sign in again.');
     }
 
-    return 'We could not read your receipt right now. Please try again.';
+    return this.i18n.t('We could not read your receipt right now. Please try again.');
   }
 
   private receiptSaveErrorMessage(error: unknown): string {
-    if (isTransientNetworkError(error)) return TRANSIENT_NETWORK_MESSAGE;
+    if (isTransientNetworkError(error)) return inAppLanguage(TRANSIENT_NETWORK_MESSAGE);
 
     if (error instanceof HttpErrorResponse) {
-      if (error.status === 409) return 'This receipt is already saved as an expense.';
-      if (error.status === 404) return 'We could not find this receipt anymore.';
-      if (error.status === 400) return 'Some receipt details look invalid. Please check them and try again.';
-      if (error.status === 401) return 'Your session expired. Please sign in again.';
+      if (error.status === 409) return this.i18n.t('This receipt is already saved as an expense.');
+      if (error.status === 404) return this.i18n.t('We could not find this receipt anymore.');
+      if (error.status === 400) return this.i18n.t('Some receipt details look invalid. Please check them and try again.');
+      if (error.status === 401) return this.i18n.t('Your session expired. Please sign in again.');
     }
 
-    return 'We could not save this expense. Please try again.';
+    return this.i18n.t('We could not save this expense. Please try again.');
   }
 }

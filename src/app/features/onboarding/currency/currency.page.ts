@@ -3,6 +3,9 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationFocusService } from '../../../core/services/navigation-focus.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 import {
   IonContent,
@@ -24,6 +27,7 @@ import {
   imports: [
     CommonModule,
     FormsModule,
+    TranslatePipe,
     IonContent,
     IonButton,
     IonProgressBar,
@@ -42,21 +46,21 @@ export class CurrencyPage {
   isNavigating = false;
 
   currencies = [
-    { code: 'XAF', name: 'Central African CFA Franc' },
-    { code: 'USD', name: 'US Dollar' },
-    { code: 'EUR', name: 'Euro' },
-    { code: 'GBP', name: 'British Pound' },
-    { code: 'NGN', name: 'Nigerian Naira' },
-    { code: 'KES', name: 'Kenyan Shilling' },
-    { code: 'GHS', name: 'Ghanaian Cedi' },
-    { code: 'ZAR', name: 'South African Rand' },
-    { code: 'UGX', name: 'Ugandan Shilling' },
-    { code: 'TZS', name: 'Tanzanian Shilling' },
-    { code: 'RWF', name: 'Rwandan Franc' },
-    { code: 'INR', name: 'Indian Rupee' },
-    { code: 'CAD', name: 'Canadian Dollar' },
-    { code: 'AUD', name: 'Australian Dollar' },
-    { code: 'JPY', name: 'Japanese Yen' }
+    { code: 'XAF', name: tr('Central African CFA Franc') },
+    { code: 'USD', name: tr('US Dollar') },
+    { code: 'EUR', name: tr('Euro') },
+    { code: 'GBP', name: tr('British Pound') },
+    { code: 'NGN', name: tr('Nigerian Naira') },
+    { code: 'KES', name: tr('Kenyan Shilling') },
+    { code: 'GHS', name: tr('Ghanaian Cedi') },
+    { code: 'ZAR', name: tr('South African Rand') },
+    { code: 'UGX', name: tr('Ugandan Shilling') },
+    { code: 'TZS', name: tr('Tanzanian Shilling') },
+    { code: 'RWF', name: tr('Rwandan Franc') },
+    { code: 'INR', name: tr('Indian Rupee') },
+    { code: 'CAD', name: tr('Canadian Dollar') },
+    { code: 'AUD', name: tr('Australian Dollar') },
+    { code: 'JPY', name: tr('Japanese Yen') }
   ];
 
   filteredCurrencies = [...this.currencies];
@@ -64,6 +68,7 @@ export class CurrencyPage {
   constructor(
     private router: Router,
     private readonly navigationFocusService: NavigationFocusService,
+    private readonly i18n: I18nService,
   ) {}
 
   filterCurrencies() {
@@ -71,7 +76,8 @@ export class CurrencyPage {
 
     this.filteredCurrencies = this.currencies.filter(currency =>
       currency.code.toLowerCase().includes(search) ||
-      currency.name.toLowerCase().includes(search)
+      currency.name.toLowerCase().includes(search) ||
+      this.i18n.t(currency.name).toLowerCase().includes(search)
     );
   }
 

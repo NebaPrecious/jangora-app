@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import {
   IonBackButton,
   IonButtons,
@@ -28,6 +28,12 @@ import {
   restaurantOutline,
 } from 'ionicons/icons';
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { Subscription, skip } from 'rxjs';
+
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 import { categoryInfo } from '../../../core/models/categories';
 import { CategoriesService } from '../../../core/services/categories.service';
@@ -71,14 +77,17 @@ interface CategoryShare {
     IonSkeletonText,
     IonTitle,
     IonToolbar,
+    TranslatePipe,
   ],
   providers: [provideCharts(withDefaultRegisterables())],
 })
-export class ExpenseAnalyticsPage implements OnInit {
+export class ExpenseAnalyticsPage implements OnInit, OnDestroy {
   private readonly expensesService = inject(ExpensesService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly analyticsService = inject(ExpenseAnalyticsService);
+  private readonly i18n = inject(I18nService);
+  private languageSubscription?: Subscription;
 
   loading = true;
   errorMessage = '';
@@ -89,6 +98,7 @@ export class ExpenseAnalyticsPage implements OnInit {
   /** Trend data per view; the monthly view reuses `month`. */
   private trends: Partial<Record<TrendView, ExpenseAnalytics | null>> = {};
   categoryShares: CategoryShare[] = [];
+  /** `label` is English; the template shows it through `| t`. */
   methodShares: Array<{ label: string; total: number; share: number; tone: string }> = [];
 
   doughnutData: ChartData<'doughnut'> = { labels: [], datasets: [] };
@@ -125,7 +135,16 @@ export class ExpenseAnalyticsPage implements OnInit {
   async ngOnInit(): Promise<void> {
     this.currency = this.userPreferencesService.getPreferences()?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
     this.barOptions = this.buildBarOptions();
+    // Chart labels (category names, dates) are built in code, so rebuild them when the language changes.
+    this.languageSubscription = this.i18n.language$.pipe(skip(1)).subscribe(() => {
+      this.buildCategoryBreakdown();
+      this.buildTrend();
+    });
     await this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.languageSubscription?.unsubscribe();
   }
 
   async refresh(event?: CustomEvent): Promise<void> {
@@ -159,7 +178,7 @@ export class ExpenseAnalyticsPage implements OnInit {
   }
 
   money(amount: number): string {
-    return `${this.currency} ${Math.round(amount).toLocaleString()}`;
+    return `${this.currency} ${Math.round(amount).toLocaleString(appLocale())}`;
   }
 
   private async load(showSkeleton = true): Promise<void> {
@@ -201,7 +220,7 @@ export class ExpenseAnalyticsPage implements OnInit {
     });
 
     this.doughnutData = {
-      labels: this.categoryShares.map((item) => item.category),
+      labels: this.categoryShares.map((item) => this.i18n.t(item.category)),
       datasets: [
         {
           data: this.categoryShares.map((item) => item.total),
@@ -255,7 +274,7 @@ export class ExpenseAnalyticsPage implements OnInit {
     });
     const unknown = monthly.filter((item) => !item.paymentMethod).reduce((sum, item) => sum + Number(item.amount), 0);
     if (unknown > 0) {
-      rows.push({ label: 'Not set', total: unknown, share: total ? Math.round((unknown / total) * 100) : 0, tone: '' });
+      rows.push({ label: tr('Not set'), total: unknown, share: total ? Math.round((unknown / total) * 100) : 0, tone: '' });
     }
     this.methodShares = rows.filter((row) => row.total > 0).sort((a, b) => b.total - a.total);
   }
@@ -266,7 +285,7 @@ export class ExpenseAnalyticsPage implements OnInit {
       this.trendView === 'monthly' ? { month: 'short' } : { day: 'numeric', month: 'short' };
     const buckets = trend.map((point) => {
       const [year, month, day] = point.key.split('-').map(Number);
-      return { label: new Intl.DateTimeFormat(undefined, labelFormat).format(new Date(year, month - 1, day || 1)) };
+      return { label: new Intl.DateTimeFormat(appLocale(), labelFormat).format(new Date(year, month - 1, day || 1)) };
     });
     const totals = trend.map((point) => point.total);
 
@@ -279,7 +298,7 @@ export class ExpenseAnalyticsPage implements OnInit {
           backgroundColor: totals.map((_, index) => (index === totals.length - 1 ? primary : `${primary}80`)),
           borderRadius: 8,
           maxBarThickness: 28,
-          label: 'Spent',
+          label: this.i18n.t('Spent'),
         },
       ],
     };

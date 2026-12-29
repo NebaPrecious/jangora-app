@@ -13,6 +13,8 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { DailySavingsPayload, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
 
 interface AddSavingsFormState {
@@ -38,6 +40,7 @@ import { CelebrationService } from '../../../core/services/celebration.service';
     IonSpinner,
     IonTitle,
     IonToolbar,
+    TranslatePipe,
   ],
   templateUrl: './add-savings.page.html',
   styleUrls: ['./add-savings.page.scss'],
@@ -49,6 +52,7 @@ export class AddSavingsPage implements OnInit {
   private readonly savingsService = inject(SavingsService);
   private readonly toastController = inject(ToastController);
   private readonly celebrationService = inject(CelebrationService);
+  private readonly i18n = inject(I18nService);
 
   readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
 
@@ -80,11 +84,11 @@ export class AddSavingsPage implements OnInit {
 
     if (this.creatingGoal) {
       if (this.newGoalName.trim().length < 2) {
-        this.errorMessage = 'Tell us what you are saving for.';
+        this.errorMessage = this.i18n.t('Tell us what you are saving for.');
         return;
       }
       if (!this.newGoalTarget || Number(this.newGoalTarget) < Number(payload.amount)) {
-        this.errorMessage = 'Enter a goal target at least as big as this deposit.';
+        this.errorMessage = this.i18n.t('Enter a goal target at least as big as this deposit.');
         return;
       }
     }
@@ -110,7 +114,7 @@ export class AddSavingsPage implements OnInit {
         if (response.goal.isCompleted) {
           await this.celebrationService.goalAchieved(response.goal);
         } else {
-          await this.showToast(`Goal "${goal.name}" created and savings added.`);
+          await this.showToast(this.i18n.t('Goal "{name}" created and savings added.', { name: goal.name }));
         }
         return;
       }
@@ -133,9 +137,9 @@ export class AddSavingsPage implements OnInit {
         await this.router.navigateByUrl('/savings');
       }
 
-      await this.showToast('Savings added successfully.');
+      await this.showToast(this.i18n.t('Savings added successfully.'));
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not add these savings. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not add these savings. Please try again.');
     } finally {
       this.isSaving = false;
     }
@@ -174,8 +178,8 @@ export class AddSavingsPage implements OnInit {
   }
 
   selectedGoalName(): string {
-    if (this.creatingGoal) return this.newGoalName.trim() || 'New goal';
-    return this.goals.find((goal) => goal.id === this.form.goalId)?.name || 'General Savings';
+    if (this.creatingGoal) return this.newGoalName.trim() || this.i18n.t('New goal');
+    return this.goals.find((goal) => goal.id === this.form.goalId)?.name || this.i18n.t('General Savings');
   }
 
   private async loadGoals(): Promise<void> {
@@ -190,7 +194,7 @@ export class AddSavingsPage implements OnInit {
         this.selectGoal(requestedGoalId);
       }
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not load your savings goals.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not load your savings goals.');
     } finally {
       this.isLoading = false;
     }
@@ -202,22 +206,22 @@ export class AddSavingsPage implements OnInit {
     const note = this.form.note.trim();
 
     if (!amount) {
-      this.errorMessage = 'Please enter a positive savings amount.';
+      this.errorMessage = this.i18n.t('Please enter a positive savings amount.');
       return null;
     }
 
     if (!/^[A-Z]{3}$/.test(currency)) {
-      this.errorMessage = 'Please choose a valid currency.';
+      this.errorMessage = this.i18n.t('Please choose a valid currency.');
       return null;
     }
 
     if (!this.form.date) {
-      this.errorMessage = 'Please choose a savings date.';
+      this.errorMessage = this.i18n.t('Please choose a savings date.');
       return null;
     }
 
     if (note.length > 240) {
-      this.errorMessage = 'Notes must be 240 characters or fewer.';
+      this.errorMessage = this.i18n.t('Notes must be 240 characters or fewer.');
       return null;
     }
 

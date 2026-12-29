@@ -6,6 +6,8 @@ import { UserStateService } from '../../../core/services/user-state.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
 import { SessionRestoreService } from '../../../core/services/session-restore.service';
 import { NavigationFocusService } from '../../../core/services/navigation-focus.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 import {
   IonContent,
@@ -28,6 +30,7 @@ import { analyticsOutline, bulbOutline, compassOutline } from 'ionicons/icons';
   standalone: true,
   imports: [
     CommonModule,
+    TranslatePipe,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -45,9 +48,9 @@ export class AiIntroductionPage {
   errorMessage = '';
 
   readonly features = [
-    { icon: 'analytics-outline', title: 'Learns your habits', description: 'Spots patterns in how you spend' },
-    { icon: 'bulb-outline', title: 'Helps you save smarter', description: 'Personal tips based on your data' },
-    { icon: 'compass-outline', title: 'Keeps you on track', description: 'Gentle nudges before you overspend' },
+    { icon: 'analytics-outline', title: tr('Learns your habits'), description: tr('Spots patterns in how you spend') },
+    { icon: 'bulb-outline', title: tr('Helps you save smarter'), description: tr('Personal tips based on your data') },
+    { icon: 'compass-outline', title: tr('Keeps you on track'), description: tr('Gentle nudges before you overspend') },
   ];
 
   constructor(
@@ -87,7 +90,7 @@ export class AiIntroductionPage {
 
       await this.router.navigateByUrl('/register');
     } catch {
-      this.errorMessage = "We couldn't connect right now. Please try again.";
+      this.errorMessage = 'We couldn\'t connect right now. Please try again.';
     } finally {
       this.loading = false;
     }

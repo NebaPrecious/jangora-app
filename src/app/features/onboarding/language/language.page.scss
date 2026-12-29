@@ -1,0 +1,81 @@
+// Same layout as the other onboarding steps (goal, currency).
+ion-header {
+  --background: transparent;
+}
+
+ion-toolbar {
+  --background: rgba(var(--app-surface-rgb), 0.8);
+  backdrop-filter: blur(14px);
+  --border-width: 0;
+}
+
+ion-back-button {
+  --color: var(--ion-color-primary);
+}
+
+.language-page {
+  --background: var(--app-background);
+}
+
+.container {
+  display: block;
+  padding: 24px;
+  padding-bottom: 120px;
+  max-width: 600px;
+  margin: auto;
+}
+
+.progress-text {
+  color: var(--ion-color-secondary);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+ion-progress-bar {
+  margin-bottom: 30px;
+  height: 8px;
+  border-radius: 10px;
+}
+
+.title {
+  color: var(--app-text-heading);
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: var(--app-text-body);
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+.language-list {
+  padding-bottom: 20px;
+}
+
+.code {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+ion-footer {
+  background: rgba(var(--app-surface-rgb), 0.9);
+  backdrop-filter: blur(16px);
+}
+
+ion-footer ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  padding: 14px 24px 24px;
+}
+
+ion-footer ion-button {
+  height: 56px;
+  --background: linear-gradient(90deg, var(--ion-color-secondary), var(--ion-color-primary));
+  --border-radius: 18px;
+  --color: #FFFFFF;
+  font-weight: 700;
+  --box-shadow: 0 15px 35px rgba(var(--ion-color-primary-rgb), .3);
+}

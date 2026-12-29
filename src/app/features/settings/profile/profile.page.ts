@@ -12,6 +12,9 @@ import { addIcons } from 'ionicons';
 import { AvatarComponent } from '../../../shared/ui/avatar/avatar.component';
 import { ProfilePhotoService } from '../../../core/services/profile-photo.service';
 import { AccountService } from '../../../core/services/account.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import {
   cashOutline,
   chevronForwardOutline,
@@ -31,7 +34,7 @@ import { DEFAULT_USER_NAME, displayName, fullName } from '../../../core/models/u
   templateUrl: './profile.page.html',
   styleUrls: ['./profile.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton, IonIcon, CommonModule, FormsModule, IonButton, IonInput, IonSpinner, AvatarComponent, DashboardTabsComponent]
+  imports: [IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton, IonIcon, CommonModule, FormsModule, IonButton, IonInput, IonSpinner, AvatarComponent, DashboardTabsComponent, TranslatePipe]
 })
 export class ProfilePage implements OnInit {
   private readonly router = inject(Router);
@@ -42,15 +45,18 @@ export class ProfilePage implements OnInit {
   private readonly alertController = inject(AlertController);
   private readonly profilePhotoService = inject(ProfilePhotoService);
   private readonly accountService = inject(AccountService);
+  private readonly i18n = inject(I18nService);
   photoUrl: string | null = null;
 
   userName = DEFAULT_USER_NAME;
   userEmail = '';
-  verificationStatus = 'Unknown';
+  // English texts and saved (English) values; the template shows them through `| t`.
+  verificationStatus = tr('Unknown');
   preferredCurrency = localStorage.getItem('currency') || 'XAF';
-  incomeRange = 'Not set';
-  goalsSummary = 'Not set';
-  notificationsSummary = 'Not set';
+  incomeRange = tr('Not set');
+  goals: string[] = [];
+  /** Undefined until the preferences are read. */
+  notificationChoices?: string[];
 
   isLoading = true;
   isEditing = false;
@@ -122,24 +128,33 @@ export class ProfilePage implements OnInit {
     } else {
       const currentUser = this.authService.getCurrentUser();
       this.userName = displayName(currentUser?.displayName);
-      this.userEmail = currentUser?.email || 'Not available';
+      this.userEmail = currentUser?.email || tr('Not available');
       this.editFirstName = currentUser?.displayName?.split(' ')[0] || '';
       this.editLastName = currentUser?.displayName?.split(' ').slice(1).join(' ') || '';
     }
 
-    this.verificationStatus = this.authService.getCurrentUser()?.emailVerified ? 'Verified' : 'Not verified';
+    this.verificationStatus = this.authService.getCurrentUser()?.emailVerified ? tr('Verified') : tr('Not verified');
   }
 
   private applyPreferences(preferences: BackendUserPreferences | null): void {
     this.preferredCurrency = preferences?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
-    this.incomeRange = preferences?.incomeRange || localStorage.getItem('incomeRange') || 'Not set';
+    this.incomeRange = preferences?.incomeRange || localStorage.getItem('incomeRange') || tr('Not set');
     // Older accounts stored goals with an emoji prefix ("💰 Save More") - show the label only.
-    this.goalsSummary = preferences?.primaryGoals?.length
-      ? preferences.primaryGoals.map((goal) => goal.replace(/^[^\p{L}\p{N}]+/u, '').trim()).join(', ')
-      : 'Not set';
-    this.notificationsSummary = preferences?.notificationPreferences?.length
-      ? preferences.notificationPreferences.join(', ')
-      : 'None selected';
+    this.goals = (preferences?.primaryGoals ?? []).map((goal) => goal.replace(/^[^\p{L}\p{N}]+/u, '').trim());
+    this.notificationChoices = preferences?.notificationPreferences ?? [];
+  }
+
+  /** Saved goals in the app's language. */
+  goalsSummary(): string {
+    return this.goals.length ? this.goals.map((goal) => this.i18n.t(goal)).join(', ') : this.i18n.t('Not set');
+  }
+
+  /** Saved notification choices in the app's language. */
+  notificationsSummary(): string {
+    if (!this.notificationChoices) return this.i18n.t('Not set');
+    return this.notificationChoices.length
+      ? this.notificationChoices.map((choice) => this.i18n.t(choice)).join(', ')
+      : this.i18n.t('None selected');
   }
 
   goBack(): void {
@@ -193,12 +208,12 @@ export class ProfilePage implements OnInit {
     }
 
     const alert = await this.alertController.create({
-      header: 'Delete account?',
-      message: 'This permanently deletes your Jangora account and all synced data. This action cannot be undone.',
+      header: this.i18n.t('Delete account?'),
+      message: this.i18n.t('This permanently deletes your Jangora account and all synced data. This action cannot be undone.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
         {
-          text: 'Delete Account',
+          text: this.i18n.t('Delete Account'),
           role: 'destructive',
           handler: () => {
             void this.deleteAccount();

@@ -18,6 +18,9 @@ import {
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
+import { appLocale } from '../../../core/i18n/locale';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { Expense, ExpensesService } from '../../../core/services/expenses.service';
 import { INCOME_SOURCE_ICONS, Income, IncomeService } from '../../../core/services/income.service';
 import { DailySavings, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
@@ -32,6 +35,8 @@ interface TransactionItem {
   currency: string;
   date: string;
   categoryOrGoal: string;
+  /** True for category, income source and the fallback name (English data shown through `| t`); false for goal names people typed. */
+  translateLabel: boolean;
   note: string | null;
   expenseId?: string;
   incomeId?: string;
@@ -41,10 +46,17 @@ interface TransactionItem {
 
 const RETURN_TO = '/transactions';
 
+const FILTER_LABELS: Record<TransactionFilter, string> = {
+  all: tr('All'),
+  expenses: tr('Expenses'),
+  income: tr('Income'),
+  savings: tr('Savings'),
+};
+
 @Component({
   selector: 'app-transactions-history',
   standalone: true,
-  imports: [CommonModule, IonContent, IonRefresher, IonRefresherContent, IonIcon, IonSpinner, DashboardTabsComponent],
+  imports: [CommonModule, IonContent, IonRefresher, IonRefresherContent, IonIcon, IonSpinner, DashboardTabsComponent, TranslatePipe],
   templateUrl: './transactions-history.page.html',
   styleUrls: ['./transactions-history.page.scss'],
 })
@@ -152,7 +164,7 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
         ...dailySavings.entries.map((entry) => this.mapSavings(entry, goals)),
       ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not load your transaction history. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : tr('We could not load your transaction history. Please try again.');
     } finally {
       this.isLoading = false;
       this.isRetrying = false;
@@ -182,8 +194,9 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
     void this.router.navigateByUrl('/savings');
   }
 
+  /** English label; the template shows it through `| t`. */
   filterLabel(filter: TransactionFilter): string {
-    return filter === 'all' ? 'All' : filter[0].toUpperCase() + filter.slice(1);
+    return FILTER_LABELS[filter];
   }
 
   addIncome(): void {
@@ -199,11 +212,11 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
 
   formatMoney(transaction: TransactionItem): string {
     const sign = transaction.type === 'expense' ? '-' : '+';
-    return `${sign}${transaction.currency} ${Number(transaction.amount || 0).toLocaleString()}`;
+    return `${sign}${transaction.currency} ${Number(transaction.amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDateTime(date: string): string {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -224,6 +237,7 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
       currency: expense.currency,
       date: expense.date,
       categoryOrGoal: expense.category,
+      translateLabel: true,
       note: expense.note,
       expenseId: expense.id,
     };
@@ -234,7 +248,7 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
     try {
       return (await this.incomeService.getIncome({ page: 1, limit: 50 })).data;
     } catch {
-      this.incomeErrorMessage = 'Your income could not be loaded right now. Pull down to try again.';
+      this.incomeErrorMessage = tr('Your income could not be loaded right now. Pull down to try again.');
       return [];
     }
   }
@@ -247,10 +261,15 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
       currency: income.currency,
       date: income.date,
       categoryOrGoal: income.source,
+      translateLabel: true,
       note: income.note,
       incomeId: income.id,
       icon: INCOME_SOURCE_ICONS[income.source],
     };
+  }
+
+  private savingsLabel(goalName: string | undefined): Pick<TransactionItem, 'categoryOrGoal' | 'translateLabel'> {
+    return goalName ? { categoryOrGoal: goalName, translateLabel: false } : { categoryOrGoal: tr('General Savings'), translateLabel: true };
   }
 
   private mapSavings(entry: DailySavings, goals: SavingsGoal[]): TransactionItem {
@@ -260,7 +279,7 @@ export class TransactionsHistoryPage implements OnInit, OnDestroy {
       amount: entry.amount,
       currency: entry.currency,
       date: entry.date,
-      categoryOrGoal: goals.find((goal) => goal.id === entry.goalId)?.name || 'General Savings',
+      ...this.savingsLabel(goals.find((goal) => goal.id === entry.goalId)?.name),
       note: entry.note,
       goalId: entry.goalId,
     };

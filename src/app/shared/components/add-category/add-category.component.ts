@@ -7,36 +7,38 @@ import { closeOutline } from 'ionicons/icons';
 
 import { CUSTOM_CATEGORY_ICONS } from '../../../core/models/categories';
 import { CategoriesService } from '../../../core/services/categories.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 /** Modal: name + icon for a new expense category. Dismisses with the new category name. */
 @Component({
   selector: 'app-add-category',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonButton, IonContent, IonIcon, IonSpinner],
+  imports: [CommonModule, FormsModule, IonButton, IonContent, IonIcon, IonSpinner, TranslatePipe],
   template: `
     <ion-content class="add-category">
       <div class="body">
         <header>
-          <h2>New category</h2>
-          <button type="button" class="close" aria-label="Close" (click)="close()"><ion-icon name="close-outline" aria-hidden="true"></ion-icon></button>
+          <h2>{{ 'New category' | t }}</h2>
+          <button type="button" class="close" [attr.aria-label]="'Close' | t" (click)="close()"><ion-icon name="close-outline" aria-hidden="true"></ion-icon></button>
         </header>
 
         <div class="preview" aria-hidden="true">
           <span class="app-icon-tile tile-lg"><ion-icon [name]="icon"></ion-icon></span>
-          <strong>{{ name.trim() || 'Category name' }}</strong>
+          <strong>{{ name.trim() || ('Category name' | t) }}</strong>
         </div>
 
-        <label class="label" for="category-name">Name</label>
+        <label class="label" for="category-name">{{ 'Name' | t }}</label>
         <input
           id="category-name"
           class="name"
           maxlength="24"
-          placeholder="e.g. School fees, Church, Family support"
+          [placeholder]="'e.g. School fees, Church, Family support' | t"
           [(ngModel)]="name"
           (keydown.enter)="save()" />
 
-        <p class="label">Icon</p>
-        <div class="icons" role="radiogroup" aria-label="Icon">
+        <p class="label">{{ 'Icon' | t }}</p>
+        <div class="icons" role="radiogroup" [attr.aria-label]="'Icon' | t">
           <button
             type="button"
             role="radio"
@@ -53,7 +55,7 @@ import { CategoriesService } from '../../../core/services/categories.service';
 
         <ion-button class="app-cta" expand="block" [disabled]="saving" (click)="save()">
           <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
-          <span *ngIf="!saving">Create category</span>
+          <span *ngIf="!saving">{{ 'Create category' | t }}</span>
         </ion-button>
       </div>
     </ion-content>
@@ -156,6 +158,7 @@ import { CategoriesService } from '../../../core/services/categories.service';
 export class AddCategoryComponent {
   private readonly modalController = inject(ModalController);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly i18n = inject(I18nService);
 
   readonly icons = CUSTOM_CATEGORY_ICONS;
   name = '';
@@ -175,7 +178,7 @@ export class AddCategoryComponent {
       const category = await this.categoriesService.create(this.name, this.icon);
       await this.modalController.dismiss(category.id, 'created');
     } catch (error) {
-      this.error = error instanceof Error ? error.message : 'Could not create the category.';
+      this.error = error instanceof Error ? this.i18n.t(error.message) : this.i18n.t('Could not create the category.');
     } finally {
       this.saving = false;
     }

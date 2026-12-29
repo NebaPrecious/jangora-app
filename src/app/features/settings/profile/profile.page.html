@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home" (click)="goBack()"></ion-back-button>
     </ion-buttons>
-    <ion-title>Profile</ion-title>
+    <ion-title>{{ 'Profile' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -14,59 +14,59 @@
   <div class="profile-container">
     <div *ngIf="isLoading" class="profile-card">
       <ion-spinner name="crescent"></ion-spinner>
-      <p>Loading your profile...</p>
+      <p>{{ 'Loading your profile...' | t }}</p>
     </div>
 
     <div class="profile-card">
-      <button type="button" class="photo-btn" (click)="changePhoto()" [attr.aria-label]="photoUrl ? 'Change profile picture' : 'Add profile picture'">
+      <button type="button" class="photo-btn" (click)="changePhoto()" [attr.aria-label]="(photoUrl ? 'Change profile picture' : 'Add profile picture') | t">
         <app-avatar [name]="userName" [photoUrl]="photoUrl" [size]="88"></app-avatar>
         <span class="camera" aria-hidden="true"><ion-icon name="camera-outline"></ion-icon></span>
       </button>
-      <button type="button" class="add-photo" (click)="changePhoto()">{{ photoUrl ? 'Change photo' : 'Add profile picture' }}</button>
+      <button type="button" class="add-photo" (click)="changePhoto()">{{ (photoUrl ? 'Change photo' : 'Add profile picture') | t }}</button>
 
       <h1>{{ userName }}</h1>
-      <p>{{ userEmail }}</p>
-      <p>{{ verificationStatus }}</p>
+      <p>{{ userEmail | t }}</p>
+      <p>{{ verificationStatus | t }}</p>
 
       <div class="profile-summary">
         <div>
-          <span>Currency</span>
+          <span>{{ 'Currency' | t }}</span>
           <strong>{{ preferredCurrency }}</strong>
         </div>
         <div>
-          <span>Income range</span>
-          <strong>{{ incomeRange }}</strong>
+          <span>{{ 'Income range' | t }}</span>
+          <strong>{{ incomeRange | t }}</strong>
         </div>
         <div>
-          <span>Goals</span>
-          <strong>{{ goalsSummary }}</strong>
+          <span>{{ 'Goals' | t }}</span>
+          <strong>{{ goalsSummary() }}</strong>
         </div>
         <div>
-          <span>Notifications</span>
-          <strong>{{ notificationsSummary }}</strong>
+          <span>{{ 'Notifications' | t }}</span>
+          <strong>{{ notificationsSummary() }}</strong>
         </div>
       </div>
 
-      <p *ngIf="message" class="profile-message success">{{ message }}</p>
-      <p *ngIf="errorMessage" class="profile-message error">{{ errorMessage }}</p>
+      <p *ngIf="message" class="profile-message success">{{ message | t }}</p>
+      <p *ngIf="errorMessage" class="profile-message error">{{ errorMessage | t }}</p>
 
       <ion-button
         *ngIf="!isEditing"
         expand="block"
         class="edit-profile-btn"
         (click)="startEditing()">
-        Edit Profile
+        {{ 'Edit Profile' | t }}
       </ion-button>
     </div>
 
     <div class="shortcut-card" *ngIf="isEditing">
       <div class="edit-field">
-        <span>First name</span>
+        <span>{{ 'First name' | t }}</span>
         <ion-input [(ngModel)]="editFirstName" type="text"></ion-input>
       </div>
 
       <div class="edit-field">
-        <span>Last name</span>
+        <span>{{ 'Last name' | t }}</span>
         <ion-input [(ngModel)]="editLastName" type="text"></ion-input>
       </div>
 
@@ -76,11 +76,11 @@
         (click)="saveProfile()"
         [disabled]="isSaving">
         <ion-spinner *ngIf="isSaving" name="crescent"></ion-spinner>
-        <span *ngIf="!isSaving">Save Profile</span>
+        <span *ngIf="!isSaving">{{ 'Save Profile' | t }}</span>
       </ion-button>
 
       <button type="button" class="cancel-edit-btn" (click)="cancelEditing()">
-        Cancel
+        {{ 'Cancel' | t }}
       </button>
     </div>
 
@@ -90,8 +90,8 @@
           <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
         </div>
         <div class="shortcut-label">
-          <strong>Notification preferences</strong>
-          <span>Manage reminders and alerts</span>
+          <strong>{{ 'Notification preferences' | t }}</strong>
+          <span>{{ 'Manage reminders and alerts' | t }}</span>
         </div>
         <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
       </button>
@@ -101,8 +101,8 @@
           <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
         </div>
         <div class="shortcut-label">
-          <strong>Change password</strong>
-          <span>Update your account security</span>
+          <strong>{{ 'Change password' | t }}</strong>
+          <span>{{ 'Update your account security' | t }}</span>
         </div>
         <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
       </button>
@@ -112,8 +112,8 @@
           <ion-icon name="settings-outline" aria-hidden="true"></ion-icon>
         </div>
         <div class="shortcut-label">
-          <strong>App settings</strong>
-          <span>Theme, currency and language</span>
+          <strong>{{ 'App settings' | t }}</strong>
+          <span>{{ 'Theme, currency and language' | t }}</span>
         </div>
         <ion-icon class="chevron" name="chevron-forward-outline"></ion-icon>
       </button>
@@ -121,7 +121,7 @@
 
     <button type="button" class="logout-btn" (click)="handleLogout()">
       <ion-icon name="log-out-outline"></ion-icon>
-      <span>Logout</span>
+      <span>{{ 'Logout' | t }}</span>
     </button>
 
     <button
@@ -130,8 +130,8 @@
       (click)="confirmDeleteAccount()"
       [disabled]="isDeletingAccount">
       <ion-icon name="trash-outline"></ion-icon>
-      <span *ngIf="!isDeletingAccount">Delete Account</span>
-      <span *ngIf="isDeletingAccount">Deleting account...</span>
+      <span *ngIf="!isDeletingAccount">{{ 'Delete Account' | t }}</span>
+      <span *ngIf="isDeletingAccount">{{ 'Deleting account...' | t }}</span>
     </button>
   </div>
 </ion-content>

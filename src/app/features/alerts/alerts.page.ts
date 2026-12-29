@@ -30,6 +30,10 @@ import {
   warningOutline,
 } from 'ionicons/icons';
 
+import { I18nService } from '../../core/i18n/i18n.service';
+import { appLocale } from '../../core/i18n/locale';
+import { tr } from '../../core/i18n/marker';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { AppNotification, AppNotificationType, NotificationsService } from '../../core/services/notifications.service';
 
 interface AlertGroup {
@@ -69,11 +73,13 @@ const PAGE_SIZE = 30;
     IonSkeletonText,
     IonTitle,
     IonToolbar,
+    TranslatePipe,
   ],
 })
 export class AlertsPage implements OnInit {
   private readonly router = inject(Router);
   private readonly notificationsService = inject(NotificationsService);
+  private readonly i18n = inject(I18nService);
 
   groups: AlertGroup[] = [];
   loading = true;
@@ -119,11 +125,11 @@ export class AlertsPage implements OnInit {
   timeLabel(iso: string): string {
     const date = new Date(iso);
     const minutes = Math.round((Date.now() - date.getTime()) / 60000);
-    if (minutes < 1) return 'Just now';
-    if (minutes < 60) return `${minutes} min ago`;
+    if (minutes < 1) return this.i18n.t('Just now');
+    if (minutes < 60) return this.i18n.t('{n} min ago', { n: minutes });
     const hours = Math.round(minutes / 60);
-    if (hours < 24) return `${hours} h ago`;
-    return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(date);
+    if (hours < 24) return this.i18n.t('{n} h ago', { n: hours });
+    return new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'short' }).format(date);
   }
 
   get hasMore(): boolean {
@@ -143,7 +149,7 @@ export class AlertsPage implements OnInit {
       this.unread = result.unreadCount;
       this.buildGroups();
     } catch {
-      this.loadMoreError = 'We could not load older alerts. Please try again.';
+      this.loadMoreError = tr('We could not load older alerts. Please try again.');
     } finally {
       this.loadingMore = false;
     }
@@ -182,7 +188,7 @@ export class AlertsPage implements OnInit {
       this.unread = result.unreadCount;
       this.buildGroups();
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not load your alerts.';
+      this.errorMessage = error instanceof Error ? error.message : tr('We could not load your alerts.');
     } finally {
       this.loading = false;
     }
@@ -194,8 +200,8 @@ export class AlertsPage implements OnInit {
     const today = this.items.filter((item) => new Date(item.createdAt) >= startOfToday);
     const earlier = this.items.filter((item) => new Date(item.createdAt) < startOfToday);
     this.groups = [
-      { label: 'Today', items: today },
-      { label: 'Earlier', items: earlier },
+      { label: tr('Today'), items: today },
+      { label: tr('Earlier'), items: earlier },
     ].filter((group) => group.items.length);
   }
 }

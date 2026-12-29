@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Subject } from 'rxjs';
 
+import { LanguageService } from '../../../core/i18n/language.service';
+import { AppLanguage } from '../../../core/i18n/locale';
 import { BudgetEvaluation, BudgetService } from '../../../core/services/budget.service';
 import { CategoriesService } from '../../../core/services/categories.service';
 import { ExpensesService } from '../../../core/services/expenses.service';
@@ -30,6 +32,7 @@ describe('BudgetPage', () => {
   let budgetService: Record<string, jasmine.Spy | unknown>;
   let savingsService: { requestRefresh: jasmine.Spy };
   let feedbackService: jasmine.SpyObj<FeedbackService>;
+  let accountLanguage: Subject<AppLanguage>;
 
   async function createPage(): Promise<BudgetPage> {
     const fixture = TestBed.createComponent(BudgetPage);
@@ -71,6 +74,7 @@ describe('BudgetPage', () => {
     feedbackService = jasmine.createSpyObj<FeedbackService>('FeedbackService', ['success', 'error']);
     feedbackService.success.and.resolveTo();
     feedbackService.error.and.resolveTo();
+    accountLanguage = new Subject<AppLanguage>();
 
     TestBed.configureTestingModule({
       imports: [BudgetPage, RouterTestingModule],
@@ -81,6 +85,7 @@ describe('BudgetPage', () => {
         { provide: CategoriesService, useValue: categoriesServiceFake },
         { provide: SavingsService, useValue: savingsService },
         { provide: FeedbackService, useValue: feedbackService },
+        { provide: LanguageService, useValue: { accountLanguage$: accountLanguage.asObservable() } },
       ],
     });
   });
@@ -124,6 +129,16 @@ describe('BudgetPage', () => {
     expect(page.carryOver).toBeNull();
     expect(page.history).toEqual([]);
     expect(page.errorMessage).toBe('');
+  });
+
+  it('reloads the evaluation (server-written suggestions) once a new language is saved to the account', async () => {
+    await createPage();
+    const getEvaluation = budgetService['getEvaluation'] as jasmine.Spy;
+    getEvaluation.calls.reset();
+
+    accountLanguage.next('fr');
+
+    expect(getEvaluation).toHaveBeenCalledTimes(1);
   });
 
   it('shows the empty state when no budget is set yet', async () => {

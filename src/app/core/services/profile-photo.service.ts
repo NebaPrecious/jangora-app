@@ -4,6 +4,8 @@ import { ActionSheetController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { cameraOutline, imagesOutline, trashOutline } from 'ionicons/icons';
 
+import { inAppLanguage } from '../errors/network-error.util';
+import { I18nService } from '../i18n/i18n.service';
 import { ApiAuthService } from './api-auth.service';
 import { FeedbackService } from './feedback.service';
 import { UserStateService } from './user-state.service';
@@ -19,6 +21,7 @@ export class ProfilePhotoService {
   private readonly apiAuthService = inject(ApiAuthService);
   private readonly userStateService = inject(UserStateService);
   private readonly feedbackService = inject(FeedbackService);
+  private readonly i18n = inject(I18nService);
 
   constructor() {
     addIcons({ cameraOutline, imagesOutline, trashOutline });
@@ -33,12 +36,14 @@ export class ProfilePhotoService {
     let remove = false;
 
     const sheet = await this.actionSheetController.create({
-      header: hasPhoto ? 'Change profile picture' : 'Add profile picture',
+      header: this.i18n.t(hasPhoto ? 'Change profile picture' : 'Add profile picture'),
       buttons: [
-        { text: 'Take photo', icon: 'camera-outline', handler: () => void (picked = this.pick('camera')) },
-        { text: 'Choose from gallery', icon: 'images-outline', handler: () => void (picked = this.pick('gallery')) },
-        ...(hasPhoto ? [{ text: 'Remove photo', icon: 'trash-outline', role: 'destructive', handler: () => void (remove = true) }] : []),
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('Take photo'), icon: 'camera-outline', handler: () => void (picked = this.pick('camera')) },
+        { text: this.i18n.t('Choose from gallery'), icon: 'images-outline', handler: () => void (picked = this.pick('gallery')) },
+        ...(hasPhoto
+          ? [{ text: this.i18n.t('Remove photo'), icon: 'trash-outline', role: 'destructive', handler: () => void (remove = true) }]
+          : []),
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
       ],
     });
     await sheet.present();
@@ -47,7 +52,7 @@ export class ProfilePhotoService {
     try {
       if (remove) {
         this.userStateService.setUser(await this.apiAuthService.removeProfilePhoto());
-        await this.feedbackService.success('Profile picture removed');
+        await this.feedbackService.success(this.i18n.t('Profile picture removed'));
         return;
       }
       if (picked) {
@@ -55,10 +60,10 @@ export class ProfilePhotoService {
         if (!raw) return;
         const image = await cropToSquare(raw, PHOTO_SIZE);
         this.userStateService.setUser(await this.apiAuthService.uploadProfilePhoto(image));
-        await this.feedbackService.success('Profile picture updated');
+        await this.feedbackService.success(this.i18n.t('Profile picture updated'));
       }
     } catch (error) {
-      await this.feedbackService.error(error instanceof Error ? error.message : 'Could not update your photo.');
+      await this.feedbackService.error(error instanceof Error ? error.message : this.i18n.t('Could not update your photo.'));
     }
   }
 
@@ -112,11 +117,11 @@ export function cropToSquare(dataUrl: string, size: number): Promise<string> {
       canvas.width = size;
       canvas.height = size;
       const context = canvas.getContext('2d');
-      if (!context) return reject(new Error('Could not process this image.'));
+      if (!context) return reject(new Error(inAppLanguage('Could not process this image.')));
       context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, size, size);
       resolve(canvas.toDataURL('image/jpeg', 0.85));
     };
-    image.onerror = () => reject(new Error('That file is not a supported image.'));
+    image.onerror = () => reject(new Error(inAppLanguage('That file is not a supported image.')));
     image.src = dataUrl;
   });
 }

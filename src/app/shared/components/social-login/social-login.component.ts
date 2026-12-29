@@ -5,12 +5,13 @@ import { addIcons } from 'ionicons';
 import { logoApple, logoFacebook, logoGoogle } from 'ionicons/icons';
 
 import { SocialProvider } from '../../../core/auth/auth.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 /** Google / Apple / Facebook sign-in buttons shared by the login and register pages. */
 @Component({
   selector: 'app-social-login',
   standalone: true,
-  imports: [CommonModule, IonIcon, IonSpinner],
+  imports: [CommonModule, IonIcon, IonSpinner, TranslatePipe],
   templateUrl: './social-login.component.html',
   styleUrls: ['./social-login.component.scss'],
 })

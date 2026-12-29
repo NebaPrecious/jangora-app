@@ -4,6 +4,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { tr } from '../i18n/marker';
 import { PaymentMethod, withPaymentMethod } from '../models/payment-method';
 
 /** The seven built-in categories. */
@@ -106,7 +107,7 @@ export class ExpensesService {
       this.requestRefresh();
       return expense;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not save this expense. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not save this expense. Please try again.'));
     }
   }
 
@@ -118,7 +119,7 @@ export class ExpensesService {
         }),
       );
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load your expenses. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not load your expenses. Please try again.'));
     }
   }
 
@@ -126,7 +127,7 @@ export class ExpensesService {
     try {
       return await firstValueFrom(this.http.get<Expense>(`${this.apiBaseUrl}/expenses/${id}`));
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load this expense.');
+      throw this.toFriendlyError(error, tr('We could not load this expense.'));
     }
   }
 
@@ -136,7 +137,7 @@ export class ExpensesService {
       this.requestRefresh();
       return expense;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not update this expense. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not update this expense. Please try again.'));
     }
   }
 
@@ -145,7 +146,7 @@ export class ExpensesService {
       await firstValueFrom(this.http.delete<{ message: string }>(`${this.apiBaseUrl}/expenses/${id}`));
       this.requestRefresh();
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not delete this expense. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not delete this expense. Please try again.'));
     }
   }
 
@@ -153,7 +154,7 @@ export class ExpensesService {
     try {
       return await firstValueFrom(this.http.get<Expense[]>(`${this.apiBaseUrl}/expenses/recent`));
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load recent expenses.');
+      throw this.toFriendlyError(error, tr('We could not load recent expenses.'));
     }
   }
 
@@ -161,7 +162,7 @@ export class ExpensesService {
     try {
       return await firstValueFrom(this.http.get<ExpenseSummary>(`${this.apiBaseUrl}/expenses/summary`));
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load your spending summary.');
+      throw this.toFriendlyError(error, tr('We could not load your spending summary.'));
     }
   }
 

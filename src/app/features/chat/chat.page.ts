@@ -17,12 +17,17 @@ import {
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
+import { appLocale } from '../../core/i18n/locale';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { tr } from '../../core/i18n/marker';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { categoryInfo } from '../../core/models/categories';
 import {
   ChatAction,
   ChatMessage,
   ChatReceipt,
   ChatService,
+  RECEIPT_USER_MESSAGE,
   ReceiptSavedEvent,
   validateReceiptFile,
 } from '../../core/services/chat.service';
@@ -34,7 +39,7 @@ import { DashboardTabsComponent } from '../../shared/components/dashboard-tabs/d
   standalone: true,
   templateUrl: './chat.page.html',
   styleUrls: ['./chat.page.scss'],
-  imports: [CommonModule, FormsModule, RouterLink, IonContent, IonIcon, IonSkeletonText, IonSpinner, DashboardTabsComponent],
+  imports: [CommonModule, FormsModule, RouterLink, IonContent, IonIcon, IonSkeletonText, IonSpinner, DashboardTabsComponent, TranslatePipe],
 })
 export class ChatPage implements OnInit, OnDestroy {
   @ViewChild(IonContent) content?: IonContent;
@@ -45,6 +50,7 @@ export class ChatPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly alertController = inject(AlertController);
   private readonly actionSheetController = inject(ActionSheetController);
+  private readonly i18n = inject(I18nService);
 
   messages: ChatMessage[] = [];
   draft = '';
@@ -57,12 +63,13 @@ export class ChatPage implements OnInit, OnDestroy {
   /** Ids of receipt messages whose "Save expense" request is in flight. */
   savingReceiptIds = new Set<string>();
 
+  /** English keys; shown and sent in the app's language. */
   readonly suggestions = [
-    'How much did I spend on food this month?',
-    'Am I on track with my budget?',
-    'How can I save more?',
-    'What is compound interest?',
-    'How much did I pay with MoMo?',
+    tr('How much did I spend on food this month?'),
+    tr('Am I on track with my budget?'),
+    tr('How can I save more?'),
+    tr('What is compound interest?'),
+    tr('How much did I pay with MoMo?'),
   ];
 
   private receiptSavedSubscription?: Subscription;
@@ -86,7 +93,7 @@ export class ChatPage implements OnInit, OnDestroy {
     try {
       this.messages = await this.chatService.getHistory();
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not load your conversation.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not load your conversation.');
     } finally {
       this.loading = false;
       this.scrollToBottom(0);
@@ -113,13 +120,23 @@ export class ChatPage implements OnInit, OnDestroy {
       const { userMessage, botMessage } = await this.chatService.send(content);
       this.messages = [...this.messages.filter((item) => item !== pending), userMessage, botMessage];
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : "Jangora couldn't reply just now.";
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t("Jangora couldn't reply just now.");
       this.messages = this.messages.filter((item) => item !== pending);
       this.draft = content;
     } finally {
       this.sending = false;
       this.scrollToBottom();
     }
+  }
+
+  /** Sends a suggestion chip in the user's language, so the AI gets the question as it was shown. */
+  sendSuggestion(suggestion: string): Promise<void> {
+    return this.send(this.i18n.t(suggestion));
+  }
+
+  /** The text of a bubble. Only the app's fixed "Sent a receipt photo" line is translated; real messages are shown as sent. */
+  messageText(message: ChatMessage): string {
+    return message.role === 'user' && message.content === RECEIPT_USER_MESSAGE ? this.i18n.t(RECEIPT_USER_MESSAGE) : message.content;
   }
 
   onEnter(event: Event): void {
@@ -136,11 +153,11 @@ export class ChatPage implements OnInit, OnDestroy {
 
   async clear(): Promise<void> {
     const alert = await this.alertController.create({
-      header: 'Clear conversation?',
-      message: 'This removes your chat history with Jangora.',
+      header: this.i18n.t('Clear conversation?'),
+      message: this.i18n.t('This removes your chat history with Jangora.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
-        { text: 'Clear', role: 'destructive', handler: () => void this.confirmClear() },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
+        { text: this.i18n.t('Clear'), role: 'destructive', handler: () => void this.confirmClear() },
       ],
     });
     await alert.present();
@@ -155,7 +172,7 @@ export class ChatPage implements OnInit, OnDestroy {
     try {
       this.messages = await this.chatService.clearHistory();
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not clear your conversation. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not clear your conversation. Please try again.');
     } finally {
       this.clearing = false;
     }
@@ -167,11 +184,11 @@ export class ChatPage implements OnInit, OnDestroy {
     if (this.busy) return;
 
     const sheet = await this.actionSheetController.create({
-      header: 'Scan a receipt',
+      header: this.i18n.t('Scan a receipt'),
       buttons: [
-        { text: 'Take a photo', icon: 'camera-outline', handler: () => void this.pickReceipt('camera') },
-        { text: 'Choose a photo', icon: 'image-outline', handler: () => void this.pickReceipt('gallery') },
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('Take a photo'), icon: 'camera-outline', handler: () => void this.pickReceipt('camera') },
+        { text: this.i18n.t('Choose a photo'), icon: 'image-outline', handler: () => void this.pickReceipt('gallery') },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
       ],
     });
     await sheet.present();
@@ -213,7 +230,7 @@ export class ChatPage implements OnInit, OnDestroy {
 
     const invalidReason = validateReceiptFile(file);
     if (invalidReason) {
-      this.errorMessage = invalidReason;
+      this.errorMessage = this.i18n.t(invalidReason);
       return;
     }
 
@@ -224,7 +241,7 @@ export class ChatPage implements OnInit, OnDestroy {
       id: `pending-${Date.now()}`,
       sessionId: '',
       role: 'user',
-      content: 'Sent a receipt photo',
+      content: RECEIPT_USER_MESSAGE,
       timestamp: new Date().toISOString(),
     };
     this.messages = [...this.messages, pending];
@@ -234,7 +251,7 @@ export class ChatPage implements OnInit, OnDestroy {
       const { userMessage, botMessage } = await this.chatService.scanReceipt(file, fileName);
       this.messages = [...this.messages.filter((item) => item !== pending), userMessage, botMessage];
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not read your receipt right now. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not read your receipt right now. Please try again.');
       this.messages = this.messages.filter((item) => item !== pending);
     } finally {
       this.sending = false;
@@ -256,7 +273,7 @@ export class ChatPage implements OnInit, OnDestroy {
     try {
       await this.chatService.saveReceipt(message.sessionId, message.id);
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not save this expense. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not save this expense. Please try again.');
     } finally {
       this.savingReceiptIds.delete(message.id);
     }
@@ -287,16 +304,16 @@ export class ChatPage implements OnInit, OnDestroy {
   }
 
   formatMoney(amount: string | number, currency: string): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   /** Formats a receipt's YYYY-MM-DD as that calendar day, without time-zone shifts. */
   formatReceiptDate(date: string): string {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
-    if (!match) return date || 'Not available';
+    if (!match) return date || this.i18n.t('Not available');
 
     const localDate = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(localDate);
+    return new Intl.DateTimeFormat(appLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(localDate);
   }
 
   /** Short time for a bubble; empty when the timestamp is missing or invalid (never throws). */
@@ -304,7 +321,7 @@ export class ChatPage implements OnInit, OnDestroy {
     if (!iso) return '';
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '';
-    return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+    return new Intl.DateTimeFormat(appLocale(), { hour: 'numeric', minute: '2-digit' }).format(date);
   }
 
   trackById(_: number, message: ChatMessage): string {

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ModalController } from '@ionic/angular/standalone';
 
+import { I18nService } from '../i18n/i18n.service';
 import { QuickAddMode, QuickAddResult, QuickAddSheetComponent } from '../../shared/components/quick-add/quick-add-sheet.component';
 import { BudgetService } from './budget.service';
 import { CelebrationService } from './celebration.service';
@@ -21,6 +22,7 @@ export class QuickAddService {
   private readonly notificationsService = inject(NotificationsService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly streakService = inject(StreakService);
+  private readonly i18n = inject(I18nService);
 
   async open(mode: QuickAddMode = 'expense'): Promise<QuickAddResult | null> {
     void this.feedbackService.tap();
@@ -58,9 +60,9 @@ export class QuickAddService {
   }
 
   private successMessage(data: QuickAddResult): string {
-    if (data.kind === 'expense') return 'Expense saved';
-    if (data.kind === 'income') return 'Income saved';
-    return data.newGoal ? `Goal "${data.newGoal}" created and savings added` : 'Savings added';
+    if (data.kind === 'expense') return this.i18n.t('Expense saved');
+    if (data.kind === 'income') return this.i18n.t('Income saved');
+    return data.newGoal ? this.i18n.t('Goal "{goal}" created and savings added', { goal: data.newGoal }) : this.i18n.t('Savings added');
   }
 
   /** Shows a streak milestone or new-badge celebration. Returns true if one was shown. */

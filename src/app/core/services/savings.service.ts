@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { toFriendlyApiError } from '../errors/network-error.util';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { I18nService } from '../i18n/i18n.service';
 import { PaymentMethod, withPaymentMethod } from '../models/payment-method';
 
 export interface SavingsGoal {
@@ -102,6 +103,7 @@ export interface SavingsDepositResponse {
 })
 export class SavingsService {
   private readonly apiBaseUrl = API_BASE_URL;
+  private readonly i18n = inject(I18nService);
   private readonly refreshSubject = new BehaviorSubject<number>(0);
   readonly refresh$ = this.refreshSubject.asObservable();
 
@@ -113,7 +115,7 @@ export class SavingsService {
       this.requestRefresh();
       return goal;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not create this savings goal. Please try again.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not create this savings goal. Please try again.'));
     }
   }
 
@@ -121,7 +123,7 @@ export class SavingsService {
     try {
       return await firstValueFrom(this.http.get<SavingsGoal[]>(`${this.apiBaseUrl}/savings/goals`));
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load your savings goals. Please try again.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not load your savings goals. Please try again.'));
     }
   }
 
@@ -129,7 +131,7 @@ export class SavingsService {
     try {
       return await firstValueFrom(this.http.get<SavingsGoal>(`${this.apiBaseUrl}/savings/goals/${id}`));
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load this savings goal.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not load this savings goal.'));
     }
   }
 
@@ -139,7 +141,7 @@ export class SavingsService {
       this.requestRefresh();
       return goal;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not update this savings goal. Please try again.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not update this savings goal. Please try again.'));
     }
   }
 
@@ -148,7 +150,7 @@ export class SavingsService {
       await firstValueFrom(this.http.delete<{ message: string }>(`${this.apiBaseUrl}/savings/goals/${id}`));
       this.requestRefresh();
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not delete this savings goal. Please try again.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not delete this savings goal. Please try again.'));
     }
   }
 
@@ -160,7 +162,7 @@ export class SavingsService {
       this.requestRefresh();
       return response;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not add this savings deposit. Please try again.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not add this savings deposit. Please try again.'));
     }
   }
 
@@ -170,7 +172,7 @@ export class SavingsService {
       this.requestRefresh();
       return goal;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not complete this savings goal. Please try again.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not complete this savings goal. Please try again.'));
     }
   }
 
@@ -180,7 +182,7 @@ export class SavingsService {
       this.requestRefresh();
       return entry;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not save this daily savings entry. Please try again.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not save this daily savings entry. Please try again.'));
     }
   }
 
@@ -190,7 +192,7 @@ export class SavingsService {
       this.requestRefresh();
       return plan;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not save daily savings settings. Please try again.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not save daily savings settings. Please try again.'));
     }
   }
 
@@ -198,7 +200,7 @@ export class SavingsService {
     try {
       return await firstValueFrom(this.http.get<DailySavingsResponse>(`${this.apiBaseUrl}/savings/daily`));
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load daily savings.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not load daily savings.'));
     }
   }
 
@@ -206,7 +208,7 @@ export class SavingsService {
     try {
       return await firstValueFrom(this.http.get<SavingsSummary>(`${this.apiBaseUrl}/savings/summary`));
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load your savings summary.');
+      throw this.toFriendlyError(error, this.i18n.t('We could not load your savings summary.'));
     }
   }
 

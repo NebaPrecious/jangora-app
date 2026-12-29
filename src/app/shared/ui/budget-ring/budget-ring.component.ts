@@ -1,7 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
 
 import { BudgetStatus } from '../../../core/services/budget.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 /**
  * Circular "budget health" indicator. The ring fills with the share of budget
@@ -10,7 +13,7 @@ import { BudgetStatus } from '../../../core/services/budget.service';
 @Component({
   selector: 'app-budget-ring',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ring" [ngClass]="'status-' + status" [style.width.px]="size" [style.height.px]="size">
@@ -27,7 +30,7 @@ import { BudgetStatus } from '../../../core/services/budget.service';
       </svg>
       <div class="center">
         <strong>{{ displayPercent }}%</strong>
-        <span>{{ caption }}</span>
+        <span>{{ caption | t }}</span>
       </div>
     </div>
   `,
@@ -101,7 +104,9 @@ export class BudgetRingComponent {
   @Input() percent = 0;
   @Input() status: BudgetStatus = 'on-track';
   @Input() size = 120;
-  @Input() caption = 'used';
+  @Input() caption = tr('used');
+
+  private readonly i18n = inject(I18nService);
 
   readonly box = 100;
 
@@ -127,6 +132,6 @@ export class BudgetRingComponent {
   }
 
   get ariaLabel(): string {
-    return `${this.displayPercent}% of budget ${this.caption}`;
+    return this.i18n.t('{percent}% of budget {caption}', { percent: this.displayPercent, caption: this.i18n.t(this.caption) });
   }
 }

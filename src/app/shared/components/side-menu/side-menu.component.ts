@@ -25,6 +25,9 @@ import { ProfilePhotoService } from '../../../core/services/profile-photo.servic
 import { UserStateService } from '../../../core/services/user-state.service';
 import { AvatarComponent } from '../../ui/avatar/avatar.component';
 import { displayName, fullName } from '../../../core/models/user-name';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 interface MenuItem {
   label: string;
@@ -33,11 +36,11 @@ interface MenuItem {
   hint?: string;
 }
 
-/** Slide-out menu opened from the ☰ button on Home. */
+/** Slide-out menu opened from the ☰ button on Home. Labels are English and translated in the template. */
 @Component({
   selector: 'app-side-menu',
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonMenu, AvatarComponent],
+  imports: [CommonModule, IonContent, IonIcon, IonMenu, AvatarComponent, TranslatePipe],
   templateUrl: './side-menu.component.html',
   styleUrls: ['./side-menu.component.scss'],
 })
@@ -48,6 +51,7 @@ export class SideMenuComponent {
   private readonly accountService = inject(AccountService);
   private readonly profilePhotoService = inject(ProfilePhotoService);
   private readonly userStateService = inject(UserStateService);
+  private readonly i18n = inject(I18nService);
   readonly unread$ = inject(NotificationsService).unreadCount$;
 
   readonly user$ = this.userStateService.user$.pipe(
@@ -59,18 +63,18 @@ export class SideMenuComponent {
   );
 
   readonly accountItems: MenuItem[] = [
-    { label: 'Profile', icon: 'person-outline', route: '/profile' },
-    { label: 'Streaks & badges', icon: 'flame-outline', route: '/savings/streak' },
-    { label: 'Notifications', icon: 'notifications-outline', route: '/settings/notifications' },
-    { label: 'Privacy & security', icon: 'shield-checkmark-outline', route: '/settings/privacy', hint: 'App lock, biometrics' },
-    { label: 'Categories', icon: 'pricetags-outline', route: '/settings/categories' },
-    { label: 'App settings', icon: 'settings-outline', route: '/settings', hint: 'Theme, currency' },
+    { label: tr('Profile'), icon: 'person-outline', route: '/profile' },
+    { label: tr('Streaks & badges'), icon: 'flame-outline', route: '/savings/streak' },
+    { label: tr('Notifications'), icon: 'notifications-outline', route: '/settings/notifications' },
+    { label: tr('Privacy & security'), icon: 'shield-checkmark-outline', route: '/settings/privacy', hint: tr('App lock, biometrics') },
+    { label: tr('Categories'), icon: 'pricetags-outline', route: '/settings/categories' },
+    { label: tr('App settings'), icon: 'settings-outline', route: '/settings', hint: tr('Theme, currency') },
   ];
 
   readonly supportItems: MenuItem[] = [
-    { label: 'Help & FAQ', icon: 'help-circle-outline', route: '/help' },
-    { label: 'Send feedback', icon: 'chatbubble-ellipses-outline', route: '/feedback' },
-    { label: 'Terms & privacy policy', icon: 'document-text-outline', route: '/legal' },
+    { label: tr('Help & FAQ'), icon: 'help-circle-outline', route: '/help' },
+    { label: tr('Send feedback'), icon: 'chatbubble-ellipses-outline', route: '/feedback' },
+    { label: tr('Terms & privacy policy'), icon: 'document-text-outline', route: '/legal' },
   ];
 
   constructor() {
@@ -101,11 +105,11 @@ export class SideMenuComponent {
 
   async logout(): Promise<void> {
     const alert = await this.alertController.create({
-      header: 'Log out?',
-      message: "You'll need your email and password to sign back in.",
+      header: this.i18n.t('Log out?'),
+      message: this.i18n.t('You\'ll need your email and password to sign back in.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
-        { text: 'Log out', role: 'destructive', handler: () => void this.accountService.signOut() },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
+        { text: this.i18n.t('Log out'), role: 'destructive', handler: () => void this.accountService.signOut() },
       ],
     });
     await alert.present();

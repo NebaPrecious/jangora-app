@@ -1,0 +1,64 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/welcome"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="language-page">
+
+  <main class="container">
+
+    <div class="progress-text">
+      {{ 'Step {step} of {total}' | t: { step: 1, total: 6 } }}
+    </div>
+
+    <ion-progress-bar
+      value="0.17"
+      color="success">
+    </ion-progress-bar>
+
+    <h1 class="title" id="language-title">
+      {{ 'Which language do you prefer?' | t }}
+    </h1>
+
+    <p class="subtitle">
+      {{ 'You can change it any time in App settings.' | t }}
+    </p>
+
+    <div class="language-list" role="radiogroup" aria-labelledby="language-title">
+
+      <button
+        type="button"
+        role="radio"
+        class="app-choice-card"
+        *ngFor="let option of options"
+        [class.selected]="selected === option.code"
+        [attr.aria-checked]="selected === option.code"
+        (click)="select(option.code)">
+        <span class="app-icon-tile code" aria-hidden="true">{{ option.code | uppercase }}</span>
+        <span class="choice-text">
+          <span class="choice-title" [attr.lang]="option.code">{{ option.label }}</span>
+        </span>
+        <span class="app-check" [class.checked]="selected === option.code" aria-hidden="true">
+          <ion-icon name="checkmark"></ion-icon>
+        </span>
+      </button>
+
+    </div>
+
+  </main>
+
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button
+      expand="block"
+      [disabled]="isNavigating"
+      (click)="continue()">
+      {{ 'Continue' | t }}
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

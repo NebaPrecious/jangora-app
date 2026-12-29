@@ -19,6 +19,8 @@ import { alertCircleOutline, eyeOffOutline, eyeOutline, keyOutline, lockClosedOu
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { FeedbackService } from '../../../core/services/feedback.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 /** Change password (doc 2.8). Re-authenticates with the current password first (doc 6.2). */
 @Component({
@@ -39,12 +41,14 @@ import { FeedbackService } from '../../../core/services/feedback.service';
     IonSpinner,
     IonTitle,
     IonToolbar,
+    TranslatePipe,
   ],
 })
 export class ChangePasswordPage {
   private readonly authService = inject(AuthService);
   private readonly feedbackService = inject(FeedbackService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   currentPassword = '';
   newPassword = '';
@@ -83,7 +87,7 @@ export class ChangePasswordPage {
     this.saving = true;
     try {
       await this.authService.changePassword(this.currentPassword, this.newPassword);
-      await this.feedbackService.success('Password updated');
+      await this.feedbackService.success(this.i18n.t('Password updated'));
       await this.router.navigateByUrl('/profile');
     } catch (error) {
       const code = typeof error === 'object' && error && 'code' in error ? String((error as { code: unknown }).code) : '';

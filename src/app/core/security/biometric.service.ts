@@ -1,5 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
+
+import { I18nService } from '../i18n/i18n.service';
 
 export type BiometricKind = 'fingerprint' | 'face' | 'biometrics';
 
@@ -11,6 +13,7 @@ export type BiometricKind = 'fingerprint' | 'face' | 'biometrics';
   providedIn: 'root',
 })
 export class BiometricService {
+  private readonly i18n = inject(I18nService);
   private cached: { available: boolean; kind: BiometricKind } | null = null;
 
   async check(): Promise<{ available: boolean; kind: BiometricKind }> {
@@ -37,7 +40,14 @@ export class BiometricService {
   async verify(reason: string): Promise<boolean> {
     try {
       const { NativeBiometric } = await import('@capgo/capacitor-native-biometric');
-      await NativeBiometric.verifyIdentity({ reason, title: 'Unlock Jangora', subtitle: reason, negativeButtonText: 'Use PIN' });
+      // Callers may pass the English text; translating an already translated text leaves it as it is.
+      const text = this.i18n.t(reason);
+      await NativeBiometric.verifyIdentity({
+        reason: text,
+        title: this.i18n.t('Unlock Jangora'),
+        subtitle: text,
+        negativeButtonText: this.i18n.t('Use PIN'),
+      });
       return true;
     } catch {
       return false;
@@ -45,6 +55,6 @@ export class BiometricService {
   }
 
   label(kind: BiometricKind): string {
-    return kind === 'face' ? 'Face ID' : kind === 'fingerprint' ? 'Fingerprint' : 'Biometrics';
+    return kind === 'face' ? 'Face ID' : kind === 'fingerprint' ? this.i18n.t('Fingerprint') : this.i18n.t('Biometrics');
   }
 }

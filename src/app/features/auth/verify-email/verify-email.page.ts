@@ -6,6 +6,8 @@ import { ApiAuthService } from '../../../core/services/api-auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
 import { NavigationFocusService } from '../../../core/services/navigation-focus.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 import {
   IonContent,
@@ -34,6 +36,7 @@ import {
   styleUrls: ['./verify-email.page.scss'],
   imports: [
     CommonModule,
+    TranslatePipe,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -64,6 +67,7 @@ export class VerifyEmailPage implements OnInit, OnDestroy {
     private readonly userStateService: UserStateService,
     private readonly userPreferencesService: UserPreferencesService,
     private readonly navigationFocusService: NavigationFocusService,
+    private readonly i18n: I18nService,
   ) {
     addIcons({ alertCircleOutline, checkmarkCircleOutline, mailOutline, mailUnreadOutline, refreshOutline, shieldCheckmark });
   }
@@ -132,7 +136,7 @@ export class VerifyEmailPage implements OnInit, OnDestroy {
 
         await this.router.navigateByUrl('/dashboard');
       } else {
-        this.errorMessage = 'Your email is not verified yet. Please open the verification email and try again.';
+        this.errorMessage = this.i18n.t('Your email is not verified yet. Please open the verification email and try again.');
       }
     } catch (error: unknown) {
       this.errorMessage = this.getFriendlyFirebaseError(error);
@@ -152,7 +156,7 @@ export class VerifyEmailPage implements OnInit, OnDestroy {
 
     try {
       await this.authService.sendVerificationEmail();
-      this.message = 'A fresh verification email has been sent.';
+      this.message = this.i18n.t('A fresh verification email has been sent.');
       this.countdown = 45;
       this.startCountdown();
     } catch (error: unknown) {
@@ -170,20 +174,20 @@ export class VerifyEmailPage implements OnInit, OnDestroy {
 
     switch (code) {
       case 'auth/too-many-requests':
-        return 'Too many requests were made. Please wait a few minutes before trying again.';
+        return this.i18n.t('Too many requests were made. Please wait a few minutes before trying again.');
       case 'auth/network-request-failed':
-        return 'Please check your internet connection.';
+        return this.i18n.t('Please check your internet connection.');
       case 'auth/user-disabled':
-        return 'This account has been disabled.';
+        return this.i18n.t('This account has been disabled.');
       case 'auth/user-token-expired':
-        return 'Your session expired. Please sign in again.';
+        return this.i18n.t('Your session expired. Please sign in again.');
       default:
         // Errors from our own services already carry a friendly message
         // (e.g. "We couldn't connect right now" when the backend is down).
         if (!code && error instanceof Error && error.message && error.message !== 'No authenticated user found.') {
-          return error.message;
+          return this.i18n.t(error.message);
         }
-        return 'Something went wrong. Please try again.';
+        return this.i18n.t('Something went wrong. Please try again.');
     }
   }
 }

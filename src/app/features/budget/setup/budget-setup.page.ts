@@ -27,6 +27,10 @@ import {
   sparklesOutline,
 } from 'ionicons/icons';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { CategoryInfo, EXPENSE_CATEGORIES } from '../../../core/models/categories';
 import { CategoriesService } from '../../../core/services/categories.service';
 import { BudgetService } from '../../../core/services/budget.service';
@@ -69,6 +73,7 @@ const SUGGESTED_SPLIT: Record<DefaultExpenseCategory, number> = {
     IonTitle,
     IonToggle,
     IonToolbar,
+    TranslatePipe,
   ],
 })
 export class BudgetSetupPage implements OnInit {
@@ -77,6 +82,7 @@ export class BudgetSetupPage implements OnInit {
   private readonly feedbackService = inject(FeedbackService);
   private readonly userPreferencesService = inject(UserPreferencesService);
   private readonly categoriesService = inject(CategoriesService);
+  private readonly i18n = inject(I18nService);
 
   categories: CategoryInfo[] = EXPENSE_CATEGORIES;
   currency = 'XAF';
@@ -126,7 +132,7 @@ export class BudgetSetupPage implements OnInit {
   }
 
   get monthLabel(): string {
-    return new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(new Date());
+    return new Intl.DateTimeFormat(appLocale(), { month: 'long', year: 'numeric' }).format(new Date());
   }
 
   get allocated(): number {
@@ -142,7 +148,7 @@ export class BudgetSetupPage implements OnInit {
   }
 
   money(amount: number): string {
-    return `${this.currency} ${Math.round(amount).toLocaleString()}`;
+    return `${this.currency} ${Math.round(amount).toLocaleString(appLocale())}`;
   }
 
   suggestSplit(): void {
@@ -170,7 +176,7 @@ export class BudgetSetupPage implements OnInit {
       return;
     }
     if (this.allocated > this.total) {
-      this.errorMessage = `Your category budgets add up to ${this.money(this.allocated)}, which is more than your monthly budget.`;
+      this.errorMessage = this.i18n.t('Your category budgets add up to {amount}, which is more than your monthly budget.', { amount: this.money(this.allocated) });
       return;
     }
 
@@ -190,7 +196,7 @@ export class BudgetSetupPage implements OnInit {
         categoryBudgets,
         carryOverToSavings: this.carryOverToSavings,
       });
-      await this.feedbackService.success(this.isEditing ? 'Budget updated' : 'Budget saved');
+      await this.feedbackService.success(this.i18n.t(this.isEditing ? tr('Budget updated') : tr('Budget saved')));
       await this.router.navigateByUrl('/budget', { replaceUrl: true });
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : 'We could not save your budget.';

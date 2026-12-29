@@ -6,6 +6,9 @@ import { closeOutline } from 'ionicons/icons';
 
 import { AppLockService } from '../../../core/security/app-lock.service';
 import { PinPadComponent } from './pin-pad.component';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
+import { I18nService } from '../../../core/i18n/i18n.service';
 
 type Step = 'current' | 'new' | 'confirm';
 
@@ -17,17 +20,17 @@ type Step = 'current' | 'new' | 'confirm';
 @Component({
   selector: 'app-pin-setup',
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, PinPadComponent],
+  imports: [CommonModule, IonContent, IonIcon, PinPadComponent, TranslatePipe],
   template: `
     <ion-content class="pin-setup">
-      <button type="button" class="close" aria-label="Cancel" (click)="cancel()">
+      <button type="button" class="close" [attr.aria-label]="'Cancel' | t" (click)="cancel()">
         <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
       </button>
       <div class="body">
         <span class="badge">{{ stepNumber }}</span>
-        <h1>{{ title }}</h1>
-        <p>{{ subtitle }}</p>
-        <app-pin-pad [error]="error" (complete)="onComplete($event)"></app-pin-pad>
+        <h1>{{ title | t }}</h1>
+        <p>{{ subtitle | t }}</p>
+        <app-pin-pad [error]="error | t" (complete)="onComplete($event)"></app-pin-pad>
       </div>
     </ion-content>
   `,
@@ -90,8 +93,10 @@ export class PinSetupComponent implements OnInit {
 
   private readonly modalController = inject(ModalController);
   private readonly appLock = inject(AppLockService);
+  private readonly i18n = inject(I18nService);
 
   step: Step = 'new';
+  /** English; shown through the translate pipe. */
   error = '';
   private firstPin = '';
 
@@ -103,19 +108,20 @@ export class PinSetupComponent implements OnInit {
     this.step = this.mode === 'set' ? 'new' : 'current';
   }
 
+  /** Title and subtitle are English; the template translates them. */
   get title(): string {
-    if (this.step === 'current') return 'Enter your current PIN';
-    return this.step === 'new' ? 'Create a 4-digit PIN' : 'Confirm your PIN';
+    if (this.step === 'current') return tr('Enter your current PIN');
+    return this.step === 'new' ? tr('Create a 4-digit PIN') : tr('Confirm your PIN');
   }
 
   get subtitle(): string {
-    if (this.step === 'current') return this.mode === 'verify' ? 'Confirm it is you to turn off app lock.' : 'Confirm it is you before choosing a new PIN.';
-    return this.step === 'new' ? "You'll use it to open Jangora. Avoid easy codes like 1234 or your birth year." : 'Enter the same PIN again.';
+    if (this.step === 'current') return this.mode === 'verify' ? tr('Confirm it is you to turn off app lock.') : tr('Confirm it is you before choosing a new PIN.');
+    return this.step === 'new' ? tr('You\'ll use it to open Jangora. Avoid easy codes like 1234 or your birth year.') : tr('Enter the same PIN again.');
   }
 
   get stepNumber(): string {
     const steps: Step[] = this.mode === 'set' ? ['new', 'confirm'] : this.mode === 'change' ? ['current', 'new', 'confirm'] : ['current'];
-    return `Step ${steps.indexOf(this.step) + 1} of ${steps.length}`;
+    return this.i18n.t('Step {step} of {total}', { step: steps.indexOf(this.step) + 1, total: steps.length });
   }
 
   onComplete(pin: string): void {
@@ -148,7 +154,7 @@ export class PinSetupComponent implements OnInit {
     }
 
     if (pin !== this.firstPin) {
-      this.error = "PINs didn't match. Start again.";
+      this.error = 'PINs didn\'t match. Start again.';
       this.firstPin = '';
       this.step = 'new';
       this.pinPad?.reset(true);

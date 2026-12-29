@@ -3,19 +3,22 @@ import { AfterViewInit, ChangeDetectorRef, Component, Input, inject } from '@ang
 import { IonButton, IonIcon, ModalController } from '@ionic/angular/standalone';
 import { flame, trophy } from 'ionicons/icons';
 
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
+
 /** Card shown on top of the confetti when a goal is reached or a streak milestone hit. */
 @Component({
   selector: 'app-celebration',
   standalone: true,
-  imports: [CommonModule, IonButton, IonIcon],
+  imports: [CommonModule, IonButton, IonIcon, TranslatePipe],
   template: `
-    <div class="celebration" role="dialog" aria-modal="true" [attr.aria-label]="title">
+    <div class="celebration" role="dialog" aria-modal="true" [attr.aria-label]="title | t">
       <div class="medal" [class.streak]="kind === 'streak'" aria-hidden="true">
         <ion-icon [icon]="medalIcon"></ion-icon>
       </div>
-      <h2>{{ title }}</h2>
-      <p>{{ message }}</p>
-      <ion-button expand="block" class="cta" (click)="close()">{{ actionLabel }}</ion-button>
+      <h2>{{ title | t }}</h2>
+      <p>{{ message | t }}</p>
+      <ion-button expand="block" class="cta" (click)="close()">{{ actionLabel | t }}</ion-button>
     </div>
   `,
   styles: [
@@ -81,9 +84,10 @@ export class CelebrationComponent implements AfterViewInit {
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   @Input() kind: 'goal' | 'streak' = 'goal';
-  @Input() title = 'Goal achieved!';
+  // Texts may come in English (translated here) or already translated by the caller.
+  @Input() title = tr('Goal achieved!');
   @Input() message = '';
-  @Input() actionLabel = 'Awesome!';
+  @Input() actionLabel = tr('Awesome!');
 
   /**
    * Set after the view exists: an <ion-icon> created inside a programmatic modal

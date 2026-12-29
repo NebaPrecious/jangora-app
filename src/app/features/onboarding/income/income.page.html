@@ -11,20 +11,20 @@
   <div class="container">
 
     <div class="progress-text">
-      Step 3 of 5
+      {{ 'Step {step} of {total}' | t: { step: 4, total: 6 } }}
     </div>
 
     <ion-progress-bar
-      value="0.6"
+      value="0.67"
       color="success">
     </ion-progress-bar>
 
     <h1 class="title">
-      What's your monthly income range?
+      {{ 'What\'s your monthly income range?' | t }}
     </h1>
 
     <p class="subtitle">
-      This helps us create realistic savings and budgeting plans.
+      {{ 'This helps us create realistic savings and budgeting plans.' | t }}
     </p>
 
     <div class="income-list">
@@ -36,7 +36,7 @@
         *ngFor="let range of incomeRanges"
         [class.selected]="selectedIncome === range"
         (click)="selectIncome(range)">
-        {{ range }}
+        {{ range | t }}
       </button>
 
     </div>
@@ -51,7 +51,7 @@
       expand="block"
       [disabled]="!selectedIncome || isNavigating"
       (click)="continue()">
-      Continue
+      {{ 'Continue' | t }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

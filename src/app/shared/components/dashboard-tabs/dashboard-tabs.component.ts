@@ -13,10 +13,13 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
+
 @Component({
   selector: 'app-dashboard-tabs',
   standalone: true,
-  imports: [CommonModule, IonIcon],
+  imports: [CommonModule, IonIcon, TranslatePipe],
   templateUrl: './dashboard-tabs.component.html',
   styleUrls: ['./dashboard-tabs.component.scss'],
 })
@@ -24,11 +27,11 @@ export class DashboardTabsComponent {
   private readonly router = inject(Router);
 
   readonly tabs = [
-    { id: 'home', label: 'Home', icon: 'home-outline', route: '/home' },
-    { id: 'expenses', label: 'Expenses', icon: 'receipt-outline', route: '/expenses' },
-    { id: 'savings', label: 'Savings', icon: 'wallet-outline', route: '/savings' },
-    { id: 'budget', label: 'Budget', icon: 'pie-chart-outline', route: '/budget' },
-    { id: 'profile', label: 'Profile', icon: 'person-circle-outline', route: '/profile' },
+    { id: 'home', label: tr('Home'), icon: 'home-outline', route: '/home' },
+    { id: 'expenses', label: tr('Expenses'), icon: 'receipt-outline', route: '/expenses' },
+    { id: 'savings', label: tr('Savings'), icon: 'wallet-outline', route: '/savings' },
+    { id: 'budget', label: tr('Budget'), icon: 'pie-chart-outline', route: '/budget' },
+    { id: 'profile', label: tr('Profile'), icon: 'person-circle-outline', route: '/profile' },
   ];
 
   constructor() {

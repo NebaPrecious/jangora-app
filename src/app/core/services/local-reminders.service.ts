@@ -1,9 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
+import { skip } from 'rxjs';
 
+import { I18nService } from '../i18n/i18n.service';
 import { NotificationSettings, isWithinQuietHours } from './notifications.service';
 import { StreakSummary } from './streak.service';
-import { NotificationCopyBook as Copy } from '../models/notification-copy';
+import { createNotificationCopy } from '../models/notification-copy';
 
 const SPENDING_REMINDER_ID = 1001;
 const SAVINGS_REMINDER_ID = 1002;
@@ -15,11 +17,23 @@ export type ReminderSyncResult = 'scheduled' | 'web' | 'denied' | 'error';
  * Daily reminders scheduled on the device itself (doc Phase 1: "Local notifications:
  * daily reminders"). They work offline and need no server. In the browser this is
  * a no-op - reminders are delivered by the installed Android/iOS app.
+ * Their texts are written in the app's language when they are scheduled, so a language change
+ * schedules them again with the new wording.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class LocalRemindersService {
+  private readonly i18n = inject(I18nService);
+  private readonly copy = createNotificationCopy(this.i18n);
+  /** What was last scheduled, to schedule it again in a new language. */
+  private lastSettings: NotificationSettings | null = null;
+  private lastStreak: StreakSummary | null = null;
+
+  constructor() {
+    this.i18n.language$.pipe(skip(1)).subscribe(() => void this.rescheduleInNewLanguage());
+  }
+
   /** Tapping a reminder opens the screen it is about. Called once from AppComponent. */
   async listenForTaps(open: (route: string) => void): Promise<void> {
     if (!this.isSupported) return;
@@ -61,21 +75,29 @@ export class LocalRemindersService {
       const notifications = [];
       if (settings.enabled['daily-spending']) {
         notifications.push(
-          this.daily(SPENDING_REMINDER_ID, settings.dailySpendingTime, settings, Copy.dailySpendingReminder()),
+          this.daily(SPENDING_REMINDER_ID, settings.dailySpendingTime, settings, this.copy.dailySpendingReminder()),
         );
       }
       if (settings.enabled['daily-savings']) {
         notifications.push(
-          this.daily(SAVINGS_REMINDER_ID, settings.dailySavingsTime, settings, Copy.dailySavingsReminder()),
+          this.daily(SAVINGS_REMINDER_ID, settings.dailySavingsTime, settings, this.copy.dailySavingsReminder()),
         );
       }
       if (notifications.length) {
         await LocalNotifications.schedule({ notifications });
       }
+      this.lastSettings = settings;
       return 'scheduled';
     } catch {
       return 'error';
     }
+  }
+
+  /** Only reminders already scheduled (so permission is granted) are rewritten: no permission prompt here. */
+  private async rescheduleInNewLanguage(): Promise<void> {
+    if (!this.isSupported) return;
+    if (this.lastSettings) await this.sync(this.lastSettings);
+    if (this.lastStreak) await this.syncStreakReminder(this.lastStreak);
   }
 
   /**
@@ -87,6 +109,7 @@ export class LocalRemindersService {
     try {
       const { LocalNotifications } = await import('@capacitor/local-notifications');
       await LocalNotifications.cancel({ notifications: [{ id: STREAK_REMINDER_ID }] });
+      this.lastStreak = summary;
       if (summary.savedThisPeriod || !summary.currentStreak) return;
       const at = new Date(summary.periodEndsAt);
       at.setHours(19, 0, 0, 0);
@@ -98,7 +121,7 @@ export class LocalRemindersService {
             channelId: 'jangora-reminders',
             smallIcon: 'ic_stat_jangora',
             iconColor: '#40916C',
-            ...Copy.streakAtRisk(summary.currentStreak, summary.frequency),
+            ...this.copy.streakAtRisk(summary.currentStreak, summary.frequency),
             schedule: { at, allowWhileIdle: true },
             extra: { route: '/savings/streak' },
           },
@@ -132,8 +155,8 @@ export class LocalRemindersService {
     const { LocalNotifications } = await import('@capacitor/local-notifications');
     await LocalNotifications.createChannel({
       id: 'jangora-reminders',
-      name: 'Reminders',
-      description: 'Daily spending and savings reminders, streak reminders',
+      name: this.i18n.t('Reminders'),
+      description: this.i18n.t('Daily spending and savings reminders, streak reminders'),
       importance: 3,
       visibility: 0,
       lights: true,
@@ -142,8 +165,8 @@ export class LocalRemindersService {
     });
     await LocalNotifications.createChannel({
       id: 'jangora-alerts',
-      name: 'Budget & goal alerts',
-      description: 'Budget warnings, overspending, goals reached and badges',
+      name: this.i18n.t('Budget & goal alerts'),
+      description: this.i18n.t('Budget warnings, overspending, goals reached and badges'),
       importance: 4,
       visibility: 0,
       vibration: true,

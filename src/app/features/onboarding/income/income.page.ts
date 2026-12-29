@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationFocusService } from '../../../core/services/navigation-focus.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 import {
   IonContent,
@@ -23,6 +25,7 @@ import {
   imports: [
     CommonModule,
     FormsModule,
+    TranslatePipe,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -38,13 +41,14 @@ export class IncomePage {
   selectedIncome = '';
   isNavigating = false;
 
+  // Saved to the account as written here (English); only the display is translated.
   incomeRanges = [
-    'Under 100,000',
-    '100,000 - 300,000',
-    '300,000 - 500,000',
-    '500,000 - 1,000,000',
-    '1,000,000 - 3,000,000',
-    'Above 3,000,000'
+    tr('Under 100,000'),
+    tr('100,000 - 300,000'),
+    tr('300,000 - 500,000'),
+    tr('500,000 - 1,000,000'),
+    tr('1,000,000 - 3,000,000'),
+    tr('Above 3,000,000')
   ];
 
   constructor(

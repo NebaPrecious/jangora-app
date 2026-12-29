@@ -3,6 +3,7 @@ import { Router, provideRouter } from '@angular/router';
 import { ActionSheetController, AlertController } from '@ionic/angular/standalone';
 import { Subject } from 'rxjs';
 
+import { I18nService, LANGUAGE_STORAGE_KEY } from '../../core/i18n/i18n.service';
 import { ChatMessage, ChatService, ReceiptSavedEvent } from '../../core/services/chat.service';
 import { previewServiceProviders } from '../../testing/test-doubles';
 import { ChatPage } from './chat.page';
@@ -87,6 +88,45 @@ describe('ChatPage', () => {
     expect(component.timeLabel(undefined)).toBe('');
     expect(component.timeLabel('not a date')).toBe('');
     expect(component.timeLabel('2026-12-25T08:00:00.000Z')).not.toBe('');
+  });
+
+  describe('in French', () => {
+    let savedLanguage: string | null;
+
+    beforeEach(() => {
+      savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    });
+
+    afterEach(() => {
+      TestBed.inject(I18nService).setLanguage('en');
+      if (savedLanguage === null) localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+      else localStorage.setItem(LANGUAGE_STORAGE_KEY, savedLanguage);
+    });
+
+    it('shows suggestion chips in French and sends the French question to the AI', async () => {
+      await createPage();
+      TestBed.inject(I18nService).setLanguage('fr');
+      fixture.detectChanges();
+      chatService.send.and.resolveTo({
+        userMessage: { ...greeting, id: 'u1', role: 'user', content: 'Comment épargner davantage ?' },
+        botMessage: { ...greeting, id: 'b1', content: 'Voici quelques idées.' },
+      });
+
+      const chips = Array.from(fixture.nativeElement.querySelectorAll('.welcome .suggestion') as NodeListOf<HTMLElement>).map((chip) => chip.textContent?.trim());
+      expect(chips).toContain('Comment épargner davantage ?');
+
+      await component.sendSuggestion('How can I save more?');
+
+      expect(chatService.send).toHaveBeenCalledWith('Comment épargner davantage ?');
+    });
+
+    it('translates only the app\'s own receipt line, never real message content', async () => {
+      await createPage();
+      TestBed.inject(I18nService).setLanguage('fr');
+
+      expect(component.messageText({ ...greeting, role: 'user', content: 'Sent a receipt photo' })).toBe('Photo de reçu envoyée');
+      expect(component.messageText({ ...greeting, role: 'bot', content: 'How can I save more?' })).toBe('How can I save more?');
+    });
   });
 
   it('sends a message and shows the reply', async () => {

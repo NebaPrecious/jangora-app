@@ -13,6 +13,8 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { CreateSavingsGoalPayload, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
 
 interface SavingsGoalFormState {
@@ -35,6 +37,7 @@ interface SavingsGoalFormState {
     IonSpinner,
     IonTitle,
     IonToolbar,
+    TranslatePipe,
   ],
   templateUrl: './savings-goal-form.page.html',
   styleUrls: ['./savings-goal-form.page.scss'],
@@ -45,6 +48,7 @@ export class SavingsGoalFormPage implements OnInit {
   private readonly location = inject(Location);
   private readonly savingsService = inject(SavingsService);
   private readonly toastController = inject(ToastController);
+  private readonly i18n = inject(I18nService);
 
   readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
 
@@ -85,15 +89,15 @@ export class SavingsGoalFormPage implements OnInit {
     try {
       if (this.isEditMode && this.goalId) {
         await this.savingsService.updateGoal(this.goalId, payload);
-        await this.showToast('Savings goal updated.');
+        await this.showToast(this.i18n.t('Savings goal updated.'));
         this.location.back();
       } else {
         const goal = await this.savingsService.createGoal(payload);
-        await this.showToast('Savings goal created.');
+        await this.showToast(this.i18n.t('Savings goal created.'));
         await this.router.navigateByUrl(`/savings/goals/${goal.id}`);
       }
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not save this savings goal. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not save this savings goal. Please try again.');
     } finally {
       this.isSaving = false;
     }
@@ -120,7 +124,7 @@ export class SavingsGoalFormPage implements OnInit {
       const goal = await this.savingsService.getGoalById(id);
       this.applyGoal(goal);
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not load this savings goal.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not load this savings goal.');
     } finally {
       this.isLoading = false;
     }
@@ -141,22 +145,22 @@ export class SavingsGoalFormPage implements OnInit {
     const currency = this.form.currency.trim().toUpperCase();
 
     if (name.length < 2) {
-      this.errorMessage = 'Please give this goal a clear name.';
+      this.errorMessage = this.i18n.t('Please give this goal a clear name.');
       return null;
     }
 
     if (name.length > 80) {
-      this.errorMessage = 'Savings goal name must be 80 characters or fewer.';
+      this.errorMessage = this.i18n.t('Savings goal name must be 80 characters or fewer.');
       return null;
     }
 
     if (!targetAmount) {
-      this.errorMessage = 'Please enter a positive savings target.';
+      this.errorMessage = this.i18n.t('Please enter a positive savings target.');
       return null;
     }
 
     if (!/^[A-Z]{3}$/.test(currency)) {
-      this.errorMessage = 'Please choose a valid currency.';
+      this.errorMessage = this.i18n.t('Please choose a valid currency.');
       return null;
     }
 

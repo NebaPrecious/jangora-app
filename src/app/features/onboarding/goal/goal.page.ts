@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NavigationFocusService } from '../../../core/services/navigation-focus.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 import {
   IonContent,
@@ -34,6 +36,7 @@ import {
   imports: [
     CommonModule,
     FormsModule,
+    TranslatePipe,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -50,13 +53,14 @@ export class GoalPage {
   selectedGoals: string[] = [];
   isNavigating = false;
 
+  // Labels are the values saved to the account (English); only the display is translated.
   readonly goals = [
-    { label: 'Save More', icon: 'wallet-outline' },
-    { label: 'Budget Better', icon: 'pie-chart-outline' },
-    { label: 'Build Emergency Fund', icon: 'shield-checkmark-outline' },
-    { label: 'Grow Wealth', icon: 'trending-up-outline' },
-    { label: 'Become Debt Free', icon: 'lock-open-outline' },
-    { label: 'Increase My Income', icon: 'briefcase-outline' },
+    { label: tr('Save More'), icon: 'wallet-outline' },
+    { label: tr('Budget Better'), icon: 'pie-chart-outline' },
+    { label: tr('Build Emergency Fund'), icon: 'shield-checkmark-outline' },
+    { label: tr('Grow Wealth'), icon: 'trending-up-outline' },
+    { label: tr('Become Debt Free'), icon: 'lock-open-outline' },
+    { label: tr('Increase My Income'), icon: 'briefcase-outline' },
   ];
 
   constructor(

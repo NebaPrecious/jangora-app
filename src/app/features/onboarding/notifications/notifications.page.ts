@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NavigationFocusService } from '../../../core/services/navigation-focus.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 import {
   IonContent,
@@ -33,6 +35,7 @@ import {
   styleUrls: ['./notifications.page.scss'],
   imports: [
     CommonModule,
+    TranslatePipe,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -47,25 +50,26 @@ import {
 export class NotificationsPage {
   isNavigating = false;
 
+  // Titles are the values saved to the account (English); only the display is translated.
   notifications = [
     {
-      title: 'Smart Reminders',
-      subtitle: 'Never miss a financial task',
+      title: tr('Smart Reminders'),
+      subtitle: tr('Never miss a financial task'),
       icon: 'notifications-outline'
     },
     {
-      title: 'Savings Goal Alerts',
-      subtitle: 'Stay on track with your goals',
+      title: tr('Savings Goal Alerts'),
+      subtitle: tr('Stay on track with your goals'),
       icon: 'wallet-outline'
     },
     {
-      title: 'Bill Payment Reminders',
-      subtitle: 'Avoid late payment fees',
+      title: tr('Bill Payment Reminders'),
+      subtitle: tr('Avoid late payment fees'),
       icon: 'calendar-outline'
     },
     {
-      title: 'Weekly Financial Summary',
-      subtitle: 'Receive your weekly money report',
+      title: tr('Weekly Financial Summary'),
+      subtitle: tr('Receive your weekly money report'),
       icon: 'analytics-outline'
     }
   ];

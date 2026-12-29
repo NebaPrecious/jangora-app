@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { tr } from '../i18n/marker';
 import { toFriendlyNetworkError } from '../errors/network-error.util';
 
 /** Totals for one currency. `available` = income - expenses - savings, all time. */
@@ -36,7 +37,7 @@ export class BalanceService {
     try {
       return await firstValueFrom(this.http.get<BalanceResponse>(`${this.apiBaseUrl}/balance`));
     } catch (error) {
-      throw toFriendlyNetworkError(error, 'We could not load your balance right now.');
+      throw toFriendlyNetworkError(error, tr('We could not load your balance right now.'));
     }
   }
 }

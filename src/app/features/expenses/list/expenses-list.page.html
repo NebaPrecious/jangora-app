@@ -8,36 +8,36 @@
   <main class="expenses-container">
     <header class="page-header">
       <div>
-        <p class="eyebrow">Dashboard</p>
-        <h1>Expenses</h1>
-        <p>Track everyday spending with clear, current data.</p>
+        <p class="eyebrow">{{ 'Dashboard' | t }}</p>
+        <h1>{{ 'Expenses' | t }}</h1>
+        <p>{{ 'Track everyday spending with clear, current data.' | t }}</p>
       </div>
       <div class="header-actions">
         <button type="button" class="add-expense-btn" (click)="openQuickAdd()">
           <ion-icon name="add-outline" aria-hidden="true"></ion-icon>
-          <span>Add expense</span>
+          <span>{{ 'Add expense' | t }}</span>
         </button>
-        <button type="button" class="app-refresh-btn" [class.spinning]="isRetrying" aria-label="Refresh expenses" (click)="loadExpenses(false)" [disabled]="isRetrying">
+        <button type="button" class="app-refresh-btn" [class.spinning]="isRetrying" [attr.aria-label]="'Refresh expenses' | t" (click)="loadExpenses(false)" [disabled]="isRetrying">
           <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
-          <span>Refresh</span>
+          <span>{{ 'Refresh' | t }}</span>
         </button>
       </div>
     </header>
 
     <section class="summary-card">
-      <span>This month</span>
+      <span>{{ 'This month' | t }}</span>
       <strong>{{ formatMoney(summary?.totalSpentThisMonth || 0, expenses[0]?.currency || 'XAF') }}</strong>
-      <p>{{ summary?.transactionCountThisMonth || 0 }} tracked transactions</p>
+      <p>{{ summary?.transactionCountThisMonth === 1 ? ('1 tracked transaction' | t) : ('{n} tracked transactions' | t: { n: summary?.transactionCountThisMonth || 0 }) }}</p>
       <button type="button" class="analytics-link" (click)="openAnalytics()">
         <ion-icon name="bar-chart-outline" aria-hidden="true"></ion-icon>
-        See analytics
+        {{ 'See analytics' | t }}
         <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
       </button>
     </section>
 
     <ul class="category-breakdown" *ngIf="summary?.spendingByCategory?.length">
       <li class="category-row" *ngFor="let item of summary?.spendingByCategory">
-        <span>{{ item.category }}</span>
+        <span>{{ item.category | t }}</span>
         <span class="bar">
           <span [style.width.%]="summary?.totalSpentThisMonth ? (item.total / (summary?.totalSpentThisMonth || 1)) * 100 : 0"></span>
         </span>
@@ -53,12 +53,12 @@
           name="search"
           [(ngModel)]="filters.search"
           (ngModelChange)="applyFilters()"
-          placeholder="Search note or category" />
+          [placeholder]="'Search note or category' | t" />
       </label>
 
       <div class="field-row">
         <div class="field option-field">
-          <span id="category-filter-label">Category</span>
+          <span id="category-filter-label">{{ 'Category' | t }}</span>
           <button
             type="button"
             class="option-trigger"
@@ -66,7 +66,7 @@
             [attr.aria-expanded]="isCategoryOpen"
             aria-labelledby="category-filter-label"
             (click)="toggleCategoryOptions()">
-            {{ filters.category || 'All' }}
+            {{ (filters.category || 'All') | t }}
           </button>
           <div class="option-list" role="listbox" aria-labelledby="category-filter-label" *ngIf="isCategoryOpen">
             <button
@@ -76,18 +76,18 @@
               [class.selected]="filters.category === category"
               [attr.aria-selected]="filters.category === category"
               (click)="selectCategory(category)">
-              {{ category || 'All' }}
+              {{ (category || 'All') | t }}
             </button>
           </div>
         </div>
 
         <label class="field">
-          <span>From</span>
+          <span>{{ 'From' | t }}</span>
           <input type="date" name="dateFrom" [(ngModel)]="filters.dateFrom" (change)="applyFilters()" />
         </label>
 
         <label class="field">
-          <span>To</span>
+          <span>{{ 'To' | t }}</span>
           <input type="date" name="dateTo" [(ngModel)]="filters.dateTo" (change)="applyFilters()" />
         </label>
       </div>
@@ -98,12 +98,12 @@
           *ngFor="let view of views"
           [class.active]="filters.view === view"
           (click)="setView(view)">
-          {{ viewLabel(view) }}
+          {{ viewLabel(view) | t }}
         </button>
       </div>
     </div>
 
-    <div *ngIf="isLoading" aria-live="polite" aria-busy="true" aria-label="Loading your expenses">
+    <div *ngIf="isLoading" aria-live="polite" aria-busy="true" [attr.aria-label]="'Loading your expenses' | t">
       <div class="app-skeleton-card skeleton-row" *ngFor="let row of [1, 2, 3, 4]">
         <ion-skeleton-text [animated]="true" class="sk-icon"></ion-skeleton-text>
         <div class="sk-lines">
@@ -114,19 +114,19 @@
     </div>
 
     <div class="state-card error" *ngIf="!isLoading && errorMessage" aria-live="polite">
-      <p>{{ errorMessage }}</p>
-      <button type="button" (click)="loadExpenses(false)">Try again</button>
+      <p>{{ errorMessage | t }}</p>
+      <button type="button" (click)="loadExpenses(false)">{{ 'Try again' | t }}</button>
     </div>
 
     <div class="state-card empty" *ngIf="!isLoading && !errorMessage && expenses.length === 0" aria-live="polite">
       <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
-      <h2>No expenses yet</h2>
-      <p>Add your first expense and it will appear here.</p>
-      <button type="button" (click)="addExpense()">Add Expense</button>
+      <h2>{{ 'No expenses yet' | t }}</h2>
+      <p>{{ 'Add your first expense and it will appear here.' | t }}</p>
+      <button type="button" (click)="addExpense()">{{ 'Add Expense' | t }}</button>
     </div>
 
     <p class="success-state" *ngIf="!isLoading && !errorMessage && expenses.length" aria-live="polite">
-      {{ expenses.length }} expense{{ expenses.length === 1 ? '' : 's' }} loaded
+      {{ expenses.length === 1 ? ('1 expense loaded' | t) : ('{n} expenses loaded' | t: { n: expenses.length }) }}
     </p>
 
     <ul class="expense-list" *ngIf="!isLoading && !errorMessage && expenses.length">
@@ -136,9 +136,9 @@
             <ion-icon [name]="categoryInfo(expense.category).icon" aria-hidden="true"></ion-icon>
           </span>
           <span class="expense-info">
-            <h2>{{ expense.category }}</h2>
+            <h2>{{ expense.category | t }}</h2>
             <p>{{ formatDate(expense.date) }}<span *ngIf="expense.note"> · {{ expense.note }}</span></p>
-            <span *ngIf="paymentMethod(expense.paymentMethod) as method" class="pm-badge" [ngClass]="method.tone">{{ method.shortLabel }}</span>
+            <span *ngIf="paymentMethod(expense.paymentMethod) as method" class="pm-badge" [ngClass]="method.tone">{{ method.shortLabel | t }}</span>
           </span>
           <strong>-{{ formatMoney(expense.amount, expense.currency) }}</strong>
         </button>

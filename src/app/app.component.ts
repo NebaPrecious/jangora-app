@@ -8,6 +8,7 @@ import { isTransientNetworkError } from './core/errors/network-error.util';
 import { SessionRestoreService } from './core/services/session-restore.service';
 import { registerCategoryIcons } from './core/models/categories';
 import { ThemeService } from './core/services/theme.service';
+import { I18nService } from './core/i18n/i18n.service';
 import { AppLockService } from './core/security/app-lock.service';
 import { LocalRemindersService } from './core/services/local-reminders.service';
 import { SideMenuComponent } from './shared/components/side-menu/side-menu.component';
@@ -26,6 +27,8 @@ export class AppComponent implements OnInit {
   private readonly themeService = inject(ThemeService);
   private readonly appLock = inject(AppLockService);
   private readonly reminders = inject(LocalRemindersService);
+  // Created at start-up so the phone's (or saved) language and locale apply before the first screen.
+  private readonly i18n = inject(I18nService);
 
   constructor() {
     registerCategoryIcons();
@@ -75,7 +78,7 @@ export class AppComponent implements OnInit {
   ): Promise<void> {
     const currentPath = this.router.url.split('?')[0];
     const authPages = ['/splash', '/onboarding', '/welcome', '/login', '/register', '/forgot-password', '/verify-email'];
-    const onboardingPages = ['/goal', '/currency', '/income', '/notifications', '/ai-introduction'];
+    const onboardingPages = ['/language', '/goal', '/currency', '/income', '/notifications', '/ai-introduction'];
     const protectedPages = ['/home', '/dashboard', '/expenses', '/transactions', '/savings', '/budget', '/chat', '/profile'];
     const isProtectedPage = protectedPages.some((path) => currentPath === path || currentPath.startsWith(`${path}/`));
 

@@ -3,9 +3,9 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
-    <ion-title>Notifications</ion-title>
+    <ion-title>{{ 'Notifications' | t }}</ion-title>
     <ion-buttons slot="end">
-      <button type="button" class="app-icon-button toolbar-btn" aria-label="Notification settings" (click)="openSettings()">
+      <button type="button" class="app-icon-button toolbar-btn" [attr.aria-label]="'Notification settings' | t" (click)="openSettings()">
         <ion-icon name="settings-outline" aria-hidden="true"></ion-icon>
       </button>
     </ion-buttons>
@@ -30,27 +30,27 @@
 
     <section class="app-card app-empty-state" *ngIf="!loading && errorMessage">
       <span class="app-icon-tile tile-lg tile-danger"><ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon></span>
-      <h2>Alerts unavailable</h2>
-      <p>{{ errorMessage }}</p>
+      <h2>{{ 'Alerts unavailable' | t }}</h2>
+      <p>{{ errorMessage | t }}</p>
     </section>
 
     <section class="app-card app-empty-state" *ngIf="!loading && !errorMessage && !groups.length">
       <span class="app-icon-tile tile-lg"><ion-icon name="notifications-off-outline" aria-hidden="true"></ion-icon></span>
-      <h2>You're all caught up</h2>
-      <p>Budget warnings, savings streaks and goal celebrations will show up here.</p>
+      <h2>{{ "You're all caught up" | t }}</h2>
+      <p>{{ 'Budget warnings, savings streaks and goal celebrations will show up here.' | t }}</p>
     </section>
 
     <div class="mark-all" *ngIf="!loading && unread">
-      <span>{{ unread }} unread</span>
+      <span>{{ (unread === 1 ? '1 unread' : '{n} unread') | t: { n: unread } }}</span>
       <button type="button" class="app-link-button" (click)="markAllRead()">
         <ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon>
-        Mark all as read
+        {{ 'Mark all as read' | t }}
       </button>
     </div>
 
     <ng-container *ngIf="!loading && !errorMessage">
       <section *ngFor="let group of groups">
-        <h2 class="group-label">{{ group.label }}</h2>
+        <h2 class="group-label">{{ group.label | t }}</h2>
         <ul class="alert-list">
           <li *ngFor="let item of group.items">
             <button type="button" class="alert" [class.unread]="!item.read" (click)="open(item)">
@@ -62,16 +62,16 @@
                 <span>{{ item.body }}</span>
                 <small>{{ timeLabel(item.createdAt) }}</small>
               </span>
-              <span class="dot" *ngIf="!item.read" aria-label="Unread"></span>
+              <span class="dot" *ngIf="!item.read" [attr.aria-label]="'Unread' | t"></span>
             </button>
           </li>
         </ul>
       </section>
 
       <div class="load-more" *ngIf="hasMore">
-        <p *ngIf="loadMoreError" class="app-form-error" role="alert">{{ loadMoreError }}</p>
+        <p *ngIf="loadMoreError" class="app-form-error" role="alert">{{ loadMoreError | t }}</p>
         <button type="button" class="app-link-button" [disabled]="loadingMore" (click)="loadMore()">
-          {{ loadingMore ? 'Loading...' : 'Show older alerts' }}
+          {{ (loadingMore ? 'Loading...' : 'Show older alerts') | t }}
         </button>
       </div>
     </ng-container>

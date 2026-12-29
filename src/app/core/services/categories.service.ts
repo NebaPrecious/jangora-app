@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { I18nService } from '../i18n/i18n.service';
 import { CUSTOM_CATEGORY_COLORS, CategoryInfo, allCategories, isDefaultCategory, setCustomCategories } from '../models/categories';
 
 /**
@@ -25,6 +26,7 @@ export interface CustomCategory {
 })
 export class CategoriesService {
   private readonly http = inject(HttpClient);
+  private readonly i18n = inject(I18nService);
   private readonly listSubject = new BehaviorSubject<CategoryInfo[]>(allCategories());
   /** Built-in + custom categories, updated whenever the list changes. */
   readonly categories$ = this.listSubject.asObservable();
@@ -49,15 +51,15 @@ export class CategoriesService {
 
   async create(name: string, icon: string): Promise<CategoryInfo> {
     const clean = name.trim().replace(/\s+/g, ' ');
-    if (clean.length < 2) throw new Error('Give the category a name (at least 2 letters).');
-    if (clean.length > 24) throw new Error('Keep the name under 24 characters.');
+    if (clean.length < 2) throw new Error(this.i18n.t('Give the category a name (at least 2 letters).'));
+    if (clean.length > 24) throw new Error(this.i18n.t('Keep the name under 24 characters.'));
     if (this.all.some((item) => item.id.toLowerCase() === clean.toLowerCase())) {
-      throw new Error(`You already have a "${clean}" category.`);
+      throw new Error(this.i18n.t('You already have a "{name}" category.', { name: clean }));
     }
     try {
       await firstValueFrom(this.http.post<CustomCategory>(`${API_BASE_URL}/categories`, { name: clean, icon }));
     } catch {
-      throw new Error('We could not create this category. Please try again.');
+      throw new Error(this.i18n.t('We could not create this category. Please try again.'));
     }
     await this.load(true);
     return this.all.find((item) => item.id === clean) ?? { id: clean, icon, color: CUSTOM_CATEGORY_COLORS[0] };

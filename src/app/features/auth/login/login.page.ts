@@ -6,6 +6,9 @@ import { AuthService, SocialProvider } from '../../../core/auth/auth.service';
 import { ApiAuthService } from '../../../core/services/api-auth.service';
 import { UserStateService } from '../../../core/services/user-state.service';
 import { UserPreferencesService } from '../../../core/services/user-preferences.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 import {
   IonContent,
@@ -44,6 +47,7 @@ import { SocialLoginComponent } from '../../../shared/components/social-login/so
     SocialLoginComponent,
     CommonModule,
     FormsModule,
+    TranslatePipe,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -71,6 +75,7 @@ export class LoginPage {
     private readonly apiAuthService: ApiAuthService,
     private readonly userStateService: UserStateService,
     private readonly userPreferencesService: UserPreferencesService,
+    private readonly i18n: I18nService,
   ) {
     addIcons({
       mailOutline,
@@ -89,7 +94,7 @@ export class LoginPage {
 
   async login() {
     if (!this.email || !this.password) {
-      this.errorMessage = 'Please enter your email and password.';
+      this.errorMessage = this.i18n.t('Please enter your email and password.');
       return;
     }
 
@@ -111,7 +116,7 @@ export class LoginPage {
         this.router.navigateByUrl('/verify-email');
       }
     } catch (error: unknown) {
-      this.errorMessage = this.getFriendlyAuthError(error, 'We could not sign you in. Please check your details and try again.');
+      this.errorMessage = this.getFriendlyAuthError(error, tr('We could not sign you in. Please check your details and try again.'));
     } finally {
       this.loading = false;
     }
@@ -161,23 +166,23 @@ export class LoginPage {
 
     switch (code) {
       case 'auth/network-request-failed':
-        return 'Please check your internet connection.';
+        return this.i18n.t('Please check your internet connection.');
       case 'auth/user-disabled':
-        return 'This account has been disabled.';
+        return this.i18n.t('This account has been disabled.');
       case 'auth/invalid-credential':
       case 'auth/wrong-password':
       case 'auth/user-not-found':
-        return 'Incorrect email or password. Please try again.';
+        return this.i18n.t('Incorrect email or password. Please try again.');
       case 'auth/too-many-requests':
-        return 'Too many attempts. Please wait a few minutes and try again.';
+        return this.i18n.t('Too many attempts. Please wait a few minutes and try again.');
       default:
-        return this.messageFromError(error) || fallback;
+        return this.messageFromError(error) || this.i18n.t(fallback);
     }
   }
 
   /** Friendly messages thrown by our own services (e.g. "We couldn't connect right now"). */
   private messageFromError(error: unknown): string {
-    return error instanceof Error && !this.getErrorCode(error) && !error.message.startsWith('auth/') ? error.message : '';
+    return error instanceof Error && !this.getErrorCode(error) && !error.message.startsWith('auth/') ? this.i18n.t(error.message) : '';
   }
 
   private getFriendlyGoogleError(error: unknown, provider: SocialProvider = 'google'): string {
@@ -186,19 +191,19 @@ export class LoginPage {
 
     switch (code) {
       case 'auth/popup-closed-by-user':
-        return `${name} sign-in was closed before it finished.`;
+        return this.i18n.t('{provider} sign-in was closed before it finished.', { provider: name });
       case 'auth/popup-blocked':
-        return `Your browser blocked the ${name} sign-in window. Please allow popups and try again.`;
+        return this.i18n.t('Your browser blocked the {provider} sign-in window. Please allow popups and try again.', { provider: name });
       case 'auth/cancelled-popup-request':
-        return `${name} sign-in was already in progress. Please try again.`;
+        return this.i18n.t('{provider} sign-in was already in progress. Please try again.', { provider: name });
       case 'auth/network-request-failed':
-        return 'Please check your internet connection.';
+        return this.i18n.t('Please check your internet connection.');
       case 'auth/operation-not-allowed':
-        return `${name} sign-in isn't switched on for Jangora yet.`;
+        return this.i18n.t('{provider} sign-in isn\'t switched on for Jangora yet.', { provider: name });
       case 'auth/account-exists-with-different-credential':
-        return 'An account already exists with this email. Please sign in with your original method.';
+        return this.i18n.t('An account already exists with this email. Please sign in with your original method.');
       default:
-        return this.messageFromError(error) || `${name} sign-in could not be completed. Please try again.`;
+        return this.messageFromError(error) || this.i18n.t('{provider} sign-in could not be completed. Please try again.', { provider: name });
     }
   }
 

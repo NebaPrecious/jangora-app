@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Subject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { tr } from '../i18n/marker';
 import { isTransientNetworkError, toFriendlyNetworkError } from '../errors/network-error.util';
 
 export type IncomeSource = 'Salary' | 'Business' | 'Freelance' | 'Gift' | 'Other';
@@ -10,8 +11,10 @@ export type IncomeSource = 'Salary' | 'Business' | 'Freelance' | 'Gift' | 'Other
 /** A label only: the backend never repeats an income automatically. */
 export type IncomeRecurrenceType = 'Daily' | 'Weekly' | 'Monthly';
 
+/** Stored in English; show them through `| t`. */
 export const INCOME_SOURCES: readonly IncomeSource[] = ['Salary', 'Business', 'Freelance', 'Gift', 'Other'];
 
+/** Stored in English; show them through `| t`. */
 export const INCOME_RECURRENCE_TYPES: readonly IncomeRecurrenceType[] = ['Daily', 'Weekly', 'Monthly'];
 
 /** One fixed icon per income source, reused wherever a source needs a visual marker. */
@@ -91,7 +94,7 @@ export class IncomeService {
       this.requestRefresh();
       return income;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not save this income. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not save this income. Please try again.'));
     }
   }
 
@@ -103,7 +106,7 @@ export class IncomeService {
         }),
       );
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load your income. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not load your income. Please try again.'));
     }
   }
 
@@ -111,7 +114,7 @@ export class IncomeService {
     try {
       return await firstValueFrom(this.http.get<Income>(`${this.apiBaseUrl}/income/${encodeURIComponent(id)}`));
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not load this income entry.');
+      throw this.toFriendlyError(error, tr('We could not load this income entry.'));
     }
   }
 
@@ -123,7 +126,7 @@ export class IncomeService {
       this.requestRefresh();
       return income;
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not update this income. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not update this income. Please try again.'));
     }
   }
 
@@ -132,7 +135,7 @@ export class IncomeService {
       await firstValueFrom(this.http.delete<{ message: string }>(`${this.apiBaseUrl}/income/${encodeURIComponent(id)}`));
       this.requestRefresh();
     } catch (error) {
-      throw this.toFriendlyError(error, 'We could not delete this income. Please try again.');
+      throw this.toFriendlyError(error, tr('We could not delete this income. Please try again.'));
     }
   }
 

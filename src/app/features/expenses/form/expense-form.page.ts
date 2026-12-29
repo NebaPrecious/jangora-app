@@ -49,6 +49,9 @@ import { CategoriesService } from '../../../core/services/categories.service';
 import { EXPENSE_CATEGORIES } from '../../../core/models/categories';
 import { openAddCategory } from '../../../shared/components/add-category/add-category.component';
 import { ModalController } from '@ionic/angular/standalone';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-expense-form',
@@ -64,6 +67,7 @@ import { ModalController } from '@ionic/angular/standalone';
     IonSpinner,
     IonTitle,
     IonToolbar,
+    TranslatePipe,
   ],
   templateUrl: './expense-form.page.html',
   styleUrls: ['./expense-form.page.scss'],
@@ -79,6 +83,7 @@ export class ExpenseFormPage implements OnInit {
   private readonly modalController = inject(ModalController);
   private readonly categoriesService = inject(CategoriesService);
   private readonly chatService = inject(ChatService);
+  private readonly i18n = inject(I18nService);
 
   categories: ExpenseCategory[] = EXPENSE_CATEGORIES.map((item) => item.id);
   readonly currencies = ['XAF', 'USD', 'EUR', 'GBP', 'NGN', 'KES', 'GHS', 'ZAR'];
@@ -153,15 +158,15 @@ export class ExpenseFormPage implements OnInit {
           date: payload.date,
           note: payload.note,
         });
-        await this.showToast('Expense saved successfully.');
+        await this.showToast(tr('Expense saved successfully.'));
         await this.router.navigateByUrl('/chat');
       } else if (this.isEditMode && this.expenseId) {
         await this.expensesService.updateExpense(this.expenseId, payload);
-        await this.showToast('Expense updated successfully.');
+        await this.showToast(tr('Expense updated successfully.'));
         this.location.back();
       } else {
         await this.expensesService.createExpense(payload);
-        await this.showToast('Expense saved successfully.');
+        await this.showToast(tr('Expense saved successfully.'));
         await this.router.navigateByUrl('/expenses');
       }
     } catch (error) {
@@ -392,9 +397,10 @@ export class ExpenseFormPage implements OnInit {
     return date.toTimeString().slice(0, 5);
   }
 
+  /** `message` is the English text; it is shown in the current language. */
   private async showToast(message: string): Promise<void> {
     const toast = await this.toastController.create({
-      message,
+      message: this.i18n.t(message),
       duration: 1800,
       position: 'bottom',
       color: 'success',

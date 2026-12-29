@@ -25,6 +25,8 @@ import {
 } from 'ionicons/icons';
 
 import { AuthService } from '../../../core/auth/auth.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { tr } from '../../../core/i18n/marker';
 
 type ActionState = 'loading' | 'verified' | 'reset-form' | 'reset-done' | 'error';
 
@@ -44,6 +46,7 @@ type ActionState = 'loading' | 'verified' | 'reset-form' | 'reset-done' | 'error
   imports: [
     CommonModule,
     FormsModule,
+    TranslatePipe,
     IonBackButton,
     IonButton,
     IonButtons,
@@ -70,6 +73,7 @@ export class AuthActionPage implements OnInit {
   confirmPassword = '';
   showPassword = false;
   saving = false;
+  /** English; the template shows it through the translate pipe. */
   formError = '';
 
   private code = '';
@@ -84,7 +88,7 @@ export class AuthActionPage implements OnInit {
     this.code = params.get('oobCode') ?? '';
 
     if (!this.code) {
-      this.fail('Link not valid', 'This link is missing information. Please open it again from your email.');
+      this.fail(tr('Link not valid'), tr('This link is missing information. Please open it again from your email.'));
       return;
     }
 
@@ -93,7 +97,7 @@ export class AuthActionPage implements OnInit {
     } else if (this.mode === 'resetPassword') {
       await this.checkResetLink();
     } else {
-      this.fail('Unsupported link', "This kind of link isn't handled by the app yet.");
+      this.fail(tr('Unsupported link'), tr('This kind of link isn\'t handled by the app yet.'));
     }
   }
 
@@ -113,7 +117,7 @@ export class AuthActionPage implements OnInit {
   }
 
   get strengthLabel(): string {
-    return ['', 'Weak', 'Fair', 'Good', 'Strong'][this.passwordStrength];
+    return ['', tr('Weak'), tr('Fair'), tr('Good'), tr('Strong')][this.passwordStrength];
   }
 
   get strengthClass(): string {
@@ -127,7 +131,7 @@ export class AuthActionPage implements OnInit {
       return;
     }
     if (this.newPassword !== this.confirmPassword) {
-      this.formError = "The passwords don't match.";
+      this.formError = 'The passwords don\'t match.';
       return;
     }
 
@@ -140,7 +144,7 @@ export class AuthActionPage implements OnInit {
       if (code === 'auth/weak-password') {
         this.formError = 'Please choose a stronger password.';
       } else if (code === 'auth/expired-action-code' || code === 'auth/invalid-action-code') {
-        this.fail('Link expired', 'This reset link has expired or was already used. Request a new one.');
+        this.fail(tr('Link expired'), tr('This reset link has expired or was already used. Request a new one.'));
       } else {
         this.formError = 'We could not update your password. Please try again.';
       }
@@ -171,10 +175,10 @@ export class AuthActionPage implements OnInit {
     } catch (error) {
       const code = this.errorCode(error);
       this.fail(
-        'Verification link expired',
+        tr('Verification link expired'),
         code === 'auth/network-request-failed'
-          ? 'Please check your internet connection and open the link again.'
-          : 'This link has expired or was already used. If you already verified, just sign in.',
+          ? tr('Please check your internet connection and open the link again.')
+          : tr('This link has expired or was already used. If you already verified, just sign in.'),
       );
     }
   }
@@ -184,7 +188,7 @@ export class AuthActionPage implements OnInit {
       this.accountEmail = await this.authService.verifyPasswordResetLink(this.code);
       this.state = 'reset-form';
     } catch {
-      this.fail('Reset link expired', 'This reset link has expired or was already used. Request a new one.');
+      this.fail(tr('Reset link expired'), tr('This reset link has expired or was already used. Request a new one.'));
     }
   }
 

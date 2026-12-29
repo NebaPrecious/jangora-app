@@ -1,6 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+
 /**
  * Jangora logo: the "J" mark image plus a real-text wordmark. The wordmark used
  * to be baked into the PNG in pale grey/gold, which was hard to read on light
@@ -9,7 +11,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-brand-logo',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './brand-logo.component.html',
   styleUrls: ['./brand-logo.component.scss'],
 })

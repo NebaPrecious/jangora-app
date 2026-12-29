@@ -17,21 +17,21 @@
 
     <div class="progress">
 
-      <span>Almost there...</span>
+      <span>{{ 'Almost there...' | t }}</span>
 
       <ion-progress-bar
-        value="0.8"
+        value="0.83"
         color="success">
       </ion-progress-bar>
 
     </div>
 
     <h1 class="title">
-      Stay in Control
+      {{ 'Stay in Control' | t }}
     </h1>
 
     <p class="subtitle">
-      Choose how Jangora should help you build healthy financial habits.
+      {{ 'Choose how Jangora should help you build healthy financial habits.' | t }}
     </p>
 
     <div class="notification-list">
@@ -49,8 +49,8 @@
         </div>
 
         <div class="text">
-          <h2>{{ item.title }}</h2>
-          <p>{{ item.subtitle }}</p>
+          <h2>{{ item.title | t }}</h2>
+          <p>{{ item.subtitle | t }}</p>
         </div>
 
         <span class="app-check" [class.checked]="isSelected(item.title)" aria-hidden="true">
@@ -67,7 +67,7 @@
       [class.active]="allSelected"
       (click)="toggleAll()">
       <ion-icon [name]="allSelected ? 'close-circle-outline' : 'checkmark-done-outline'" aria-hidden="true"></ion-icon>
-      {{ allSelected ? 'Clear all' : 'Select all' }}
+      {{ (allSelected ? 'Clear all' : 'Select all') | t }}
     </button>
 
   </div>
@@ -80,7 +80,7 @@
       expand="block"
       [disabled]="isNavigating"
       (click)="continue()">
-      Continue
+      {{ 'Continue' | t }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

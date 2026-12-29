@@ -2,6 +2,7 @@ import { Injectable, NgZone, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 import { AuthService } from '../auth/auth.service';
+import { I18nService } from '../i18n/i18n.service';
 import { sha256Hex } from './sha256';
 
 const STORAGE_KEY = 'jangora-app-lock';
@@ -33,6 +34,7 @@ const DEFAULTS: LockSettings = { enabled: false, salt: '', pinHash: '', biometri
 export class AppLockService {
   private readonly authService = inject(AuthService);
   private readonly zone = inject(NgZone);
+  private readonly i18n = inject(I18nService);
 
   private settings: LockSettings = this.read();
   private hiddenAt: number | null = null;
@@ -160,7 +162,7 @@ export class AppLockService {
 
   private assertPin(pin: string): void {
     if (!new RegExp(`^\\d{${PIN_LENGTH}}$`).test(pin)) {
-      throw new Error(`Your PIN must be ${PIN_LENGTH} digits.`);
+      throw new Error(this.i18n.t('Your PIN must be {n} digits.', { n: PIN_LENGTH }));
     }
   }
 

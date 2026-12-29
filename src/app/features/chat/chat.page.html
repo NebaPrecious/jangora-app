@@ -4,13 +4,13 @@
       <span class="bot-avatar" aria-hidden="true"><ion-icon name="sparkles"></ion-icon></span>
       <div class="chat-title">
         <h1>Jangora AI</h1>
-        <p><span class="online-dot" aria-hidden="true"></span> Your personal money coach</p>
+        <p><span class="online-dot" aria-hidden="true"></span> {{ 'Your personal money coach' | t }}</p>
       </div>
       <button
         *ngIf="hasConversation"
         type="button"
         class="app-icon-button"
-        aria-label="Clear conversation"
+        [attr.aria-label]="'Clear conversation' | t"
         [disabled]="busy"
         (click)="clear()">
         <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
@@ -25,15 +25,14 @@
 
     <section class="welcome app-card" *ngIf="!loading && !hasConversation">
       <span class="app-icon-tile tile-lg"><ion-icon name="chatbubbles-outline" aria-hidden="true"></ion-icon></span>
-      <h2>Hi! Ask me anything about your money.</h2>
+      <h2>{{ 'Hi! Ask me anything about your money.' | t }}</h2>
       <p>
-        I can look at your spending, budget and savings, give you tips, or explain financial ideas in plain words. Send me
-        a photo of a receipt and I will turn it into an expense.
+        {{ 'I can look at your spending, budget and savings, give you tips, or explain financial ideas in plain words. Send me a photo of a receipt and I will turn it into an expense.' | t }}
       </p>
       <div class="suggestions">
-        <button type="button" class="suggestion" *ngFor="let item of suggestions" [disabled]="busy" (click)="send(item)">{{ item }}</button>
+        <button type="button" class="suggestion" *ngFor="let item of suggestions" [disabled]="busy" (click)="sendSuggestion(item)">{{ item | t }}</button>
         <button type="button" class="suggestion" [disabled]="busy" (click)="openReceiptOptions()">
-          <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon> Scan a receipt
+          <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon> {{ 'Scan a receipt' | t }}
         </button>
       </div>
     </section>
@@ -41,32 +40,32 @@
     <ol class="messages" aria-live="polite" *ngIf="hasConversation || sending">
       <li class="bubble-row" *ngFor="let message of messages; trackBy: trackById" [ngClass]="message.role">
         <div class="bubble" [class.has-receipt]="!!message.receipt">
-          <p>{{ message.content }}</p>
+          <p>{{ messageText(message) }}</p>
 
-          <article class="receipt-card" *ngIf="message.receipt as receipt" aria-label="Receipt details">
+          <article class="receipt-card" *ngIf="message.receipt as receipt" [attr.aria-label]="'Receipt details' | t">
             <header class="receipt-summary">
               <span class="app-icon-tile" aria-hidden="true"><ion-icon [name]="receiptIcon(receipt)"></ion-icon></span>
               <div>
                 <strong class="receipt-amount">{{ formatMoney(receipt.amount, receipt.currency) }}</strong>
-                <span class="receipt-category">{{ receipt.category }}</span>
+                <span class="receipt-category">{{ receipt.category | t }}</span>
               </div>
             </header>
 
             <dl class="receipt-details">
               <div>
-                <dt>Date</dt>
+                <dt>{{ 'Date' | t }}</dt>
                 <dd>{{ formatReceiptDate(receipt.date) }}</dd>
               </div>
               <div *ngIf="receipt.note">
-                <dt>Note</dt>
+                <dt>{{ 'Note' | t }}</dt>
                 <dd>{{ receipt.note }}</dd>
               </div>
             </dl>
 
             <footer class="receipt-saved" *ngIf="message.receiptExpenseId; else receiptActions" aria-live="polite">
               <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
-              <span>Saved</span>
-              <a [routerLink]="['/expenses', message.receiptExpenseId]">View expense</a>
+              <span>{{ 'Saved' | t }}</span>
+              <a [routerLink]="['/expenses', message.receiptExpenseId]">{{ 'View expense' | t }}</a>
             </footer>
 
             <ng-template #receiptActions>
@@ -76,7 +75,7 @@
                   class="receipt-button secondary"
                   [disabled]="isSavingReceipt(message.id)"
                   (click)="editReceipt(message)">
-                  Edit
+                  {{ 'Edit' | t }}
                 </button>
                 <button
                   type="button"
@@ -84,23 +83,23 @@
                   [disabled]="isSavingReceipt(message.id)"
                   (click)="saveReceipt(message)">
                   <ion-spinner *ngIf="isSavingReceipt(message.id)" name="crescent" aria-hidden="true"></ion-spinner>
-                  <span>{{ isSavingReceipt(message.id) ? 'Saving…' : 'Save expense' }}</span>
+                  <span>{{ (isSavingReceipt(message.id) ? 'Saving…' : 'Save expense') | t }}</span>
                 </button>
               </footer>
             </ng-template>
           </article>
 
           <div class="bubble-actions" *ngIf="message.actions?.length">
-            <button type="button" *ngFor="let action of message.actions" (click)="openAction(action)">{{ action.label }}</button>
+            <button type="button" *ngFor="let action of message.actions" (click)="openAction(action)">{{ action.label | t }}</button>
           </div>
           <time *ngIf="timeLabel(message.timestamp) as time" [attr.datetime]="message.timestamp">{{ time }}</time>
         </div>
       </li>
 
-      <li class="bubble-row bot" *ngIf="sending" [attr.aria-label]="readingReceipt ? 'Jangora is reading your receipt' : 'Jangora is typing'">
+      <li class="bubble-row bot" *ngIf="sending" [attr.aria-label]="(readingReceipt ? 'Jangora is reading your receipt' : 'Jangora is typing') | t">
         <div class="bubble typing" aria-hidden="true">
           <span></span><span></span><span></span>
-          <em class="typing-label" *ngIf="readingReceipt">Reading your receipt…</em>
+          <em class="typing-label" *ngIf="readingReceipt">{{ 'Reading your receipt…' | t }}</em>
         </div>
       </li>
     </ol>
@@ -108,7 +107,7 @@
     <p class="app-form-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
     <div class="quick-suggestions" *ngIf="!loading && hasConversation && !busy">
-      <button type="button" class="suggestion" *ngFor="let item of suggestions.slice(0, 3)" (click)="send(item)">{{ item }}</button>
+      <button type="button" class="suggestion" *ngFor="let item of suggestions.slice(0, 3)" (click)="sendSuggestion(item)">{{ item | t }}</button>
     </div>
   </main>
 </ion-content>
@@ -117,7 +116,7 @@
   <button
     type="button"
     class="attach"
-    aria-label="Scan a receipt"
+    [attr.aria-label]="'Scan a receipt' | t"
     [disabled]="busy || loading"
     (click)="openReceiptOptions()">
     <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
@@ -136,11 +135,11 @@
     name="draft"
     rows="1"
     maxlength="500"
-    placeholder="Ask about your money…"
-    aria-label="Message Jangora"
+    [placeholder]="'Ask about your money…' | t"
+    [attr.aria-label]="'Message Jangora' | t"
     [(ngModel)]="draft"
     (keydown.enter)="onEnter($event)"></textarea>
-  <button type="submit" class="send" [disabled]="!draft.trim() || busy" aria-label="Send message">
+  <button type="submit" class="send" [disabled]="!draft.trim() || busy" [attr.aria-label]="'Send message' | t">
     <ion-icon name="arrow-up" aria-hidden="true"></ion-icon>
   </button>
 </form>

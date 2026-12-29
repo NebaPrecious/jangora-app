@@ -30,6 +30,9 @@ import {
   walletOutline,
 } from 'ionicons/icons';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { CategoryInfo } from '../../../core/models/categories';
 import { toLocalDateKey } from '../../../core/models/local-date';
 import { CategoriesService } from '../../../core/services/categories.service';
@@ -57,7 +60,7 @@ export interface QuickAddResult {
 @Component({
   selector: 'app-quick-add-sheet',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonButton, IonContent, IonIcon, IonSpinner],
+  imports: [CommonModule, FormsModule, IonButton, IonContent, IonIcon, IonSpinner, TranslatePipe],
   templateUrl: './quick-add-sheet.component.html',
   styleUrls: ['./quick-add-sheet.component.scss'],
 })
@@ -68,6 +71,7 @@ export class QuickAddSheetComponent implements OnInit {
   private readonly categoriesService = inject(CategoriesService);
   private readonly incomeService = inject(IncomeService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   @Input() mode: QuickAddMode = 'expense';
   @Input() currency = 'XAF';
@@ -150,7 +154,7 @@ export class QuickAddSheetComponent implements OnInit {
   }
 
   get formattedAmount(): string {
-    return this.amount.toLocaleString();
+    return this.amount.toLocaleString(appLocale());
   }
 
   get canSave(): boolean {
@@ -166,7 +170,8 @@ export class QuickAddSheetComponent implements OnInit {
   }
 
   get saveLabel(): string {
-    const what = this.mode === 'expense' ? 'Save expense' : this.mode === 'income' ? 'Save income' : 'Save to savings';
+    const what =
+      this.mode === 'expense' ? this.i18n.t('Save expense') : this.mode === 'income' ? this.i18n.t('Save income') : this.i18n.t('Save to savings');
     return this.amount > 0 ? `${what} · ${this.currency} ${this.formattedAmount}` : what;
   }
 

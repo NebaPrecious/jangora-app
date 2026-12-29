@@ -27,6 +27,11 @@ import {
   sunnyOutline,
 } from 'ionicons/icons';
 
+import { I18nService, LANGUAGE_OPTIONS } from '../../../core/i18n/i18n.service';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { AppLanguage } from '../../../core/i18n/locale';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { SUPPORTED_CURRENCIES } from '../../../core/models/currencies';
 import { FeedbackService } from '../../../core/services/feedback.service';
 import { ThemePreference, ThemeService } from '../../../core/services/theme.service';
@@ -50,6 +55,7 @@ import { UserPreferencesService } from '../../../core/services/user-preferences.
     IonSelectOption,
     IonTitle,
     IonToolbar,
+    TranslatePipe,
   ],
 })
 export class AppSettingsPage implements OnInit {
@@ -57,13 +63,17 @@ export class AppSettingsPage implements OnInit {
   private readonly themeService = inject(ThemeService);
   private readonly preferencesService = inject(UserPreferencesService);
   private readonly feedbackService = inject(FeedbackService);
+  private readonly languageService = inject(LanguageService);
+  private readonly i18n = inject(I18nService);
 
   readonly currencies = SUPPORTED_CURRENCIES;
   readonly themes: Array<{ id: ThemePreference; label: string; icon: string }> = [
-    { id: 'light', label: 'Light', icon: 'sunny-outline' },
-    { id: 'dark', label: 'Dark', icon: 'moon-outline' },
-    { id: 'system', label: 'System', icon: 'phone-portrait-outline' },
+    { id: 'light', label: tr('Light'), icon: 'sunny-outline' },
+    { id: 'dark', label: tr('Dark'), icon: 'moon-outline' },
+    { id: 'system', label: tr('System'), icon: 'phone-portrait-outline' },
   ];
+  /** Each language is written in its own language, so anyone can find theirs. */
+  readonly languages = LANGUAGE_OPTIONS;
   theme: ThemePreference = 'system';
   currency = 'XAF';
   savingCurrency = false;
@@ -88,6 +98,16 @@ export class AppSettingsPage implements OnInit {
     this.currency = this.preferencesService.getPreferences()?.preferredCurrency || localStorage.getItem('currency') || 'XAF';
   }
 
+  get language(): AppLanguage {
+    return this.languageService.language;
+  }
+
+  async changeLanguage(language: AppLanguage): Promise<void> {
+    if (!language || language === this.language) return;
+    await this.languageService.choose(language);
+    void this.feedbackService.tap();
+  }
+
   setTheme(theme: ThemePreference): void {
     this.theme = theme;
     this.themeService.set(theme);
@@ -107,9 +127,9 @@ export class AppSettingsPage implements OnInit {
         onboardingCompleted: current.onboardingCompleted,
       });
       this.currency = code;
-      await this.feedbackService.success(`Currency set to ${code}`);
+      await this.feedbackService.success(this.i18n.t('Currency set to {code}', { code }));
     } catch (error) {
-      await this.feedbackService.error(error instanceof Error ? error.message : 'Could not change currency.');
+      await this.feedbackService.error(error instanceof Error ? error.message : this.i18n.t('Could not change currency.'));
     } finally {
       this.savingCurrency = false;
     }

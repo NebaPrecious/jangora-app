@@ -53,6 +53,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/welcome/welcome.page').then( m => m.WelcomePage)
   },
   {
+    // First onboarding step, before the goals.
+    path: 'language',
+    loadComponent: () => import('./features/onboarding/language/language.page').then((m) => m.LanguagePage)
+  },
+  {
     path: 'goal',
     loadComponent: () => import('./features/onboarding/goal/goal.page').then( m => m.GoalPage)
   },

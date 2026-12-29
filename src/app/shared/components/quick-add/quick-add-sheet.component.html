@@ -1,18 +1,18 @@
 <ion-content class="quick-add">
   <div class="sheet">
     <header class="sheet-header">
-      <div class="mode-switch" role="tablist" aria-label="What are you adding?">
+      <div class="mode-switch" role="tablist" [attr.aria-label]="'What are you adding?' | t">
         <button type="button" role="tab" [class.active]="mode === 'expense'" [attr.aria-selected]="mode === 'expense'" (click)="setMode('expense')">
-          Expense
+          {{ 'Expense' | t }}
         </button>
         <button type="button" role="tab" [class.active]="mode === 'income'" [attr.aria-selected]="mode === 'income'" (click)="setMode('income')">
-          Income
+          {{ 'Income' | t }}
         </button>
         <button type="button" role="tab" [class.active]="mode === 'savings'" [attr.aria-selected]="mode === 'savings'" (click)="setMode('savings')">
-          Savings
+          {{ 'Savings' | t }}
         </button>
       </div>
-      <button type="button" class="close-btn" aria-label="Close" (click)="close()">
+      <button type="button" class="close-btn" [attr.aria-label]="'Close' | t" (click)="close()">
         <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
       </button>
     </header>
@@ -23,8 +23,8 @@
     </div>
 
     <!-- Expense: category -->
-    <section *ngIf="mode === 'expense'" aria-label="Category">
-      <p class="label">Category</p>
+    <section *ngIf="mode === 'expense'" [attr.aria-label]="'Category' | t">
+      <p class="label">{{ 'Category' | t }}</p>
       <div class="chip-grid">
         <button
           type="button"
@@ -34,18 +34,18 @@
           [attr.aria-pressed]="category === item.id"
           (click)="category = item.id">
           <ion-icon [name]="item.icon" aria-hidden="true"></ion-icon>
-          <span>{{ item.id }}</span>
+          <span>{{ item.id | t }}</span>
         </button>
-        <button type="button" class="chip add" (click)="addCategory()" aria-label="Add your own category">
+        <button type="button" class="chip add" (click)="addCategory()" [attr.aria-label]="'Add your own category' | t">
           <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
-          <span>Add</span>
+          <span>{{ 'Add' | t }}</span>
         </button>
       </div>
     </section>
 
     <!-- Income: source -->
-    <section *ngIf="mode === 'income'" aria-label="Income source">
-      <p class="label">Source</p>
+    <section *ngIf="mode === 'income'" [attr.aria-label]="'Income source' | t">
+      <p class="label">{{ 'Source' | t }}</p>
       <div class="chip-row">
         <button
           type="button"
@@ -55,26 +55,26 @@
           [attr.aria-pressed]="incomeSource === source"
           (click)="incomeSource = source">
           <ion-icon [name]="incomeSourceIcons[source]" aria-hidden="true"></ion-icon>
-          <span>{{ source }}</span>
+          <span>{{ source | t }}</span>
         </button>
       </div>
       <button type="button" class="more-link" (click)="openFullIncomeForm()">
-        Set a date, currency or repeat label
+        {{ 'Set a date, currency or repeat label' | t }}
         <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
       </button>
     </section>
 
     <!-- Savings: destination -->
-    <section *ngIf="mode === 'savings'" aria-label="Save towards">
-      <p class="label">Save towards</p>
+    <section *ngIf="mode === 'savings'" [attr.aria-label]="'Save towards' | t">
+      <p class="label">{{ 'Save towards' | t }}</p>
       <div class="chip-row">
         <button type="button" class="chip wide add" [class.selected]="creatingGoal" [attr.aria-pressed]="creatingGoal" (click)="startNewGoal()">
           <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>
-          <span>New goal</span>
+          <span>{{ 'New goal' | t }}</span>
         </button>
         <button type="button" class="chip wide" [class.selected]="!goalId && !creatingGoal" [attr.aria-pressed]="!goalId && !creatingGoal" (click)="chooseGoal(null)">
           <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
-          <span>General savings</span>
+          <span>{{ 'General savings' | t }}</span>
         </button>
         <button
           type="button"
@@ -86,24 +86,24 @@
           <ion-icon name="flag-outline" aria-hidden="true"></ion-icon>
           <span>{{ goal.name }}</span>
         </button>
-        <ion-spinner *ngIf="goalsLoading" name="dots" aria-label="Loading goals"></ion-spinner>
+        <ion-spinner *ngIf="goalsLoading" name="dots" [attr.aria-label]="'Loading goals' | t"></ion-spinner>
       </div>
       <div class="new-goal" *ngIf="creatingGoal">
         <input
           type="text"
           maxlength="40"
-          placeholder="What are you saving for? e.g. New laptop"
-          aria-label="What are you saving for?"
+          [placeholder]="'What are you saving for? e.g. New laptop' | t"
+          [attr.aria-label]="'What are you saving for?' | t"
           [(ngModel)]="newGoalName" />
         <div class="target">
-          <span>Target {{ currency }}</span>
-          <input type="number" inputmode="numeric" min="0" placeholder="e.g. 300000" aria-label="Target amount" [(ngModel)]="newGoalTarget" />
+          <span>{{ 'Target {currency}' | t: { currency: currency } }}</span>
+          <input type="number" inputmode="numeric" min="0" [placeholder]="'e.g. 300000' | t" [attr.aria-label]="'Target amount' | t" [(ngModel)]="newGoalTarget" />
         </div>
       </div>
     </section>
 
-    <section *ngIf="mode !== 'income'" aria-label="Payment method">
-      <p class="label">{{ mode === 'expense' ? 'Paid with' : 'Paid from' }}</p>
+    <section *ngIf="mode !== 'income'" [attr.aria-label]="'Payment method' | t">
+      <p class="label">{{ (mode === 'expense' ? 'Paid with' : 'Paid from') | t }}</p>
       <div class="chip-row">
         <button
           type="button"
@@ -114,7 +114,7 @@
           [attr.aria-pressed]="paymentMethod === method.id"
           (click)="paymentMethod = method.id">
           <span class="dot" aria-hidden="true"></span>
-          <span>{{ method.shortLabel }}</span>
+          <span>{{ method.shortLabel | t }}</span>
         </button>
       </div>
     </section>
@@ -123,24 +123,24 @@
       class="note"
       type="text"
       maxlength="120"
-      placeholder="Add a note (optional)"
-      aria-label="Note"
+      [placeholder]="'Add a note (optional)' | t"
+      [attr.aria-label]="'Note' | t"
       [(ngModel)]="note" />
 
-    <div class="keypad" aria-label="Amount keypad">
+    <div class="keypad" [attr.aria-label]="'Amount keypad' | t">
       <button
         type="button"
         *ngFor="let key of keys"
         class="key"
         [class.key-action]="key === 'back'"
-        [attr.aria-label]="key === 'back' ? 'Delete digit' : key"
+        [attr.aria-label]="key === 'back' ? ('Delete digit' | t) : key"
         (click)="press(key)">
         <ion-icon *ngIf="key === 'back'; else digit" name="backspace-outline" aria-hidden="true"></ion-icon>
         <ng-template #digit>{{ key }}</ng-template>
       </button>
     </div>
 
-    <p *ngIf="errorMessage" class="app-form-error" role="alert">{{ errorMessage }}</p>
+    <p *ngIf="errorMessage" class="app-form-error" role="alert">{{ errorMessage | t }}</p>
 
     <ion-button expand="block" class="save-btn" [disabled]="saving" (click)="save()">
       <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>

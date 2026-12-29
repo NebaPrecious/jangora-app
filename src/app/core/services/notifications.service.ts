@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api.config';
+import { tr } from '../i18n/marker';
 
 /**
  * Alert endpoints:
@@ -103,6 +104,7 @@ export interface NotificationSettings {
   quietHoursEnd: string;
 }
 
+/** Labels and descriptions are English; show them through `| t`. */
 export interface NotificationKindInfo {
   kind: NotificationKind;
   label: string;
@@ -111,14 +113,14 @@ export interface NotificationKindInfo {
 }
 
 export const NOTIFICATION_KINDS: NotificationKindInfo[] = [
-  { kind: 'daily-spending', label: 'Daily spending reminder', description: "Nudge to log today's expenses", icon: 'receipt-outline' },
-  { kind: 'daily-savings', label: 'Daily savings nudge', description: 'Reminder to add to a savings goal', icon: 'wallet-outline' },
-  { kind: 'budget-warning', label: 'Budget warnings', description: 'When a budget reaches 70% and 90%', icon: 'warning-outline' },
-  { kind: 'budget-exceeded', label: 'Budget exceeded', description: 'As soon as you go over a budget', icon: 'alert-circle-outline' },
-  { kind: 'weekly-digest', label: 'Weekly digest', description: 'Summary every Saturday evening', icon: 'calendar-outline' },
-  { kind: 'monthly-report', label: 'Monthly report', description: 'Full summary on the 1st of each month', icon: 'document-text-outline' },
-  { kind: 'savings-streak', label: 'Savings streaks', description: 'Celebrate consecutive saving days', icon: 'flame-outline' },
-  { kind: 'goal-achieved', label: 'Goal achieved', description: 'When you complete a savings goal', icon: 'trophy-outline' },
+  { kind: 'daily-spending', label: tr('Daily spending reminder'), description: tr("Nudge to log today's expenses"), icon: 'receipt-outline' },
+  { kind: 'daily-savings', label: tr('Daily savings nudge'), description: tr('Reminder to add to a savings goal'), icon: 'wallet-outline' },
+  { kind: 'budget-warning', label: tr('Budget warnings'), description: tr('When a budget reaches 70% and 90%'), icon: 'warning-outline' },
+  { kind: 'budget-exceeded', label: tr('Budget exceeded'), description: tr('As soon as you go over a budget'), icon: 'alert-circle-outline' },
+  { kind: 'weekly-digest', label: tr('Weekly digest'), description: tr('Summary every Saturday evening'), icon: 'calendar-outline' },
+  { kind: 'monthly-report', label: tr('Monthly report'), description: tr('Full summary on the 1st of each month'), icon: 'document-text-outline' },
+  { kind: 'savings-streak', label: tr('Savings streaks'), description: tr('Celebrate consecutive saving days'), icon: 'flame-outline' },
+  { kind: 'goal-achieved', label: tr('Goal achieved'), description: tr('When you complete a savings goal'), icon: 'trophy-outline' },
 ];
 
 export function defaultNotificationSettings(): NotificationSettings {

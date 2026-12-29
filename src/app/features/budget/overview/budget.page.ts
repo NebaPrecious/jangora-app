@@ -21,6 +21,10 @@ import {
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { categoryInfo } from '../../../core/models/categories';
 import {
   BudgetEvaluation,
@@ -57,6 +61,7 @@ import { BudgetRingComponent } from '../../../shared/ui/budget-ring/budget-ring.
     IonSkeletonText,
     BudgetRingComponent,
     DashboardTabsComponent,
+    TranslatePipe,
   ],
 })
 export class BudgetPage implements OnInit, OnDestroy {
@@ -66,6 +71,8 @@ export class BudgetPage implements OnInit, OnDestroy {
   private readonly categoriesService = inject(CategoriesService);
   private readonly feedbackService = inject(FeedbackService);
   private readonly savingsService = inject(SavingsService);
+  private readonly i18n = inject(I18nService);
+  private readonly languageService = inject(LanguageService);
 
   period: BudgetPeriod = 'month';
   /** Currencies the user budgets in; the switcher shows when there is more than one. */
@@ -112,6 +119,8 @@ export class BudgetPage implements OnInit, OnDestroy {
     void this.load();
     this.subscriptions.add(this.budgetService.refresh$.subscribe(() => !this.loading && void this.load(false)));
     this.subscriptions.add(this.expensesService.refresh$.subscribe(() => !this.loading && void this.load(false)));
+    // The server writes the suggestions in the account's language: reload once a new language is saved to the account.
+    this.subscriptions.add(this.languageService.accountLanguage$.subscribe(() => void this.load(false)));
   }
 
   ngOnDestroy(): void {
@@ -146,9 +155,9 @@ export class BudgetPage implements OnInit, OnDestroy {
       const moved = await this.budgetService.moveCarryOverToSavings(this.carryOver.currency);
       this.carryOver = null;
       this.savingsService.requestRefresh();
-      await this.feedbackService.success(`${this.money(moved.amount, moved.currency)} moved to your savings`);
+      await this.feedbackService.success(this.i18n.t('{amount} moved to your savings', { amount: this.money(moved.amount, moved.currency) }));
     } catch (error) {
-      await this.feedbackService.error(error instanceof Error ? error.message : 'We could not move your unused budget.');
+      await this.feedbackService.error(this.i18n.t(error instanceof Error ? error.message : 'We could not move your unused budget.'));
     } finally {
       this.carryOverBusy = false;
     }
@@ -190,14 +199,20 @@ export class BudgetPage implements OnInit, OnDestroy {
   historyLabel(key: string): string {
     const [year, month, day] = key.split('-').map(Number);
     if (!day) {
-      return new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1));
+      return new Intl.DateTimeFormat(appLocale(), { month: 'long', year: 'numeric' }).format(new Date(year, month - 1, 1));
     }
-    return `Week of ${new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).format(new Date(year, month - 1, day))}`;
+    return this.i18n.t('Week of {date}', {
+      date: new Intl.DateTimeFormat(appLocale(), { day: 'numeric', month: 'short' }).format(new Date(year, month - 1, day)),
+    });
   }
 
   get carryOverMonth(): string {
     if (!this.carryOver) return '';
-    return new Intl.DateTimeFormat(undefined, { month: 'long' }).format(new Date(this.carryOver.year, this.carryOver.month - 1, 1));
+    return new Intl.DateTimeFormat(appLocale(), { month: 'long' }).format(new Date(this.carryOver.year, this.carryOver.month - 1, 1));
+  }
+
+  get evaluatedTime(): string {
+    return this.evaluatedAt ? new Intl.DateTimeFormat(appLocale(), { hour: 'numeric', minute: '2-digit' }).format(this.evaluatedAt) : '';
   }
 
   async refresh(event?: CustomEvent): Promise<void> {
@@ -210,7 +225,7 @@ export class BudgetPage implements OnInit, OnDestroy {
   }
 
   money(amount: number, currency?: string): string {
-    return `${currency ?? this.evaluation?.currency ?? this.currency ?? 'XAF'} ${Math.round(amount).toLocaleString()}`;
+    return `${currency ?? this.evaluation?.currency ?? this.currency ?? 'XAF'} ${Math.round(amount).toLocaleString(appLocale())}`;
   }
 
   barWidth(percent: number): number {

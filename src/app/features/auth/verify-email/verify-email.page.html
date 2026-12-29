@@ -21,9 +21,9 @@
       </span>
     </div>
 
-    <h1>Verify your email</h1>
+    <h1>{{ 'Verify your email' | t }}</h1>
 
-    <p class="subtitle">We sent a secure verification link to</p>
+    <p class="subtitle">{{ 'We sent a secure verification link to' | t }}</p>
 
     <div class="email-chip" *ngIf="email">
       <ion-icon name="mail-outline" aria-hidden="true"></ion-icon>
@@ -34,22 +34,22 @@
       <li>
         <span class="step-number">1</span>
         <div>
-          <strong>Open the email from Jangora</strong>
-          <span>Can't find it? Check your spam or promotions folder.</span>
+          <strong>{{ 'Open the email from Jangora' | t }}</strong>
+          <span>{{ 'Can\'t find it? Check your spam or promotions folder.' | t }}</span>
         </div>
       </li>
       <li>
         <span class="step-number">2</span>
         <div>
-          <strong>Tap the verification link</strong>
-          <span>It works on any device - your phone is fine.</span>
+          <strong>{{ 'Tap the verification link' | t }}</strong>
+          <span>{{ 'It works on any device - your phone is fine.' | t }}</span>
         </div>
       </li>
       <li>
         <span class="step-number">3</span>
         <div>
-          <strong>Come back and continue</strong>
-          <span>Tap the button below once you've verified.</span>
+          <strong>{{ 'Come back and continue' | t }}</strong>
+          <span>{{ 'Tap the button below once you\'ve verified.' | t }}</span>
         </div>
       </li>
     </ol>
@@ -76,13 +76,13 @@
       </ion-spinner>
 
       <span *ngIf="!isVerifying">
-        Verify &amp; continue
+        {{ 'Verify & continue' | t }}
       </span>
 
     </ion-button>
 
     <p class="countdown" *ngIf="countdown > 0">
-      Resend email in {{ countdown }} seconds
+      {{ (countdown === 1 ? 'Resend email in {0} second' : 'Resend email in {0} seconds') | t: [countdown] }}
     </p>
 
     <button
@@ -93,11 +93,11 @@
       [disabled]="isResending">
       <ion-spinner *ngIf="isResending" name="crescent" aria-hidden="true"></ion-spinner>
       <ion-icon *ngIf="!isResending" name="refresh-outline" aria-hidden="true"></ion-icon>
-      Resend verification email
+      {{ 'Resend verification email' | t }}
     </button>
 
     <button type="button" class="app-link-button different-email" (click)="useDifferentEmail()">
-      Use a different email
+      {{ 'Use a different email' | t }}
     </button>
 
   </div>

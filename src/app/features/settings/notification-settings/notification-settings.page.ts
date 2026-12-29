@@ -28,6 +28,8 @@ import {
   warningOutline,
 } from 'ionicons/icons';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { FeedbackService } from '../../../core/services/feedback.service';
 import { LocalRemindersService } from '../../../core/services/local-reminders.service';
 import {
@@ -58,12 +60,14 @@ import {
     IonTitle,
     IonToggle,
     IonToolbar,
+    TranslatePipe,
   ],
 })
 export class NotificationSettingsPage implements OnInit {
   private readonly notificationsService = inject(NotificationsService);
   private readonly remindersService = inject(LocalRemindersService);
   private readonly feedbackService = inject(FeedbackService);
+  private readonly i18n = inject(I18nService);
 
   readonly kinds = NOTIFICATION_KINDS;
   settings: NotificationSettings = defaultNotificationSettings();
@@ -132,9 +136,9 @@ export class NotificationSettingsPage implements OnInit {
           ? 'Your reminders on this phone were updated, but we could not save your settings to your account. Please try again.'
           : 'We could not save your notification settings. Please try again.';
       } else if (result === 'denied') {
-        await this.feedbackService.error('Saved, but notifications are blocked. Allow them in your phone settings.');
+        await this.feedbackService.error(this.i18n.t('Saved, but notifications are blocked. Allow them in your phone settings.'));
       } else {
-        await this.feedbackService.success('Notification settings saved');
+        await this.feedbackService.success(this.i18n.t('Notification settings saved'));
       }
     } finally {
       this.saving = false;

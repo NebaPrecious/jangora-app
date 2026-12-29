@@ -13,6 +13,9 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { DailySavingsResponse, SavingsService } from '../../../core/services/savings.service';
 
 import { CelebrationService } from '../../../core/services/celebration.service';
@@ -31,6 +34,7 @@ import { CelebrationService } from '../../../core/services/celebration.service';
     IonTitle,
     IonToggle,
     IonToolbar,
+    TranslatePipe,
   ],
   templateUrl: './daily-savings.page.html',
   styleUrls: ['./daily-savings.page.scss'],
@@ -40,6 +44,7 @@ export class DailySavingsPage implements OnInit {
   private readonly location = inject(Location);
   private readonly toastController = inject(ToastController);
   private readonly celebrationService = inject(CelebrationService);
+  private readonly i18n = inject(I18nService);
 
   dailyState: DailySavingsResponse | null = null;
   isLoading = true;
@@ -75,7 +80,7 @@ export class DailySavingsPage implements OnInit {
       this.dailyState = await this.savingsService.getDailySavings();
       this.applyPlan();
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not load daily savings.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not load daily savings.');
     } finally {
       this.isLoading = false;
     }
@@ -94,9 +99,9 @@ export class DailySavingsPage implements OnInit {
         reminderTime: this.form.reminderTime || null,
       });
       this.dailyState = this.dailyState ? { ...this.dailyState, plan } : this.dailyState;
-      await this.showToast('Daily savings settings saved.');
+      await this.showToast(this.i18n.t('Daily savings settings saved.'));
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not save daily savings settings.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not save daily savings settings.');
     } finally {
       this.isSavingSettings = false;
     }
@@ -113,7 +118,7 @@ export class DailySavingsPage implements OnInit {
   }
 
   skipMissedDay(): void {
-    this.skipMessage = 'Skipped for now. You can catch up any time from this screen.';
+    this.skipMessage = this.i18n.t('Skipped for now. You can catch up any time from this screen.');
   }
 
   goBack(): void {
@@ -121,7 +126,14 @@ export class DailySavingsPage implements OnInit {
   }
 
   formatMoney(amount: string | number, currency = this.form.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
+  }
+
+  /** "12 days" for the streak cards (French uses the singular for 0 and 1). */
+  daysLabel(count: number | null | undefined): string {
+    const n = count || 0;
+    const singular = n === 1 || (n === 0 && this.i18n.language === 'fr');
+    return this.i18n.t(singular ? '{n} day' : '{n} days', { n });
   }
 
   get todaySaved(): boolean {
@@ -141,7 +153,7 @@ export class DailySavingsPage implements OnInit {
     const amount = this.normalizeAmount(value);
 
     if (!amount) {
-      this.errorMessage = 'Please enter a positive amount to save.';
+      this.errorMessage = this.i18n.t('Please enter a positive amount to save.');
       return;
     }
 
@@ -164,10 +176,10 @@ export class DailySavingsPage implements OnInit {
       if (streakNow > streakBefore && [3, 7, 14, 30, 60, 100].includes(streakNow)) {
         await this.celebrationService.streakMilestone(streakNow, 'day');
       } else {
-        await this.showToast('Daily savings logged.');
+        await this.showToast(this.i18n.t('Daily savings logged.'));
       }
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not log daily savings.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not log daily savings.');
     } finally {
       this.isLogging = false;
     }

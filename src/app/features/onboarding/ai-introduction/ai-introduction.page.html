@@ -16,7 +16,7 @@
 
     <div class="progress">
 
-      <span>Final Step</span>
+      <span>{{ 'Final Step' | t }}</span>
 
       <ion-progress-bar
         value="1"
@@ -39,12 +39,11 @@
     </div>
 
     <h1 class="title">
-      Meet Your AI Coach
+      {{ 'Meet Your AI Coach' | t }}
     </h1>
 
     <p class="subtitle">
-      Smarter money decisions,
-      one conversation at a time.
+      {{ 'Smarter money decisions, one conversation at a time.' | t }}
     </p>
 
     <div class="divider"></div>
@@ -54,12 +53,12 @@
         <ion-icon [name]="feature.icon" aria-hidden="true"></ion-icon>
       </span>
       <div class="feature-text">
-        <p>{{ feature.title }}</p>
-        <span>{{ feature.description }}</span>
+        <p>{{ feature.title | t }}</p>
+        <span>{{ feature.description | t }}</span>
       </div>
     </div>
 
-    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage | t }}</p>
 
   </div>
 
@@ -72,7 +71,7 @@
       class="continue-btn"
       [disabled]="loading"
       (click)="continue()">
-      {{ loading ? 'Preparing Jangora...' : 'Continue' }}
+      {{ (loading ? 'Preparing Jangora...' : 'Continue') | t }}
     </ion-button>
   </ion-toolbar>
 </ion-footer>

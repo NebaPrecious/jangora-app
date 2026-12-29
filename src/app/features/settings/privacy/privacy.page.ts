@@ -25,6 +25,9 @@ import {
   timerOutline,
 } from 'ionicons/icons';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { AppLockService, AutoLockSeconds } from '../../../core/security/app-lock.service';
 import { BiometricKind, BiometricService } from '../../../core/security/biometric.service';
 import { BalancePrivacyService } from '../../../core/services/balance-privacy.service';
@@ -37,7 +40,7 @@ import { PinSetupComponent } from '../../../shared/components/pin-pad/pin-setup.
   standalone: true,
   templateUrl: './privacy.page.html',
   styleUrls: ['./privacy.page.scss'],
-  imports: [CommonModule, FormsModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToggle, IonToolbar],
+  imports: [CommonModule, FormsModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonTitle, IonToggle, IonToolbar, TranslatePipe],
 })
 export class PrivacyPage implements OnInit {
   private readonly appLock = inject(AppLockService);
@@ -46,6 +49,7 @@ export class PrivacyPage implements OnInit {
   private readonly modalController = inject(ModalController);
   private readonly feedbackService = inject(FeedbackService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   lockEnabled = false;
   biometricsEnabled = false;
@@ -55,9 +59,9 @@ export class PrivacyPage implements OnInit {
   hideBalances = false;
 
   readonly autoLockOptions: Array<{ value: AutoLockSeconds; label: string }> = [
-    { value: 0, label: 'Immediately' },
-    { value: 60, label: 'After 1 min' },
-    { value: 300, label: 'After 5 min' },
+    { value: 0, label: tr('Immediately') },
+    { value: 60, label: tr('After 1 min') },
+    { value: 300, label: tr('After 5 min') },
   ];
 
   constructor() {
@@ -80,8 +84,21 @@ export class PrivacyPage implements OnInit {
     this.biometricKind = kind;
   }
 
-  get biometricLabel(): string {
-    return this.biometricService.label(this.biometricKind);
+  /** English text, shown through `| t`; one text per kind so the French can read naturally. */
+  get unlockWithLabel(): string {
+    return this.biometricKind === 'face'
+      ? tr('Unlock with Face ID')
+      : this.biometricKind === 'fingerprint'
+        ? tr('Unlock with fingerprint')
+        : tr('Unlock with biometrics');
+  }
+
+  private get biometricPrompt(): string {
+    return this.biometricKind === 'face'
+      ? this.i18n.t('Use Face ID to unlock Jangora')
+      : this.biometricKind === 'fingerprint'
+        ? this.i18n.t('Use your fingerprint to unlock Jangora')
+        : this.i18n.t('Use biometrics to unlock Jangora');
   }
 
   async toggleLock(event: CustomEvent<{ checked: boolean }>): Promise<void> {
@@ -95,10 +112,10 @@ export class PrivacyPage implements OnInit {
     }
     if (wantOn) {
       this.appLock.enable(pin);
-      await this.feedbackService.success('App lock is on');
+      await this.feedbackService.success(this.i18n.t('App lock is on'));
     } else {
       this.appLock.disable();
-      await this.feedbackService.success('App lock is off');
+      await this.feedbackService.success(this.i18n.t('App lock is off'));
     }
     this.refresh();
   }
@@ -107,13 +124,13 @@ export class PrivacyPage implements OnInit {
     const pin = await this.askPin('change');
     if (pin) {
       this.appLock.changePin(pin);
-      await this.feedbackService.success('PIN changed');
+      await this.feedbackService.success(this.i18n.t('PIN changed'));
     }
   }
 
   async toggleBiometrics(event: CustomEvent<{ checked: boolean }>): Promise<void> {
     const wantOn = event.detail.checked;
-    if (wantOn && !(await this.biometricService.verify(`Use ${this.biometricLabel} to unlock Jangora`))) {
+    if (wantOn && !(await this.biometricService.verify(this.biometricPrompt))) {
       this.refresh();
       return;
     }

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/api/api.config';
+import { tr } from '../../../core/i18n/marker';
 import { normalizeCategory } from '../../../core/models/categories';
 
 /**
@@ -94,9 +95,9 @@ export class ExpenseAnalyticsService {
       return mapExpenseAnalytics(raw);
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 0) {
-        throw new Error("We couldn't reach the server. Please check your connection.");
+        throw new Error(tr("We couldn't reach the server. Please check your connection."));
       }
-      throw new Error('We could not load your analytics. Please try again.');
+      throw new Error(tr('We could not load your analytics. Please try again.'));
     }
   }
 }

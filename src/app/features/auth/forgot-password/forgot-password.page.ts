@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 import {
   IonContent,
@@ -26,6 +28,7 @@ import { alertCircleOutline, keyOutline, mailUnreadOutline, refreshOutline } fro
   imports: [
     CommonModule,
     FormsModule,
+    TranslatePipe,
     IonContent,
     IonHeader,
     IonToolbar,
@@ -47,6 +50,7 @@ export class ForgotPasswordPage {
   constructor(
     private readonly router: Router,
     private readonly authService: AuthService,
+    private readonly i18n: I18nService,
   ) {
     addIcons({ alertCircleOutline, keyOutline, mailUnreadOutline, refreshOutline });
   }
@@ -57,7 +61,7 @@ export class ForgotPasswordPage {
 
   async sendResetLink() {
     if (!this.email) {
-      this.message = 'Please enter your email.';
+      this.message = this.i18n.t('Please enter your email.');
       return;
     }
 
@@ -88,15 +92,15 @@ export class ForgotPasswordPage {
 
     switch (code) {
       case 'auth/network-request-failed':
-        return 'Please check your internet connection.';
+        return this.i18n.t('Please check your internet connection.');
       case 'auth/too-many-requests':
-        return 'Too many requests were made. Please wait a few minutes before trying again.';
+        return this.i18n.t('Too many requests were made. Please wait a few minutes before trying again.');
       case 'auth/invalid-email':
-        return 'Please enter a valid email address.';
+        return this.i18n.t('Please enter a valid email address.');
       case 'auth/missing-email':
-        return 'Please enter your email.';
+        return this.i18n.t('Please enter your email.');
       default:
-        return 'We could not send a reset link. Please try again.';
+        return this.i18n.t('We could not send a reset link. Please try again.');
     }
   }
 }

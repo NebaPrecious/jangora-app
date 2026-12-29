@@ -15,15 +15,34 @@ import {
 } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { tr } from '../../../core/i18n/marker';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { DailySavings, SavingsGoal, SavingsService, SavingsSummary } from '../../../core/services/savings.service';
 import { DashboardTabsComponent } from '../../../shared/components/dashboard-tabs/dashboard-tabs.component';
 
-import { FREQUENCY_UNIT, StreakService, StreakSummary } from '../../../core/services/streak.service';
+import { StreakFrequency, StreakService, StreakSummary } from '../../../core/services/streak.service';
+
+/** Notes the app itself writes on daily savings entries (stored in English, shown translated). */
+const APP_NOTES = new Set([tr('Daily savings'), tr('Catch up savings')]);
+
+const STREAK_COUNT: Record<StreakFrequency, { one: string; other: string }> = {
+  daily: { one: tr('{n} day streak'), other: tr('{n} days streak') },
+  weekly: { one: tr('{n} week streak'), other: tr('{n} weeks streak') },
+  monthly: { one: tr('{n} month streak'), other: tr('{n} months streak') },
+};
+
+const STREAK_TEXT: Record<StreakFrequency, { plan: string; saved: string; keepGoing: string }> = {
+  daily: { plan: tr('Daily savings streak'), saved: tr('Saved this day · best {n}'), keepGoing: tr('Save this day to keep it going') },
+  weekly: { plan: tr('Weekly savings streak'), saved: tr('Saved this week · best {n}'), keepGoing: tr('Save this week to keep it going') },
+  monthly: { plan: tr('Monthly savings streak'), saved: tr('Saved this month · best {n}'), keepGoing: tr('Save this month to keep it going') },
+};
 
 @Component({
   selector: 'app-savings-home',
   standalone: true,
-  imports: [CommonModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonProgressBar, IonRefresher, IonRefresherContent, IonSpinner, IonToolbar, DashboardTabsComponent],
+  imports: [CommonModule, IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonProgressBar, IonRefresher, IonRefresherContent, IonSpinner, IonToolbar, DashboardTabsComponent, TranslatePipe],
   templateUrl: './savings-home.page.html',
   styleUrls: ['./savings-home.page.scss'],
 })
@@ -31,6 +50,7 @@ export class SavingsHomePage implements OnInit, OnDestroy {
   private readonly savingsService = inject(SavingsService);
   private readonly router = inject(Router);
   private readonly streakService = inject(StreakService);
+  private readonly i18n = inject(I18nService);
   private refreshSubscription?: Subscription;
 
   goals: SavingsGoal[] = [];
@@ -88,7 +108,7 @@ export class SavingsHomePage implements OnInit, OnDestroy {
       this.hasLoadedSuccessfully = true;
       this.streak = await this.streakService.getSummary().catch(() => this.streak);
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not load your savings. Please try again.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not load your savings. Please try again.');
       this.hasLoadedSuccessfully = false;
     } finally {
       this.isLoading = false;
@@ -106,20 +126,32 @@ export class SavingsHomePage implements OnInit, OnDestroy {
 
   streak: StreakSummary | null = null;
 
-  get streakUnit(): string {
-    if (!this.streak) return 'streak';
-    const unit = FREQUENCY_UNIT[this.streak.frequency];
-    return `${this.streak.currentStreak === 1 ? unit.singular : unit.plural} streak`;
+  /** "3 days streak" (or "0 streak" before the streak has loaded). */
+  get streakCountLabel(): string {
+    const count = this.streak?.currentStreak || 0;
+    if (!this.streak) return this.i18n.t('{n} streak', { n: count });
+    const keys = STREAK_COUNT[this.streak.frequency];
+    return this.i18n.t(this.isSingular(count) ? keys.one : keys.other, { n: count });
   }
 
   get streakPlanLabel(): string {
-    return this.streak ? FREQUENCY_UNIT[this.streak.frequency].adjective : 'Weekly';
+    return this.i18n.t(STREAK_TEXT[this.streak?.frequency ?? 'weekly'].plan);
   }
 
   get streakHint(): string {
-    if (!this.streak) return 'Badges, freezes and your streak calendar';
-    if (this.streak.savedThisPeriod) return `Saved this ${FREQUENCY_UNIT[this.streak.frequency].singular} · best ${this.streak.longestStreak}`;
-    return this.streak.atRisk ? 'Save today to keep your streak!' : `Save this ${FREQUENCY_UNIT[this.streak.frequency].singular} to keep it going`;
+    if (!this.streak) return this.i18n.t('Badges, freezes and your streak calendar');
+    const text = STREAK_TEXT[this.streak.frequency];
+    if (this.streak.savedThisPeriod) return this.i18n.t(text.saved, { n: this.streak.longestStreak });
+    return this.i18n.t(this.streak.atRisk ? 'Save today to keep your streak!' : text.keepGoing);
+  }
+
+  goalsLoadedLabel(): string {
+    return this.i18n.t(this.goals.length === 1 ? '{n} goal loaded' : '{n} goals loaded', { n: this.goals.length });
+  }
+
+  /** French uses the singular for 0 and 1, English only for 1. */
+  private isSingular(count: number): boolean {
+    return count === 1 || (count === 0 && this.i18n.language === 'fr');
   }
 
   openStreak(): void {
@@ -145,16 +177,17 @@ export class SavingsHomePage implements OnInit, OnDestroy {
   }
 
   formatMoney(amount: string | number, currency = this.goals[0]?.currency || this.summary?.plan?.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDate(date: string | null): string {
-    if (!date) return 'No target date';
-    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
+    if (!date) return this.i18n.t('No target date');
+    return new Intl.DateTimeFormat(appLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
   }
 
   formatEntry(entry: DailySavings): string {
-    return `${this.formatDate(entry.date)}${entry.note ? ' · ' + entry.note : ''}`;
+    const note = entry.note && APP_NOTES.has(entry.note) ? this.i18n.t(entry.note) : entry.note;
+    return `${this.formatDate(entry.date)}${note ? ' · ' + note : ''}`;
   }
 
   trackByGoalId(_: number, goal: SavingsGoal): string {

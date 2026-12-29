@@ -17,6 +17,9 @@ import {
 import { addIcons } from 'ionicons';
 import { addOutline, checkmarkCircleOutline, createOutline, trashOutline, walletOutline } from 'ionicons/icons';
 
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { appLocale } from '../../../core/i18n/locale';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { DailySavings, SavingsGoal, SavingsService } from '../../../core/services/savings.service';
 
 import { CelebrationService } from '../../../core/services/celebration.service';
@@ -35,6 +38,7 @@ import { CelebrationService } from '../../../core/services/celebration.service';
     IonSpinner,
     IonTitle,
     IonToolbar,
+    TranslatePipe,
   ],
   templateUrl: './savings-goal-detail.page.html',
   styleUrls: ['./savings-goal-detail.page.scss'],
@@ -46,6 +50,7 @@ export class SavingsGoalDetailPage implements OnInit {
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
   private readonly celebrationService = inject(CelebrationService);
+  private readonly i18n = inject(I18nService);
 
   goalId = '';
   goal: SavingsGoal | null = null;
@@ -70,7 +75,7 @@ export class SavingsGoalDetailPage implements OnInit {
 
   async loadGoal(showLoading = true): Promise<void> {
     if (!this.goalId) {
-      this.errorMessage = 'Savings goal was not found.';
+      this.errorMessage = this.i18n.t('Savings goal was not found.');
       this.isLoading = false;
       return;
     }
@@ -86,7 +91,7 @@ export class SavingsGoalDetailPage implements OnInit {
       this.goal = goal;
       this.deposits = daily.entries.filter((entry) => entry.goalId === goal.id).slice(0, 8);
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not load this savings goal.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not load this savings goal.');
     } finally {
       this.isLoading = false;
     }
@@ -109,7 +114,7 @@ export class SavingsGoalDetailPage implements OnInit {
       this.goal = await this.savingsService.completeGoal(this.goal.id);
       await this.celebrationService.goalAchieved(this.goal);
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not complete this goal.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not complete this goal.');
     } finally {
       this.isCompleting = false;
     }
@@ -119,11 +124,11 @@ export class SavingsGoalDetailPage implements OnInit {
     if (!this.goal || this.isDeleting) return;
 
     const alert = await this.alertController.create({
-      header: 'Delete savings goal?',
-      message: 'Your linked savings history will stay safe, but this goal will be removed.',
+      header: this.i18n.t('Delete savings goal?'),
+      message: this.i18n.t('Your linked savings history will stay safe, but this goal will be removed.'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
-        { text: 'Delete', role: 'destructive', handler: () => void this.deleteGoal() },
+        { text: this.i18n.t('Cancel'), role: 'cancel' },
+        { text: this.i18n.t('Delete'), role: 'destructive', handler: () => void this.deleteGoal() },
       ],
     });
     await alert.present();
@@ -146,12 +151,18 @@ export class SavingsGoalDetailPage implements OnInit {
   }
 
   formatMoney(amount: string | number, currency = this.goal?.currency || 'XAF'): string {
-    return `${currency} ${Number(amount || 0).toLocaleString()}`;
+    return `${currency} ${Number(amount || 0).toLocaleString(appLocale())}`;
   }
 
   formatDate(date: string | null): string {
-    if (!date) return 'No target date';
-    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
+    if (!date) return this.i18n.t('No target date');
+    return new Intl.DateTimeFormat(appLocale(), { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
+  }
+
+  /** The note of a deposit; the app's own notes are stored in English and shown translated. */
+  depositNote(deposit: DailySavings): string {
+    if (!deposit.note) return '';
+    return deposit.note === 'Daily savings' || deposit.note === 'Catch up savings' ? this.i18n.t(deposit.note) : deposit.note;
   }
 
   trackByEntryId(_: number, entry: DailySavings): string {
@@ -165,10 +176,10 @@ export class SavingsGoalDetailPage implements OnInit {
 
     try {
       await this.savingsService.deleteGoal(this.goal.id);
-      await this.showToast('Savings goal deleted.');
+      await this.showToast(this.i18n.t('Savings goal deleted.'));
       await this.router.navigateByUrl('/savings');
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'We could not delete this goal.';
+      this.errorMessage = error instanceof Error ? error.message : this.i18n.t('We could not delete this goal.');
     } finally {
       this.isDeleting = false;
     }

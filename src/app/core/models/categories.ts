@@ -32,6 +32,7 @@ import {
   cashOutline,
 } from 'ionicons/icons';
 
+import { tr } from '../i18n/marker';
 import { ExpenseCategory } from '../services/expenses.service';
 
 export interface CategoryInfo {
@@ -41,22 +42,22 @@ export interface CategoryInfo {
   icon: string;
   /** Chart / accent colour - picked to stay distinguishable next to each other. */
   color: string;
-  /** Short examples that help people pick the right category. */
+  /** Short examples that help people pick the right category (English; show it through `| t`). */
   hint?: string;
 }
 
 export const EXPENSE_CATEGORIES: CategoryInfo[] = [
-  { id: 'Food & Drinks', icon: 'restaurant-outline', color: '#E8590C', hint: 'Meals, groceries, drinks' },
-  { id: 'Shopping', icon: 'bag-handle-outline', color: '#1C7ED6', hint: 'Clothes, shoes, things for the home' },
-  { id: 'Housing', icon: 'home-outline', color: '#F08C00', hint: 'Rent, electricity, water' },
-  { id: 'Vehicle', icon: 'car-sport-outline', color: '#7048E8', hint: 'Fuel, repairs, parking' },
-  { id: 'Transportation', icon: 'bus-outline', color: '#5C7C8A', hint: 'Taxi, bus, moto, travel' },
-  { id: 'Life & Entertainment', icon: 'ticket-outline', color: '#2F9E44', hint: 'Outings, events, hobbies, gifts' },
-  { id: 'Communication', icon: 'call-outline', color: '#3B5BDB', hint: 'Phone credit, internet, TV' },
-  { id: 'Investments', icon: 'trending-up-outline', color: '#D6336C', hint: 'Business, shares, njangi' },
-  { id: 'Financial expenses', icon: 'cash-outline', color: '#0C8599', hint: 'Fees, loans, taxes, insurance' },
-  { id: 'Health', icon: 'medkit-outline', color: '#E03131', hint: 'Doctor, pharmacy, hospital' },
-  { id: 'Other', icon: 'ellipsis-horizontal-circle-outline', color: '#868E96', hint: 'Anything else' },
+  { id: 'Food & Drinks', icon: 'restaurant-outline', color: '#E8590C', hint: tr('Meals, groceries, drinks') },
+  { id: 'Shopping', icon: 'bag-handle-outline', color: '#1C7ED6', hint: tr('Clothes, shoes, things for the home') },
+  { id: 'Housing', icon: 'home-outline', color: '#F08C00', hint: tr('Rent, electricity, water') },
+  { id: 'Vehicle', icon: 'car-sport-outline', color: '#7048E8', hint: tr('Fuel, repairs, parking') },
+  { id: 'Transportation', icon: 'bus-outline', color: '#5C7C8A', hint: tr('Taxi, bus, moto, travel') },
+  { id: 'Life & Entertainment', icon: 'ticket-outline', color: '#2F9E44', hint: tr('Outings, events, hobbies, gifts') },
+  { id: 'Communication', icon: 'call-outline', color: '#3B5BDB', hint: tr('Phone credit, internet, TV') },
+  { id: 'Investments', icon: 'trending-up-outline', color: '#D6336C', hint: tr('Business, shares, njangi') },
+  { id: 'Financial expenses', icon: 'cash-outline', color: '#0C8599', hint: tr('Fees, loans, taxes, insurance') },
+  { id: 'Health', icon: 'medkit-outline', color: '#E03131', hint: tr('Doctor, pharmacy, hospital') },
+  { id: 'Other', icon: 'ellipsis-horizontal-circle-outline', color: '#868E96', hint: tr('Anything else') },
 ];
 
 /**

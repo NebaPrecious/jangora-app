@@ -17,11 +17,10 @@
 
     <div class="heading">
 
-      <h1>Welcome Back</h1>
+      <h1>{{ 'Welcome Back' | t }}</h1>
 
       <p>
-        Sign in and continue building
-        healthier financial habits.
+        {{ 'Sign in and continue building healthier financial habits.' | t }}
       </p>
 
     </div>
@@ -30,10 +29,10 @@
 
       <div class="input-box">
 
-        <label>Email Address</label>
+        <label>{{ 'Email Address' | t }}</label>
 
         <ion-input
-          aria-label="Email address"
+          [attr.aria-label]="'Email address' | t"
           [(ngModel)]="email"
           type="email">
         </ion-input>
@@ -42,12 +41,12 @@
 
       <div class="input-box">
 
-        <label>Password</label>
+        <label>{{ 'Password' | t }}</label>
 
         <div class="password-field">
 
           <ion-input
-            aria-label="Password"
+            [attr.aria-label]="'Password' | t"
             [(ngModel)]="password"
             [type]="showPassword ? 'text' : 'password'">
           </ion-input>
@@ -55,7 +54,7 @@
           <button
             type="button"
             class="eye-toggle"
-            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            [attr.aria-label]="(showPassword ? 'Hide password' : 'Show password') | t"
             (click)="togglePassword()">
             <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true"></ion-icon>
           </button>
@@ -67,7 +66,7 @@
       <div class="forgot-password">
         <button type="button" class="app-link-button" (click)="forgotPassword()">
           <ion-icon name="key-outline" aria-hidden="true"></ion-icon>
-          Forgot password?
+          {{ 'Forgot password?' | t }}
         </button>
       </div>
 
@@ -90,7 +89,7 @@
       </ion-spinner>
 
       <span *ngIf="!loading">
-        Sign In
+        {{ 'Sign In' | t }}
       </span>
 
     </ion-button>
@@ -99,7 +98,7 @@
 
       <div></div>
 
-      <span>OR</span>
+      <span>{{ 'OR' | t }}</span>
 
       <div></div>
 
@@ -109,9 +108,9 @@
 
     <div class="footer">
 
-      Don't have an account?
+      {{ 'Don\'t have an account?' | t }}
 
-      <button type="button" class="footer-link" (click)="register()">Create Account</button>
+      <button type="button" class="footer-link" (click)="register()">{{ 'Create Account' | t }}</button>
 
     </div>
 
